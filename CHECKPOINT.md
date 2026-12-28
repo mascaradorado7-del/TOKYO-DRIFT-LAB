@@ -1,3 +1,3 @@
 # Retomada
 
-Auditoria inicial registrada em ARCHITECTURE.md e ASSETS.md. Estado anterior preservado em 90ab4d9 na branch work. O teste histórico em docs/baseline é anterior ao mapa novo. Não executar a cena antiga para validação. Próximo arquivo maps/tokyo/plan.gd. Prioridade imediata é construir o mapa contínuo e migrar ensaios para vias reais da cidade. Não iniciar logo ou introdução sem aprovação.
+A base pré-migração é 90ab4d9. Auditoria em e24cbbc. O gerador urbano, shaders e física migrada estão no primeiro checkpoint 0.2. Ver TEST_RESULTS.md e tests/city_views.gd. O mapa já roda nos testes da cidade. Próximo passo em main.gd é trocar o ponto de entrada legado, migrar os controles e a câmera e remover o seletor de pistas. O arquivo world/clock.gd ainda requer integração. Não integrar geometria externa incerta.

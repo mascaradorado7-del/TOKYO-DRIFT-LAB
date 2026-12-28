@@ -1,5 +1,5 @@
 extends SceneTree
-const Lab = preload("res://maps/test_lab/lab.gd")
+const City = preload("res://maps/tokyo/city.gd")
 const Car = preload("res://physics/vehicle.gd")
 const Rig = preload("res://vehicles/silvia_s15/rig.gd")
 const Crash = preload("res://damage/crumple.gd")
@@ -32,9 +32,9 @@ func spawn(pos: Vector3, speed: float) -> void:
 		w.spin = speed/Car.S.RADIUS
 
 func run() -> void:
-	var lab := Lab.new()
-	lab.render = false
-	root.add_child(lab)
+	var city := City.new()
+	city.render = false
+	root.add_child(city)
 	spawn(Vector3(0,0.56,194),0)
 	await process_frame
 	var length_initial := rig.springs[0].scale.y
@@ -86,7 +86,7 @@ func run() -> void:
 	check(not rig.body.get_node("DoorR/GlassR").visible and rig.body.get_node("DoorL/GlassL").visible,"Quebra localizada lateral")
 	car.queue_free()
 	await process_frame
-	spawn(Vector3(82,.5,-110),20)
+	spawn(Vector3(294,.5,177),20)
 	for i in 160:
 		await physics_frame
 	await process_frame
@@ -99,7 +99,7 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(debris.all(func(part):return not is_instance_valid(part)),"Remoção de detritos ao reiniciar")
-	spawn(Vector3(82,.5,-110),20)
+	spawn(Vector3(294,.5,177),20)
 	crash.level = 0
 	for i in 160:
 		await physics_frame

@@ -1,9 +1,9 @@
 ## Run with godot --headless --fixed-fps 120 --script tests/physics_suite.gd
 extends SceneTree
 const Car = preload("res://physics/vehicle.gd")
-const Lab = preload("res://maps/test_lab/lab.gd")
+const City = preload("res://maps/tokyo/city.gd")
 const S = Car.S
-var lab: Lab
+var city: City
 var car: Car
 var checks := 0
 var failures := 0
@@ -47,9 +47,9 @@ func reset(p := Vector3(0,0.54,198), speed := 0.0) -> void:
 	await physics_frame
 
 func run() -> void:
-	lab = Lab.new()
-	lab.render = false
-	root.add_child(lab)
+	city = City.new()
+	city.render = false
+	root.add_child(city)
 	await physics_frame
 	await static_checks()
 	await engine_checks()
@@ -73,8 +73,9 @@ func static_checks() -> void:
 	check(absf(car.position.y-S.CG) < 0.002, "Altura do CG m", car.position.y)
 	check(car.speed < 0.002, "Repouso m/s", car.speed)
 	check(absf(car.power.rpm - 850)<1.0, "Lenta rpm", car.power.rpm)
-	for i in Lab.STATIONS.size():
-		await reset(Lab.spawn_point(i))
+	var points := [Vector3(0,.54,199),Vector3(0,.54,90),Vector3(175,.54,280),Vector3(200,.54,270),Vector3(229,.54,290),Vector3(146,.54,283),Vector3(294,.54,237),Vector3(0,.54,197),Vector3(311,.54,297)]
+	for i in points.size():
+		await reset(points[i])
 		await frames(105)
 		check(car.wheels.all(func(w):return w.touching and w.vertical > 2000) and car.speed < 0.1 and not car.damage.events, "Partida %d livre" % (i+1))
 
@@ -173,8 +174,8 @@ func accelerate() -> void:
 	await frames(240)
 	check(loss > v0-car.speed+0.4, "Freio motor vs neutro em 2 s Δm/s",[loss,v0-car.speed])
 
-func stop_distance(x: float, abs_on: bool) -> float:
-	await reset(Vector3(x,0.5,180),100/3.6)
+func stop_distance(x: float, abs_on: bool, height:=.5) -> float:
+	await reset(Vector3(x,height,285 if x==311 else 180),100/3.6)
 	car.brake = 1
 	car.abs_enabled = abs_on
 	var locked := 0
@@ -189,7 +190,7 @@ func stop_distance(x: float, abs_on: bool) -> float:
 			modulated = true
 		if car.speed < 0.1:
 			break
-	var d := 180 - car.position.z
+	var d := (285 if x==311 else 180) - car.position.z
 	if x==0:
 		check(modulated == abs_on and (locked<50 if abs_on else locked>100), "ABS %s ciclos travados" % abs_on,locked)
 		check(front>4100,"Mergulho dianteiro N",front)
@@ -199,13 +200,17 @@ func stop_distance(x: float, abs_on: bool) -> float:
 func braking() -> void:
 	var dry := await stop_distance(0,true)
 	var blocked := await stop_distance(0,false)
-	var wet := await stop_distance(-135,true)
-	var gravel := await stop_distance(-177,true)
+	city.climate(12.,1.,1.,1.,0.)
+	var wet := await stop_distance(-112,true)
+	var same := await stop_distance(-112,true,.49)
+	check(absf(same-66.193336)<.01,"Molhado com folga inicial idêntica m",same)
+	city.climate(12.,0.,0.,0.,0.)
+	var gravel := await stop_distance(311,true)
 	check(dry>30 and dry<55 and dry<blocked, "Distância ABS vs travado m",[dry,blocked])
 	check(wet>dry*1.2 and gravel>wet, "Superfícies afetam aderência",[dry,wet,gravel])
 
 func cornering() -> void:
-	await reset(Vector3(10,0.5,130),15)
+	await reset(Vector3(195,0.5,245),15)
 	car.steering = 0.27
 	await frames(105)
 	check(car.wheels[1].steer>car.wheels[0].steer and car.wheels[0].steer>0.01, "Ackermann graus",[rad_to_deg(car.wheels[0].steer),rad_to_deg(car.wheels[1].steer)])
@@ -225,13 +230,13 @@ func cornering() -> void:
 	check(car.position.is_finite() and car.linear_velocity.is_finite(), "Integração finita após escorregamento")
 
 func terrain() -> void:
-	await reset(Vector3(-33,0.50,72),7)
+	await reset(Vector3(175,0.50,270),7)
 	var delta := 0.0
 	for i in 700:
 		await physics_frame
 		delta = maxf(delta,absf(car.wheels[0].compression-car.wheels[1].compression))
 	check(delta>0.035, "Ondulações Δcurso m",delta)
-	await reset(Vector3(-68,0.50,27),19)
+	await reset(Vector3(146,0.50,257),19)
 	var air := 0
 	var y := 0.0
 	var min_drop := 1.0
@@ -256,14 +261,14 @@ func terrain() -> void:
 	check(absf(car.position.y-0.5)<0.12 and absf(car.linear_velocity.y)<0.3, "Acomodação m",car.position.y)
 
 func impacts() -> void:
-	await reset(Vector3(82,0.50,-110),16)
+	await reset(Vector3(294,0.50,177),16)
 	await frames(210)
-	check(car.position.z > -129 and car.speed < 3,"Colisão frontal detém carro m/s",car.speed)
+	check(car.position.z > 158 and car.speed < 3,"Colisão frontal detém carro m/s",car.speed)
 	check(car.damage.zones.nose>10000 and car.damage.radiator<1 and car.damage.engine<1,"Dano frontal J",car.damage.zones.nose)
 	var body := car.damage.body
 	await frames(100)
 	check(body<1 and car.damage.body<=body,"Persistência de dano")
-	await reset(Vector3(90.95,0.50,-117),13)
+	await reset(Vector3(302.95,0.50,170),13)
 	await frames(140)
 	check(absf(car.rotation.y)>0.12, "Impulso excêntrico, guinada rad",car.rotation.y)
 	check(car.damage.suspension[0]<car.damage.suspension[1] and absf(car.wheels[0].toe)>0.002,"Desalinhamento localizado rad", [car.wheels[0].toe,car.wheels[1].toe])

@@ -12,3 +12,5 @@
 O GLB do Corvette tem SHA-256 f6a1b32eb0ed61e704065ee2dc33419a6100fa2cfcdb08d3b2281ed68a6dfd60, 21.385.476 bytes, glTF 2.0, 241 nós, 128 malhas, 18 materiais e 3 imagens. A soma de índices/3 das primitivas é 626.118. Os nomes sugerem quatro rodas e quatro freios. Escala e pivôs exigem verificação antes do uso. Não há permissão presumida sobre marcas. Não publicar como veículo jogável nesta etapa.
 
 Apenas o táxi pode ser modelado de novo. Modelos de viaturas, bombeiros, guinchos, ambulâncias, carros comuns e de luxo aguardam o proprietário. Os fluxos de atendimento podem existir sem representações automotivas provisórias.
+
+A cidade de work é construída por tools/bake_city.py. A semente fixa gera dados de MultiMesh, malha viária, endereços e caixas de colisão. O atlas é tipografia original de tools/city_art.py com glifos rasterizados de Noto Sans CJK JP Bold (Google e Adobe, [SIL OFL 1.1](https://github.com/notofonts/noto-cjk)). A fonte CJK não é redistribuída. Nomes de fantasia, sem reprodução cartográfica.

@@ -5,7 +5,7 @@ const Car=preload("res://physics/vehicle.gd")
 const S=Car.S
 
 static func start(car: Car) -> void:
-	car.reposition(Vector3(-150,.50,-85))
+	car.reposition(Vector3(211,.50,278))
 	car.linear_velocity = Vector3.FORWARD*15
 	for w in car.wheels:
 		w.spin = 15/S.RADIUS

@@ -48,6 +48,10 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	var city:=preload("res://maps/tokyo/city.gd").new()
+	city.render=false
+	root.add_child(city)
+	car.position=Vector3(211,.5,278)
 	root.add_child(car)
 	sound.bind(car)
 	sound.rng.seed = 1599

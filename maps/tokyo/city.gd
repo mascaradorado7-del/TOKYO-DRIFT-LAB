@@ -1,0 +1,291 @@
+extends Node3D
+const Plan=preload("res://maps/tokyo/plan.gd")
+const BLOCKS="res://maps/tokyo/blocks.dat"
+var plan := Plan.new()
+var render := true
+var quality := 1
+var terrain := StaticBody3D.new()
+var gravel := StaticBody3D.new()
+var active := {}
+var _box := BoxMesh.new()
+var _blocks: FileAccess
+var _last := Vector3.INF
+var _prefix := []
+var _pending := []
+var architecture := ShaderMaterial.new()
+var ground := ShaderMaterial.new()
+var sun: DirectionalLight3D
+var environment := Environment.new()
+var sky := ProceduralSkyMaterial.new()
+var mirror: SubViewport
+var reflected: Camera3D
+var rain: GPUParticles3D
+var daylight := 0.0
+var wetness := 0.0
+var weather := 0.0
+var elapsed := 0.0
+var hours := 20.5
+var _world: WorldEnvironment
+
+func _ready() -> void:
+	terrain.name="Cidade"
+	terrain.set_meta("surface","dry")
+	gravel.name="Cascalho"
+	gravel.set_meta("surface","gravel")
+	add_child(terrain)
+	add_child(gravel)
+	_collision([0,-.25,0,1024,.5,1024,0,0,"dry"])
+	for dims in plan.boxes:
+		_collision(dims)
+	if render:
+		_visuals()
+	# Obstacles in the terminal, plus two residential speed tables.
+	_ribbon(146,246,10,16,2.5,true)
+	for i in 8:
+		_ribbon(175+(.78 if i%2 else -.78),263-4*i,1.18,1.25,.048+.006*i,false)
+	for z in [-182,-156]:
+		_ribbon(224,z,11.7,2.6,.086,false)
+	if render:
+		stream(Vector3(0,0,-112),true)
+		climate(hours,0,0,0,0)
+
+func _collision(b: Array) -> void:
+	var body := gravel if b[8]=="gravel" else terrain
+	var idx := body.create_shape_owner(body)
+	var shape := BoxShape3D.new()
+	shape.size=Vector3(b[3],b[4],b[5])
+	body.shape_owner_add_shape(idx,shape)
+	body.shape_owner_set_transform(idx,Transform3D(Basis(Vector3.UP,b[6])*Basis(Vector3.BACK,b[7]),Vector3(b[0],b[1],b[2])))
+
+func _visuals() -> void:
+	_blocks=FileAccess.open(BLOCKS,FileAccess.READ)
+	architecture.shader=load("res://maps/tokyo/facade.gdshader")
+	architecture.set_shader_parameter("atlas",load("res://maps/tokyo/signs.png"))
+	_box.material=architecture
+	_box.size=Vector3.ONE
+	ground.shader=load("res://maps/tokyo/avenue.gdshader")
+	var street:=MeshInstance3D.new()
+	var plane:=PlaneMesh.new()
+	plane.size=Vector2(1024,1024)
+	street.mesh=plane
+	street.material_override=ground
+	street.layers=2
+	street.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(street)
+	var sea:=MeshInstance3D.new()
+	var water:=PlaneMesh.new()
+	water.size=Vector2(2300,2300)
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=Color("203553")
+	mat.roughness=.18
+	mat.metallic=.4
+	water.material=mat
+	sea.mesh=water
+	sea.position.y=-1.7
+	sea.layers=2
+	add_child(sea)
+	for chunk in plan.blocks:
+		if chunk[2]==0:
+			_load_chunk(chunk)
+		else:
+			_prefix.append(chunk)
+	_world=WorldEnvironment.new()
+	sun=DirectionalLight3D.new()
+	_world.environment=environment
+	add_child(_world)
+	environment.background_mode=Environment.BG_SKY
+	environment.sky=Sky.new()
+	environment.sky.sky_material=sky
+	environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
+	environment.fog_enabled=true
+	environment.fog_sky_affect=.28
+	environment.glow_enabled=true
+	environment.glow_intensity=.95
+	environment.glow_strength=1.06
+	environment.glow_bloom=.05
+	environment.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
+	environment.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	sun.directional_shadow_max_distance=95
+	add_child(sun)
+	_setup_rain()
+	quality_level(quality)
+
+func _load_chunk(c: Array) -> void:
+	var model:=MultiMesh.new()
+	model.transform_format=MultiMesh.TRANSFORM_3D
+	model.use_colors=true
+	model.use_custom_data=true
+	model.mesh=_box
+	model.instance_count=int(c[4])
+	_blocks.seek(int(c[3]))
+	model.buffer=_blocks.get_buffer(int(c[4])*80).to_float32_array()
+	var batch:=MultiMeshInstance3D.new()
+	batch.multimesh=model
+	batch.name="Quadra_%d_%d_%d"%[c[0],c[1],c[2]]
+	if c[2]>0:
+		active[c[3]]=batch
+	if c[2]==2:
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(batch)
+
+func stream(p: Vector3, immediate:=false) -> void:
+	if not render:
+		return
+	if immediate or _last.distance_to(p)>16:
+		_last=p
+		_pending.clear()
+		for c in _prefix:
+			var dist:=Vector2(c[0]*112+56-p.x,c[1]*112+56-p.z).length()
+			var radius: float=([154,221,302][quality] if c[2]==1 else [84,127,164][quality])
+			if dist>radius+44 and active.has(c[3]):
+				active[c[3]].queue_free()
+				active.erase(c[3])
+			if dist<=radius and not active.has(c[3]):
+				_pending.append([dist,c])
+		_pending.sort_custom(func(a,b):return a[0]>b[0])
+	for i in (_pending.size() if immediate else mini(_pending.size(),2)):
+		_load_chunk(_pending.pop_back()[1])
+
+func quality_level(q: int) -> void:
+	quality=clampi(q,0,2)
+	if not render:return
+	_last=Vector3.INF
+	sun.shadow_enabled=quality>0
+	environment.glow_enabled=quality>0
+	if quality==2 and not mirror and DisplayServer.get_name()!="headless":
+		mirror=SubViewport.new()
+		mirror.size=Vector2i(640,360)
+		mirror.transparent_bg=false
+		mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		add_child(mirror)
+		reflected=Camera3D.new()
+		reflected.cull_mask=1
+		reflected.far=230
+		reflected.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+		mirror.add_child(reflected)
+		ground.set_shader_parameter("mirror",mirror.get_texture())
+	if mirror:
+		mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	ground.set_shader_parameter("reflect",false)
+
+func follow_camera(cam: Camera3D) -> void:
+	if not render:return
+	stream(cam.global_position)
+	rain.global_position=cam.global_position
+	if mirror:
+		var on:=quality==2 and cam.position.y<65 and cam.position.y>0
+		ground.set_shader_parameter("reflect",on)
+		if on:
+			var v:=get_viewport().get_visible_rect().size
+			mirror.size=Vector2i(640,roundi(640*v.y/v.x))
+			var t:=cam.global_transform
+			var flip:=Vector3(1,-1,1)
+			reflected.global_transform=Transform3D(Basis(-t.basis.x*flip,t.basis.y*flip,t.basis.z*flip),t.origin*flip)
+			reflected.fov=cam.fov
+			mirror.render_target_update_mode=SubViewport.UPDATE_ONCE
+
+func climate(hour: float, wet: float, rain_rate: float, clouds: float, seconds: float) -> void:
+	hours=hour
+	wetness=clampf(wet,0,1)
+	weather=rain_rate
+	elapsed=seconds
+	terrain.set_meta("surface","wet" if wetness>=.43 else "dry")
+	daylight=smoothstep(-.14,.26,-cos(hour*PI/12))
+	if not render:return
+	var dusk:=(1-absf(2*daylight-1))*(1-clouds*.5)
+	var dark:=Color("11132d")
+	var night:=Color("313866")
+	var noon:=Color("6bc2fc").lerp(Color("818998"),clouds)
+	var horizon:=night.lerp(Color("deebff").lerp(Color("99abc0"),clouds),daylight).lerp(Color("fd937b"),dusk*.81)
+	sky.sky_top_color=dark.lerp(noon,daylight)
+	sky.sky_horizon_color=horizon
+	sky.ground_horizon_color=horizon
+	sky.ground_bottom_color=Color("10172b").lerp(Color("657282"),daylight)
+	environment.ambient_light_color=Color("9eb4f3").lerp(Color("e3efff"),daylight)
+	environment.ambient_light_energy=.47+daylight*.33
+	environment.fog_light_color=horizon
+	environment.fog_density=.0021-.0012*daylight+rain_rate*.0046
+	sun.rotation_degrees=Vector3(-19-48*daylight,35+hour*9,0)
+	sun.light_color=Color("a9caff").lerp(Color("fff4d8"),daylight).lerp(Color("ff975c"),dusk)
+	sun.light_energy=.31+daylight*1.19*(1-.62*clouds)
+	for m in [architecture,ground]:
+		m.set_shader_parameter("day",daylight)
+		m.set_shader_parameter("wet",wetness)
+		m.set_shader_parameter("clock",seconds)
+	rain.emitting=rain_rate>.01
+	rain.amount_ratio=rain_rate*[.32,.62,1.0][quality]
+
+func _setup_rain() -> void:
+	rain=GPUParticles3D.new()
+	rain.amount=4200
+	rain.emitting=false
+	rain.lifetime=1.03
+	rain.preprocess=1
+	rain.visibility_aabb=AABB(Vector3(-20,-16,-20),Vector3(40,41,40))
+	var p:=ParticleProcessMaterial.new()
+	p.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	p.emission_box_extents=Vector3(16,1,16)
+	p.emission_shape_offset=Vector3(0,11,0)
+	p.direction=Vector3(-.07,-1,.025)
+	p.spread=2
+	p.initial_velocity_min=18
+	p.initial_velocity_max=24
+	p.gravity=Vector3(0,-7,0)
+	rain.process_material=p
+	var drop:=BoxMesh.new()
+	drop.size=Vector3(.009,.26,.009)
+	var m:=StandardMaterial3D.new()
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color=Color(.66,.79,.98,.39)
+	drop.material=m
+	rain.draw_pass_1=drop
+	rain.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rain.layers=2
+	add_child(rain)
+func _ribbon(x: float, z: float, width: float, length_m: float, height: float, ramp: bool) -> void:
+	# Use the same triangles for the tyre rays and the visible test profile.
+	var vertices := PackedVector3Array()
+	var prev := Vector3(x, 0, z)
+	var half := Vector3.RIGHT * width * 0.5
+	for i in range(1,22):
+		var t := i / 20.0
+		var y := (t*t if ramp else 0.5 - 0.5*cos(TAU*t)) * height
+		var next := Vector3(x, y, z - length_m*t)
+		if i == 21:
+			if not ramp:
+				break
+			next = Vector3(x,0,z-length_m)
+		vertices.append_array([prev-half,next-half,next+half,prev-half,next+half,prev+half])
+		if ramp:
+			for side: int in [-1,1]:
+				var a := prev + half * side
+				var b := next + half * side
+				var c := Vector3(a.x,0,a.z)
+				var d := Vector3(b.x,0,b.z)
+				if i < 21:
+					if i > 1:
+						vertices.append_array([a,b,c])
+					vertices.append_array([c,b,d])
+		prev = next
+	var body := StaticBody3D.new()
+	var collider := CollisionShape3D.new()
+	collider.shape = ConcavePolygonShape3D.new()
+	collider.shape.backface_collision = true
+	collider.shape.set_faces(vertices)
+	body.add_child(collider)
+	add_child(body)
+	if render:
+		var mesh := MeshInstance3D.new()
+		var builder := SurfaceTool.new()
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for pt in vertices:
+			builder.add_vertex(pt)
+		builder.generate_normals()
+		mesh.mesh = builder.commit()
+		var rubber:=StandardMaterial3D.new()
+		rubber.albedo_color=Color("606674") if ramp else Color("ffae30")
+		rubber.cull_mode=BaseMaterial3D.CULL_DISABLED
+		mesh.material_override=rubber
+		body.add_child(mesh)
