@@ -1,0 +1,144 @@
+extends Node3D
+const Car = preload("res://physics/vehicle.gd")
+const S = Car.S
+const Model = preload("res://vehicles/silvia_s15/silvia.glb")
+var car: Car
+var body: Node3D
+var hubs: Array[Node3D] = []
+var springs: Array[Node3D] = []
+var dampers: Array[Node3D] = []
+var pistons: Array[Node3D] = []
+var under_hood: Array[Node3D] = []
+var concealed: Array[Node3D] = []
+var light_material: StandardMaterial3D
+var quality := 2
+var brake_lit := false
+var _previous_lod := -1
+var phase := 0.0
+var cutaway := false
+var inspection := 0.0
+var open_panels := false
+var target_offset := Vector3(0,-S.CG,S.OFFSET)
+var cockpit := false
+var shadow := MeshInstance3D.new()
+
+func _ready() -> void:
+	car = get_parent()
+	shadow.mesh = PlaneMesh.new()
+	shadow.mesh.size = Vector2(3.6,6.4)
+	shadow.material_override = ShaderMaterial.new()
+	shadow.material_override.shader = load("res://vehicles/silvia_s15/contact.gdshader")
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shadow)
+	shadow.top_level = true
+	body = Model.instantiate()
+	body.position = target_offset
+	add_child(body)
+	for item in ["Wheel","Spring","Damper","Piston"]:
+		var template: Node3D = body.get_node(item)
+		body.remove_child(template)
+		for i in 4:
+			var node := template.duplicate() as Node3D
+			node.name = item+str(i)
+			add_child(node)
+			match item:
+				"Wheel": hubs.append(node)
+				"Spring": springs.append(node)
+				"Damper": dampers.append(node)
+				"Piston": pistons.append(node)
+		template.free()
+	for id in ["Turbo","Radiator","SR20DET","Subframes","Transmission","Differential"]:
+		under_hood.append(body.get_node(id))
+	for id in ["GearLever","ClutchPedal","BrakePedal","ThrottlePedal","Handbrake","Speedometer","Tacho","Fuel","RearviewMirror"]:
+		concealed.append(body.get_node(id))
+	for part in ["TailL","TailR","Trunk"]:
+		var light := body.get_node(part+"/"+part+"Mesh") as MeshInstance3D
+		for j in light.mesh.get_surface_count():
+			var mat := light.mesh.surface_get_material(j)
+			if mat.resource_name=="Red":
+				if not light_material:
+					light_material = mat.duplicate()
+					light_material.emission_enabled = true
+					light_material.emission = Color("ff260e")
+					light_material.emission_energy_multiplier = .038
+				light.set_surface_override_material(j,light_material)
+	for child in find_children("*","MeshInstance3D",true,false):
+		child.lod_bias = 0.9
+		if "Glass" in child.name or child.name in ["WindshieldMesh","BacklightMesh"]:
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	update_pose(0)
+
+func update_pose(dt: float) -> void:
+	if car.wheels.size() != 4:
+		return
+	var c := car.global_position
+	shadow.global_position = Vector3(c.x,0.007,c.z)
+	shadow.rotation.y = car.rotation.y
+	shadow.material_override.set_shader_parameter("strength",1.0-smoothstep(0.55,1.55,c.y))
+	for i in 4:
+		var w := car.wheels[i]
+		var h := hubs[i]
+		h.position = w.mount + Vector3.DOWN * (S.FREE_DROP - w.compression)
+		var flip := i%2==0
+		h.rotation.y = -w.steer + (PI if flip else 0.0)
+		for object in [&"Tyre",&"Rim",&"Disc"]:
+			h.get_node(NodePath(object)).rotation.x = w.angle if flip else -w.angle
+		var x := signf(h.position.x)
+		var lower := h.position - Vector3(x*0.156,0.047,0)
+		var upper := Vector3(w.mount.x - x*0.231,0.183,w.mount.z)
+		var axis := (upper-lower).normalized()
+		var basis_up := Basis(Quaternion(Vector3.UP,axis))
+		dampers[i].transform = Transform3D(basis_up,lower)
+		pistons[i].transform = Transform3D(basis_up,upper)
+		var length_m := lower.distance_to(upper) - 0.092
+		springs[i].transform = Transform3D(basis_up.scaled_local(Vector3(1,length_m,1)),lower+axis*0.086)
+	if brake_lit != (car.brake>.04):
+		brake_lit = not brake_lit
+		light_material.emission_energy_multiplier = 1.75 if brake_lit else .038
+	var expose := open_panels or inspection>.001 or car.damage.body<.94
+	var lod := int(expose)+2*int(cutaway)+4*int(cockpit)+8*quality
+	if lod!=_previous_lod:
+		_previous_lod = lod
+		for node in under_hood:
+			node.visible = expose or cutaway or quality==2
+		for node in concealed:
+			node.visible = not cutaway and (expose or cockpit or quality!=0)
+		# Keep physical raycasts and solver substeps identical at every detail level.
+		for i in 4:
+			springs[i].visible = quality>0 or cutaway or expose
+			pistons[i].visible = springs[i].visible
+			dampers[i].visible = springs[i].visible
+	phase = fposmod(phase+dt*car.power.rpm*TAU/30,TAU)
+	var amplitude := 0.0007 + 0.0035*(1.0-car.damage.engine)
+	body.position = target_offset + Vector3(0,sin(phase)*amplitude if car.power.running else 0.0,0)
+	inspection = move_toward(inspection,1.0 if open_panels else 0.0,dt*1.8)
+	body.get_node("SteeringWheel").rotation.z = -car.rack*15.2
+	body.get_node("Tacho").rotation.z = 0.52 - minf(car.power.rpm/8000,1)*4.65
+	body.get_node("Speedometer").rotation.z = 0.52 - minf(car.speed*3.6/180,1)*4.65
+	body.get_node("BrakePedal").rotation.x = 0.32*car.brake
+	body.get_node("ClutchPedal").rotation.x = 0.37*car.clutch
+	body.get_node("ThrottlePedal").rotation.x = 0.29*car.power.throttle
+	body.get_node("Handbrake").rotation.x = 0.54*car.hand
+	body.get_node("GearLever").rotation.x = 0 if car.power.gear==0 else (-0.34 if car.power.gear%2 else 0.34)
+	body.get_node("GearLever").rotation.z = 0 if car.power.gear==0 else (1-floorf((car.power.gear-1)/2.0))*0.32
+	for item in ["Hood","DoorL","DoorR","Trunk"]:
+		var n := body.get_node_or_null(item) as Node3D
+		if n:
+			if item == "Hood":
+				n.rotation.x = inspection*0.99
+			elif item == "Trunk":
+				n.rotation.x = -inspection*0.89
+			else:
+				n.rotation.y = (-1 if item=="DoorL" else 1)*inspection*0.94
+
+func show_cutaway(enable: bool) -> void:
+	cutaway = enable
+	_previous_lod = -1
+	for n in body.get_children():
+		if n.name not in ["Differential","Transmission","SR20DET","Turbo","Exhaust","Radiator","Subframes"]:
+			n.visible = not enable and not (n.name in car.damage.lost)
+
+func _physics_process(dt: float) -> void:
+	if car.speed > 0.45:
+		open_panels = false
+	update_pose(dt)

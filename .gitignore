@@ -1,0 +1,6 @@
+.godot/
+*.blend1
+__pycache__/
+export_credentials.cfg
+build/
+*.keystore

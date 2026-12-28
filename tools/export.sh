@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Godot 4.7.2, official matching templates, configured Android SDK and debug keystore.
+set -eu
+cd "$(dirname "$0")/.."
+dest="${1:-$PWD/../builds}"
+mkdir -p "$dest"
+dest="$(realpath "$dest")"
+godot --headless --import
+godot --headless --export-release Linux "$dest/TokyoLab.x86_64"
+godot --headless --export-release Windows "$dest/TokyoLab.exe"
+godot --headless --export-debug Android "$dest/TokyoLab.apk"
