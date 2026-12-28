@@ -14,6 +14,7 @@ var light_material: StandardMaterial3D
 var quality := 2
 var brake_lit := false
 var _previous_lod := -1
+var _rest_engine_y:=0.
 var phase := 0.0
 var cutaway := false
 var inspection := 0.0
@@ -34,6 +35,7 @@ func _ready() -> void:
 	body = Model.instantiate()
 	body.position = target_offset
 	add_child(body)
+	_rest_engine_y=body.get_node("SR20DET").position.y
 	for item in ["Wheel","Spring","Damper","Piston"]:
 		var template: Node3D = body.get_node(item)
 		body.remove_child(template)
@@ -72,9 +74,16 @@ func update_pose(dt: float) -> void:
 	if car.wheels.size() != 4:
 		return
 	var c := car.global_position
-	shadow.global_position = Vector3(c.x,0.007,c.z)
+	var ground:=0.
+	var loaded:=0
+	for wheel in car.wheels:
+		if wheel.touching:
+			ground+=wheel.contact_point.y
+			loaded+=1
+	if loaded>0:ground/=loaded
+	shadow.global_position = Vector3(c.x,ground+.009,c.z)
 	shadow.rotation.y = car.rotation.y
-	shadow.material_override.set_shader_parameter("strength",1.0-smoothstep(0.55,1.55,c.y))
+	shadow.material_override.set_shader_parameter("strength",(1.0-smoothstep(0.55,1.55,c.y-ground)) if loaded>0 else 0.)
 	for i in 4:
 		var w := car.wheels[i]
 		var h := hubs[i]
@@ -110,7 +119,7 @@ func update_pose(dt: float) -> void:
 			dampers[i].visible = springs[i].visible
 	phase = fposmod(phase+dt*car.power.rpm*TAU/30,TAU)
 	var amplitude := 0.0007 + 0.0035*(1.0-car.damage.engine)
-	body.position = target_offset + Vector3(0,sin(phase)*amplitude if car.power.running else 0.0,0)
+	body.get_node("SR20DET").position.y = _rest_engine_y + (sin(phase)*amplitude if car.power.running else 0.0)
 	inspection = move_toward(inspection,1.0 if open_panels else 0.0,dt*1.8)
 	body.get_node("SteeringWheel").rotation.z = -car.rack*15.2
 	body.get_node("Tacho").rotation.z = 0.52 - minf(car.power.rpm/8000,1)*4.65

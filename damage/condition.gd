@@ -1,6 +1,9 @@
 ## Accumulated damage, independent from mesh detail. Energy arguments are joules.
 extends RefCounted
 const S = preload("res://vehicles/silvia_s15/spec.gd")
+var gearbox:=1.0
+var rubber:=1.0
+var brakes:=1.0
 var engine := 1.0
 var body := 1.0
 var glass := 1.0
@@ -42,6 +45,9 @@ func strike(p: Vector3, energy: float) -> String:
 	dissipated += energy
 	var crush := maxf(0, energy - 1400)
 	var end := area == "nose" or area == "tail"
+	gearbox=maxf(.14,gearbox-maxf(0.,crush-66000.)/350000.)
+	brakes=maxf(.35,brakes-maxf(0.,crush-72000.)/420000.)
+	rubber=maxf(.29,rubber-maxf(0.,crush-61000.)/380000.)
 	var previous: float = zones[area]
 	zones[area] = previous + crush
 	body = maxf(0, body - crush / (230000 if end else 148000))
@@ -57,3 +63,6 @@ func strike(p: Vector3, energy: float) -> String:
 		var influence := clampf(1.0 - dist / 1.55, 0, 1)
 		bend(i, influence * crush / 47000, -1 if p.x > 0 else 1)
 	return area
+
+func record()->Dictionary:
+	return {"engine":engine,"radiator":radiator,"body":body,"glass":glass,"suspension":suspension.min(),"brakes":brakes,"gearbox":gearbox,"rubber":rubber}

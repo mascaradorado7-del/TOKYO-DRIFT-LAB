@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Grafo de ruas
+OK 560 trajetórias livres a 0,62 m []
+OK Rotas entre endereços 961
+OK Entradas livres []
+OK Um posto em cada setor [0, 1, 2, 3]
+OK Seções contínuas nas divisas 982
+OK Viaduto em dois níveis
+OK Inclinação de acesso à via elevada 3.70593357086182
+OK Túnel
+OK Parede do túnel
+OK Meio-fio físico
+OK Lombada
+OK Rampa do terminal
+OK Cais e fim do solo
+OK Corpo com e sem malha idêntico em 600 passos 25800
+OK Lombada comprime e inclina sem atravessar [0.1506229362011, 0.045350022614, 0.48845273256302]
+16 checks / 0 failures

@@ -19,6 +19,8 @@ var engagement := 1.0
 var torque := 0.0
 var clutch_torque := 0.0
 var load_ratio := 0.0
+var map_gain:=1.0
+var clutch_factor:=1.0
 var health := 1.0
 var shift_seconds := 0.0
 var drive_ratio := 0.0
@@ -70,7 +72,7 @@ func prepare(dt: float, pedal: float, clutch: float) -> void:
 	var na := minf(192.0, full_torque(rpm))
 	var available := lerpf(na, full_torque(rpm), boost)
 	var idle := clampf(drag + (850 - rpm) * 0.30, 0, 78)
-	var combustion := maxf(throttle * (available + drag), idle) if firing else 0.0
+	var combustion := maxf(throttle * (available * map_gain + drag), idle) if firing else 0.0
 	torque = combustion * health - drag * clampf(rpm / 130.0, 0, 1)
 	if not running:
 		# Extra pumping/compression losses without combustion.
@@ -89,7 +91,7 @@ func couple(h: float, left: float, right: float, grip_left: float, grip_right: f
 	if gear != 0 and shift_seconds <= 0:
 		var mismatch := omega - 0.5 * (left + right) * drive_ratio
 		var inv_mass := 1.0 / S.ENGINE_I + 0.5 * drive_ratio * drive_ratio / S.WHEEL_I
-		var capacity := 405.0 * engagement
+		var capacity := 405.0 * engagement * clutch_factor
 		clutch_torque = clampf(mismatch / (h * inv_mass), -capacity, capacity)
 		omega = maxf(0, omega - h * clutch_torque / S.ENGINE_I)
 	var half := 0.5 * drive_ratio * clutch_torque * (0.91 if clutch_torque > 0 else 1.0)

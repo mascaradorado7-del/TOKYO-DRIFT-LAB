@@ -7,13 +7,13 @@ const AXIS_KEYS := {
 	KEY_SHIFT:"clutch", KEY_SPACE:"hand"
 }
 const KEYS := {
-	KEY_Q:"down", KEY_E:"up", KEY_I:"ignition", KEY_R:"reset", KEY_F:"repair",
+	KEY_Q:"down", KEY_E:"up", KEY_I:"ignition", KEY_R:"reset", KEY_F:"use", KEY_G:"vehicle", KEY_N:"phone", KEY_Z:"left_signal", KEY_X:"right_signal", KEY_J:"auto",
 	KEY_C:"camera", KEY_T:"telemetry", KEY_Y:"detail", KEY_H:"panels", KEY_V:"cutaway",
 	KEY_TAB:"menu", KEY_ESCAPE:"menu", KEY_B:"abs", KEY_M:"assist",
 	KEY_P:"mute", KEY_K:"touch", KEY_F1:"help"
 }
 const PAD := {
-	JOY_BUTTON_RIGHT_STICK:"detail", JOY_BUTTON_A:"up", JOY_BUTTON_X:"down", JOY_BUTTON_Y:"ignition",
+	JOY_BUTTON_LEFT_STICK:"phone", JOY_BUTTON_RIGHT_STICK:"detail", JOY_BUTTON_A:"up", JOY_BUTTON_X:"down", JOY_BUTTON_Y:"ignition",
 	JOY_BUTTON_RIGHT_SHOULDER:"camera", JOY_BUTTON_BACK:"reset", JOY_BUTTON_START:"menu",
 	JOY_BUTTON_DPAD_UP:"telemetry", JOY_BUTTON_DPAD_DOWN:"assist",
 	JOY_BUTTON_DPAD_LEFT:"cutaway", JOY_BUTTON_DPAD_RIGHT:"panels"
@@ -35,6 +35,14 @@ var analog := {}
 var assist := OS.has_feature("mobile")
 var touch := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 var pad := false
+var ui:Control
+var walking:=true
+var automatic:=false
+var tc:=false
+var stick_y:=0.
+var joy_look:=Vector2.ZERO
+var _auto_delay:=0.
+var _pad_run:=false
 var in_menu := false
 var _shift_hold := 0.0
 var _analog_steer := 0.0
@@ -51,6 +59,9 @@ func _pad_connected(_device: int, connected: bool) -> void:
 	clear_inputs()
 
 func clear_inputs() -> void:
+	stick_y=0.
+	joy_look=Vector2.ZERO
+	_pad_run=false
 	fingers.clear()
 	keys.clear()
 	analog.clear()
@@ -69,10 +80,12 @@ func _button_at(p: Vector2) -> String:
 	return ""
 
 func _press(id: String) -> void:
+	if not in_menu and walking and id in ["up","down","ignition","panels","assist","cutaway","abs","telemetry","detail","camera","reset","auto","left_signal","right_signal"]:
+		return
 	if id in ["up","down"]:
 		if in_menu:
 			return
-		if assist:
+		if assist or automatic:
 			car.clutch = 1
 			_shift_hold = .16
 		if not car.shift(1 if id=="up" else -1):
@@ -90,12 +103,16 @@ func _press(id: String) -> void:
 
 func _touch(id: int, pos: Vector2, pressed: bool) -> void:
 	if not pressed:
+		if ui and ui.drag_id==id:ui.drag_id=-2
 		fingers.erase(id)
 		analog.erase(id)
 		return
 	var button := _button_at(pos)
 	fingers[id] = button
-	if button in HOLD:
+	if in_menu:
+		if ui and ui.edit_press(button,id,pos):return
+		if button!="":action.emit(button)
+	elif button in HOLD:
 		analog[id] = 1.0
 	elif button != "":
 		_press(button)
@@ -104,6 +121,7 @@ func _drag_finger(id: int, pos: Vector2, delta: Vector2) -> void:
 	if not fingers.has(id):
 		return
 	var button: String = fingers[id]
+	if in_menu and ui and ui.edit_move(button,id,pos,delta):return
 	if button=="" and not in_menu:
 		orbit.emit(delta)
 	elif button in ["gas","brake","clutch"] and regions.has(button):
@@ -134,10 +152,8 @@ func _input(event: InputEvent) -> void:
 				_press(KEYS[key])
 			elif key in AXIS_KEYS:
 				keys[key] = AXIS_KEYS[key]
-				if key==KEY_SHIFT:
+				if key==KEY_SHIFT and not walking:
 					car.clutch = 1
-			if key>=KEY_1 and key<=KEY_9:
-				action.emit("station"+str(key-KEY_1))
 		else:
 			keys.erase(key)
 	elif event is InputEventJoypadButton:
@@ -146,10 +162,17 @@ func _input(event: InputEvent) -> void:
 		if in_menu:
 			if event.pressed and MENU_PAD.has(id):
 				action.emit(MENU_PAD[id])
+		elif walking and id in [JOY_BUTTON_A,JOY_BUTTON_X,JOY_BUTTON_B]:
+			if id==JOY_BUTTON_B:_pad_run=event.pressed
+			elif event.pressed:action.emit("use" if id==JOY_BUTTON_A else "vehicle")
+		elif not walking and id==JOY_BUTTON_DPAD_LEFT:
+			if event.pressed:action.emit("vehicle")
+		elif not walking and id==JOY_BUTTON_DPAD_RIGHT:
+			if event.pressed:action.emit("use")
 		elif id in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_B]:
 			var axis := "hand" if id==JOY_BUTTON_B else "clutch"
 			_pad_hold[axis] = float(event.pressed)
-			if axis=="clutch" and event.pressed:
+			if axis=="clutch" and event.pressed and not walking:
 				car.clutch = 1
 		elif event.pressed and PAD.has(id):
 			_press(PAD[id])
@@ -158,6 +181,9 @@ func _input(event: InputEvent) -> void:
 		if absf(value)>.2:
 			pad = true
 		match event.axis:
+			JOY_AXIS_LEFT_Y: stick_y=value if absf(value)>.14 else 0.
+			JOY_AXIS_RIGHT_X:joy_look.x=value if absf(value)>.17 else 0.
+			JOY_AXIS_RIGHT_Y:joy_look.y=value if absf(value)>.17 else 0.
 			JOY_AXIS_LEFT_X:
 				_pad_steer = signf(value) * pow(clampf((absf(value)-.08)/.92,0,1),1.48)
 			JOY_AXIS_TRIGGER_LEFT: _pad_hold.brake = clampf(value,0,1)
@@ -193,6 +219,8 @@ func reset() -> void:
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(car) or in_menu:
 		return
+	if joy_look.length()>.05:orbit.emit(joy_look*dt*460)
+	if walking:return
 	var direction := pressure("right") - pressure("left")
 	if absf(_pad_steer)>absf(direction):
 		direction = _pad_steer
@@ -201,9 +229,22 @@ func _physics_process(dt: float) -> void:
 	car.brake = move_toward(car.brake,pressure("brake"),dt*6)
 	car.hand = move_toward(car.hand,pressure("hand"),dt*9)
 	car.pedal = pressure("gas")
+	if tc and maxf(absf(car.wheels[2].slip),absf(car.wheels[3].slip))>.18:
+		car.pedal*=.42
+	if automatic:
+		_auto_delay=maxf(_auto_delay-dt,0)
+		var g:=car.power.gear
+		if _auto_delay<=0 and ((g==0 and car.pedal>.08) or (g>=1 and g<6 and car.power.rpm>6300 and absf(car.wheels[2].slip)<.22)):
+			_press("up")
+			_auto_delay=.5
+		elif _auto_delay<=0 and g>1 and car.power.rpm<1720:
+			_press("down")
+			_auto_delay=.46
+		if pressure("gas")<.015 and pressure("brake")<.01:
+			car.brake=maxf(car.brake,.16 if car.speed<1.2 else .032)
 	var requested := pressure("clutch")
 	_shift_hold = maxf(0.0,_shift_hold - dt)
-	if assist:
+	if assist or automatic:
 		if _shift_hold>0:
 			requested = 1
 			car.pedal = 0
@@ -211,3 +252,10 @@ func _physics_process(dt: float) -> void:
 			var target := clampf((1550.0-car.power.rpm)/680.0,0.0,1.0)
 			requested = maxf(requested, target if car.pedal>.03 else 1.0)
 	car.clutch = move_toward(car.clutch,requested,dt*(10.0 if requested>car.clutch else (1.36 if car.speed<4.0 else 5.4)))
+
+
+func foot_axis()->Vector2:
+	return Vector2(pressure("right")-pressure("left")+_pad_steer,pressure("brake")-pressure("gas")+stick_y).limit_length()
+
+func sprint()->bool:
+	return _pad_run or pressure("clutch")>.4

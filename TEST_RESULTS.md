@@ -19,3 +19,22 @@ Os 25.800 valores de posição, rotação, velocidade, deriva, velocidades angul
 | Tempo no ar, s | 1,30833 | 1,30833 |
 
 O antigo piso molhado tinha altura de 10 mm. Corrigir a folga inicial do ensaio, sem editar parâmetros da física, eliminou a diferença de 80 cm. O resultado evidencia sensibilidade da modulação ABS ao primeiro contato. Não é uma homologação do carro. A configuração gráfica inicial apresentou excesso de neblina na tomada aérea e recorte de placas. A segunda passagem reduziu a neblina e corrigiu as coordenadas de textura. As capturas em screenshots/v02 são do Godot, 960 × 540, Compatibility em Mesa llvmpipe, Xvfb. A visão aérea carrega detalhes extras e reduz a neblina para inspeção.
+
+## Versão 0.3 • integração local
+
+Comando `bash tools/test.sh` após importação, Linux x86-64 sem tela, Godot 4.7.2, avanço fixo a 120. [Logs](docs/qa-v03) e [capturas](screenshots/v03) da revisão do jogo em 1280 × 720, Xvfb, Compatibility, Mesa llvmpipe 25.0.7 com áudio Dummy. tests/screens.gd controla as posições e o clima para capturar as cenas do motor. O HUD de toque na captura é o modo de toque em PC. Testes de lógica sem tela não medem FPS de jogo.
+
+| Série | Passaram | Objeto |
+|---|---:|---|
+| audio | 16 | PCM, rotação, carga, transientes |
+| city | 16 | Rotas, piso, continuidade e estabilidade do corpo |
+| gameplay | 33 | Inventário, provador, jornada, loja, mecânica, abastecimento, revenda, depósito e arquivo local |
+| integration | 46 | Input sintético, saída a pé, câmeras, câmbio, eventos de impacto e poeira |
+| physics | 68 | S15 de série e superfícies urbanas |
+| rig | 21 | Suspensão visível, inspeção, vidro e deformação |
+
+Total de 200 verificações, zero falhas. O Jolt registrou um aviso de saturação da fila em execução acelerada. O primeiro ensaio de troca entre gamepad e toque manteve a pressão sintética do gatilho. A preparação do ensaio agora zera os comandos antes de medir o toque isolado. O ensaio de remuneração com um passo longo revelou perda de segundos. A correção contabiliza o intervalo elegível antes de deduzir o tempo.
+
+O teste de gameplay usa uma conta descartável, credita fundos de teste só depois de verificar a recusa por saldo insuficiente e posiciona os atores nos estabelecimentos para testar cada transação. Não mede uma jornada completa percorrida por um jogador. A telemetria de impacto e o piloto de teste não são certificação de segurança ou dinâmica real.
+
+Arquivos v03 verificados fora da árvore. O executável Linux integrado iniciou e imprimiu TOKYO_READY. A assinatura v2/v3, alinhamento, manifesto e bibliotecas Android foram verificados. API mínima 24, alvo 36, arm64-v8a, armeabi-v7a e x86_64. A exportação Windows gerou executável com PCK incorporado. São verificações diferentes de um teste em hardware de destino.

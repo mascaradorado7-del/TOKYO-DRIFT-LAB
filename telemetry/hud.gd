@@ -2,19 +2,39 @@
 extends Control
 const Car = preload("res://physics/vehicle.gd")
 const Driver = preload("res://controls/driver.gd")
-const Lab = preload("res://maps/test_lab/lab.gd")
+const Plan=preload("res://maps/tokyo/plan.gd")
+const Account=preload("res://economy/account.gd")
 const View = preload("res://controls/camera.gd")
 const FONT := preload("res://ui/InterVariable.ttf")
-const INK := Color("151d24")
-const PANEL := Color("111a21f5")
+const INK := Color("0d1022")
+const PANEL := Color("0a1023db")
 const GRAY := Color("a6b4be")
 const PAPER := Color("f8fafb")
-const ACCENT := Color("ff562f")
-const MINT := Color("83e6c8")
-const EDGE := Color("344049")
+const ACCENT := Color("ed376b")
+const MINT := Color("5cf6e8")
+const EDGE := Color("27344b")
 const MUTED := Color("52616d")
 const HAZARD := Color("ffc274")
-const MENU_ITEMS := ["assist","abs","quality","damage","panels","cutaway","telemetry","mute","repair","help","resume"]
+const CATEGORIES:=["Gráficos","Áudio","Controles","Interface","Câmera","Multiplayer","Acessibilidade","Privacidade"]
+var app
+var page:=""
+var previous:=""
+var index:=0
+var chosen:=""
+var category:=0
+var amount:=1000
+var items:=[]
+var preview:=""
+var alpha:=1.
+var custom:={}
+var editing:=""
+var drag_id:=-1
+var transition:=0.
+var large:=false
+var minimal:=false
+var fade:=0.
+var _slider:=Rect2()
+var _map_rect:=Rect2()
 var regular: FontVariation
 var bold: FontVariation
 var heavy: FontVariation
@@ -22,8 +42,8 @@ var italic: FontVariation
 var car: Car
 var driver: Driver
 var camera: View
-var station := 0
-var telemetry := not OS.has_feature("mobile")
+
+var telemetry:=false
 var full_help := false
 var detail := false
 var quality := 2
@@ -64,12 +84,13 @@ func notice(text: String) -> void:
 
 func _process(dt: float) -> void:
 	_refresh += dt
+	message_time=maxf(0.,message_time-dt)
 	if not driver.in_menu:
-		message_time = maxf(0,message_time-dt)
 		flash = maxf(0,flash-dt)
 	if _refresh >= (0.05 if driver.touch else 0.033):
 		_refresh = 0
-		physics_time = lerpf(physics_time,car.tick_us/1000.0,.2)
+		transition=minf(1.,transition+dt*7.)
+		if is_instance_valid(car):physics_time = lerpf(physics_time,car.tick_us/1000.0,.2)
 		queue_redraw()
 
 func txt(x: float, y: float, value: String, pt: int, color := PAPER, font: Font=null, align := 0) -> void:
@@ -108,37 +129,89 @@ func _tag(x: float,y: float,value: String,bright := false) -> float:
 	txt(x+w*.5,y+17,value,14,PAPER,bold,1)
 	return w
 
-func _draw() -> void:
-	if not is_instance_valid(driver) or not is_instance_valid(car):
-		return
+func _draw()->void:
+	if not app or not driver or not app.clock:return
 	driver.regions.clear()
-	_margin = 32 if not driver.touch else 42
-	if driver.in_menu:
-		_menu()
-		return
-	if flash>0:
-		rect(0,0,size.x,size.y,Color(1,.21,.07,.48*flash))
-	_logo(_margin,30)
-	if telemetry:
-		_telemetry(size.x-_margin-318,114 if driver.touch else 29)
-	if driver.touch:
-		_mobile()
-	else:
-		_cluster(size.x-_margin-426,size.y-185)
-		_guidance(_margin,size.y-140)
+	items.clear()
+	_margin=36 if driver.touch else 28
+	if page=="editor":
+		_street()
+		_editor()
+	elif page!="":
+		_overlay()
+	elif visible:
+		_street()
 	if message_time>0:
-		var w := bold.get_string_size(message,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+40
-		var y := 124 if driver.touch else 40
-		rect(size.x*.5-w*.5,y,w,40,PANEL,8)
+		var w:=bold.get_string_size(message,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+40
+		var y:float=123 if page=="" else size.y-62
+		rect(size.x*.5-w*.5,y,w,40,INK,8)
 		txt(size.x*.5,y+26,message,17,PAPER,bold,1)
-	if car.power.health<=.08:
-		_alert("MOTOR AVARIADO   /   REPARAR NO MENU")
-	elif not car.power.running and not car.power.cranking:
-		_alert("MOTOR DESLIGADO   /   "+("IGNIÇÃO" if driver.touch else ("Y" if driver.pad else "I")))
-	elif cutaway:
-		_alert("INSPEÇÃO MECÂNICA")
-	elif opened:
-		_alert("PAINÉIS ABERTOS")
+
+func _street()->void:
+	var pad:=driver.pad
+	var walking:=driver.walking
+	var here:Vector3=app.location()
+	var id:=Plan.sector(here)
+	var x:=_margin
+	var b:=size.y-31
+	if not minimal:
+		rect(x,26,319,77,PANEL,12)
+		rect(x+14,41,42,45,ACCENT,7)
+		txt(x+35,72,"0%d"%(id+1),22,PAPER,heavy,1)
+		txt(x+71,56,Plan.DISTRICTS[id],18,PAPER,bold)
+		txt(x+71,84,app.clock.time_label()+"    /    "+app.clock.NAMES[app.clock.state],15,MINT,bold)
+		hit("phone",x,26,319,77)
+		if not app.route.is_empty():_mini_map(x,115)
+		if app.account.work!="":
+			var y:=317 if not app.route.is_empty() else 114
+			rect(x,y,319,56,PANEL,9)
+			txt(x+15,y+23,Account.JOBS[app.account.work][0],15,MINT,bold)
+			txt(x+15,y+45,app.task_label(),14,PAPER)
+		if app.event_points>0:
+			rect(size.x*.5-168,125,336,52,PANEL,8)
+			txt(size.x*.5,160,"DRIFT    /    %d pts"%app.event_points,23,MINT,heavy,1)
+	var context:String=app.prompt()
+	if walking:
+		var start:=size.x-_margin-306
+		rect(start,26,306,77,PANEL,12)
+		txt(start+15,57,Account.money(app.account.balance),20,MINT,heavy)
+		txt(start+15,83,"UID  %06d"%app.account.uid,14,GRAY,bold)
+		_button("phone",start+138,35,97,58,"Celular",false,16)
+		_button("menu",start+241,35,57,58,"≡",false,27)
+		if driver.touch:
+			_button("left",x,b-132,105,100,"‹",false,51)
+			_button("right",x+223,b-132,105,100,"›",false,51)
+			_button("gas",x+112,b-211,105,100,"↑",false,43)
+			_button("brake",x+112,b-104,105,100,"↓",false,43)
+			_button("clutch",x+338,b-100,121,100,"Correr")
+			_button("vehicle",size.x-x-182,b-102,182,102,"Veículo")
+		elif not minimal:
+			rect(x,b-81,355,81,PANEL,11)
+			txt(x+17,b-50,"LS   Mover      B   Correr      RS   Olhar" if pad else "WASD   Mover      Shift   Correr",16,PAPER,bold)
+			txt(x+17,b-21,"L3   Celular    X   Veículo" if pad else "N   Celular     G   Veículo     Tab   Ajustes",15,GRAY)
+	else:
+		if flash>0:rect(0,0,size.x,size.y,Color(1,.21,.07,.48*flash))
+		if telemetry:_telemetry(size.x-_margin-318,114 if driver.touch else 29)
+		if driver.touch:_mobile()
+		else:
+			_cluster(size.x-_margin-426,size.y-185)
+			if not minimal:_guidance(_margin,size.y-140)
+		var fuel:float=app.parts.fuel*.01
+		var xx:float=size.x*.5-158 if driver.touch else size.x-_margin-426
+		var yy:float=115. if driver.touch else size.y-231
+		rect(xx,yy,316 if driver.touch else 426,40,PANEL,8)
+		txt(xx+13,yy+26,"%.2f L"%fuel,16,HAZARD if fuel<6 else MINT,bold)
+		txt(xx+111,yy+26,"Motor  %d%%"%roundi(car.damage.engine*100),15,PAPER,bold)
+		txt(xx+238,yy+26,"AUTO" if driver.automatic else "6 MT",15,GRAY,bold)
+		if app.parts.indicator:txt(xx+194,yy+26,"‹" if app.parts.indicator<0 else "›",26,HAZARD,heavy)
+		if car.power.health<=.08:_alert("MOTOR AVARIADO   /   CHAME O GUINCHO")
+		elif not car.power.running and not car.power.cranking:_alert("MOTOR DESLIGADO   /   IGNIÇÃO")
+		elif cutaway:_alert("INSPEÇÃO MECÂNICA")
+		elif opened:_alert("PAINÉIS ABERTOS")
+	if context!="":
+		var prompt:=("" if driver.touch else ("A    " if pad else "F    "))+context
+		var w:=maxf(240.,bold.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+68)
+		_button("use",(size.x-w)*.5,b-(176 if driver.touch else 132),w,66,prompt,true,18)
 
 func _alert(label: String) -> void:
 	var y := size.y-(222 if driver.touch else 69)
@@ -146,27 +219,9 @@ func _alert(label: String) -> void:
 	rect(size.x*.5-w*.5,y,w,33,INK,6)
 	txt(size.x*.5,y+22,label,15,HAZARD,bold,1)
 
-func _logo(x: float,y: float) -> void:
-	# Offset chevrons and italic wordmark.
-	for i in 3:
-		var a := x+13*i
-		draw_colored_polygon(PackedVector2Array([Vector2(a,y+31),Vector2(a+11,y+2),Vector2(a+20,y+2),Vector2(a+9,y+31)]),ACCENT)
-	txt(x+51,y+31,"TOKYO",39,INK,italic)
-	rect(x+206,y+5,1,26,Color("85939e"))
-	txt(x+223,y+25,"DRIFT LAB",19,INK,heavy)
-	txt(x,y+64,"SILVIA  S15   /   SPEC-R    •    1999",15,MUTED,bold)
-	var label: String = Lab.STATIONS[station][0]
-	var w := 85+bold.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
-	rect(x,y+83,w,39,PANEL,7)
-	rect(x+10,y+90,32,25,ACCENT,4)
-	txt(x+26,y+108,"%02d"%(station+1),15,PAPER,heavy,1)
-	txt(x+54,y+109,label,17,PAPER,bold)
-	txt(x+w-18,y+108,"⌄",19,GRAY,bold,1)
-	hit("menu",x,y+79,w,49)
-
 func _guidance(x: float,y: float) -> void:
 	var pad := driver.pad
-	var driving := car.power.gear!=0
+	var driving := car.power.gear!=0 or driver.automatic
 	rect(x,y,383,108,PANEL,10)
 	txt(x+17,y+25,("COMANDOS" if driving else "SAÍDA EM 1ª")+"    /    "+("GAMEPAD" if pad else "TECLADO"),13,GRAY,bold)
 	var a := x+17
@@ -193,7 +248,7 @@ func _guidance(x: float,y: float) -> void:
 		txt(a,y+52,"Solte "+("LB" if pad else "Shift")+" e acelere",14)
 	a = x+17
 	a += _tag(a,y+70,"Start" if pad else "Tab")+7
-	txt(a,y+87,"Laboratório",14)
+	txt(a,y+87,"Ajustes",14)
 	a += 97
 	a += _tag(a,y+70,"RB" if pad else "C")+7
 	txt(a,y+87,"Câmera",14)
@@ -304,9 +359,19 @@ func _power_data(x: float,y: float) -> void:
 	txt(x+18,y+386,"Toque no painel para voltar" if driver.touch else ("R3   /   Voltar" if driver.pad else "Y   /   Voltar à suspensão"),13,GRAY,bold)
 
 func _button(id: String,x: float,y: float,w: float,h: float,label: String,accent := false,pt := 18) -> void:
+	if driver.touch and custom.has(id):
+		var v:Vector4=custom[id]
+		x=clampf(v.x*size.x,0,size.x-w*v.z)
+		y=clampf(v.y*size.y,0,size.y-h*v.z)
+		w*=v.z
+		h*=v.z
 	var down := driver.pressure(id)>0
-	rect(x,y,w,h,PAPER if down else (ACCENT if accent else PANEL),11)
-	txt(x+w*.5,y+h*.5+pt*.36,label,pt,INK if down else PAPER,bold,1)
+	var col:=PAPER if down else (ACCENT if accent else PANEL)
+	if page=="editor" and id==editing:col=MINT
+	if driver.touch:col.a*=custom[id].w if custom.has(id) else .83
+	rect(x,y,w,h,col,11)
+	pt=mini(pt,int(pt*(w-9)/maxf(1.,bold.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x)))
+	txt(x+w*.5,y+h*.5+pt*.36,label,pt,INK if down or (page=="editor" and id==editing) else PAPER,bold,1)
 	hit(id,x,y,w,h)
 
 func _mobile() -> void:
@@ -326,87 +391,202 @@ func _mobile() -> void:
 	_button("telemetry",x-95,25,95,66,"Dados")
 	_button("left",_margin,b-130,136,130,"‹",false,65)
 	_button("right",_margin+148,b-130,136,130,"›",false,65)
-	_button("clutch",_margin,b-224,168,82,"Embreagem")
+	if not driver.automatic:_button("clutch",_margin,b-224,168,82,"Embreagem")
 	_button("hand",_margin+180,b-224,104,82,"Mão")
 	_button("down",x-364,b-103,94,103,"−",false,42)
 	_button("up",x-364,b-217,94,103,"+",false,42)
 	_button("brake",x-258,b-154,112,154,"Freio")
 	_button("gas",x-134,b-217,134,217,"Acelerar",true,20)
-	_button("reset",size.x*.5-147,b-66,139,66,"Reposição")
+	_button("vehicle",size.x*.5-147,b-66,139,66,"Sair")
+	_button("phone",_margin+328,26,114,67,"Celular")
+	_button("left_signal",_margin,b-292,136,59,"◁")
+	_button("right_signal",_margin+148,b-292,136,59,"▷")
 	_button("ignition",size.x*.5+8,b-66,139,66,"Ignição")
-	if car.power.gear==0:
-		txt(size.x*.5,b-93,"Toque em + para engatar" if driver.assist else "Embreagem e + para engatar",19,INK,bold,1)
+	if car.power.gear==0 and not driver.automatic:
+		txt(size.x*.5,b-93,"Toque em + para engatar" if driver.assist else "Embreagem e + para engatar",19,PAPER,bold,1)
 
-func menu_options() -> Array:
-	if full_help:
-		return ["back"]
-	var items := []
-	for i in 9:
-		items.append("station"+str(i))
-	items.append_array(MENU_ITEMS)
-	return items
+func show_page(value:String)->void:
+	page=value
+	selection=0
+	index=0
+	transition=0.
+	driver.clear_inputs()
+	driver.in_menu=page!=""
+	driver.regions.clear()
+	queue_redraw()
 
-func _menu() -> void:
-	rect(0,0,size.x,size.y,Color("0b151db8"))
-	var left := (size.x-1064)*.5
-	var top := (size.y-708)*.5
-	rect(left,top,1064,708,PANEL,16)
-	rect(left+34,top+29,7,33,ACCENT,2)
-	txt(left+57,top+56,"TOKYO   /   LABORATÓRIO",29,PAPER,heavy)
-	txt(left+1028,top+51,"ETAPA  01     •     S15 SPEC-R",15,GRAY,bold,2)
-	rect(left+34,top+86,996,1,EDGE)
-	if full_help:
-		_help(left,top)
-		return
-	txt(left+34,top+123,"PISTAS DE TESTE",15,GRAY,heavy)
-	txt(left+583,top+123,"CONFIGURAÇÃO",15,GRAY,heavy)
-	var labels := ["Embreagem","ABS","Gráficos","Destruição","Abrir painéis","Vista mecânica","Telemetria","Som"]
-	var values := ["Assistida" if driver.assist else "Manual","Ligado" if car.abs_enabled else "Desligado",
-		["Leve","Médio","Alto"][quality],["Mecânica","Deformação","Completa"][destruction],
-		"Sim" if opened else "Não","Sim" if cutaway else "Não","Visível" if telemetry else "Oculta","Ligado" if sound else "Mudo"]
-	for i in 9:
-		var x := left+33
-		var y := top+141+i*52
-		var selected := station==i
-		rect(x,y,506,46,ACCENT if selection==i else EDGE,6)
-		txt(x+14,y+30,"0%d"%(i+1),16,MINT if selected and selection!=i else PAPER,heavy)
-		txt(x+61,y+30,Lab.STATIONS[i][0],17,PAPER,bold)
-		txt(x+490,y+29,Lab.STATIONS[i][3],14,PAPER if selection==i else GRAY,regular,2)
-		hit("station"+str(i),x,y,506,46)
-	for i in 8:
-		var x := left+582
-		var y := top+141+i*52
-		rect(x,y,447,46,ACCENT if selection==9+i else EDGE,6)
-		txt(x+17,y+30,labels[i],16,PAPER,bold)
-		txt(x+428,y+30,values[i],16,PAPER if selection==9+i else MINT,bold,2)
-		hit(MENU_ITEMS[i],x,y,447,46)
-	_menu_button("repair",left+582,top+557,447,"Reparar e reiniciar",selection==17)
-	_menu_button("help",left+34,top+630,218,"Controles",selection==18)
-	txt(left+277,top+661,"Mudar de pista preserva os danos.",15,GRAY)
-	_menu_button("resume",left+799,top+630,230,"Voltar à pista",selection==19)
+func _choice(id:String,x:float,y:float,w:float,text:String,sub:="",hot:=false,h:=53.)->void:
+	var active:bool=items.size()==selection
+	items.append(id)
+	rect(x,y,w,h,ACCENT if hot else (Color("385271") if active else Color("23324be0")),9)
+	if active:rect(x+2,y+9,3,h-18,MINT,2)
+	txt(x+16,y+h*.5+6,text,17,PAPER,bold)
+	if not sub.is_empty():txt(x+w-15,y+h*.5+5,sub,15,PAPER if hot else MINT,bold,2)
+	hit(id,x,y,w,h)
 
-func _menu_button(id: String,x: float,y: float,w: float,label: String,selected: bool) -> void:
-	rect(x,y,w,49,ACCENT if selected else Color("485965"),6)
-	txt(x+w*.5,y+31,label,17,PAPER,bold,1)
-	hit(id,x,y,w,49)
+func _mini_map(x:float,y:float)->void:
+	rect(x,y,319,190,PANEL,10)
+	var here:Vector3=app.location()
+	var label:String=app.destination_label()
+	txt(x+14,y+26,label,16,MINT,bold)
+	var box:=Rect2(x+12,y+41,295,137)
+	_map(box,here,.76)
+	var d:float=app.distance_left()
+	txt(x+301,y+26,"%d m"%roundi(d),15,PAPER,bold,2)
 
-func _help(x: float,y: float) -> void:
-	var rows := [
-		["Direção","A / D   ou   ← / →","Analógico esquerdo"],
-		["Acelerador  /  freio","W / S   ou   ↑ / ↓","RT / LT"],
-		["Embreagem  /  freio de mão","Shift  /  Espaço","LB  /  B"],
-		["Marcha acima  /  abaixo","E  /  Q","A  /  X"],
-		["Ignição  /  reposição","I  /  R","Y  /  Back"],
-		["Câmera  /  telemetria  /  página","C  /  T  /  Y","RB  /  Direcional ↑  /  R3"],
-		["Embreagem assistida  /  ABS","M  /  B","Direcional ↓  /  Menu"],
-		["Painéis  /  vista mecânica","H  /  V","Direcional →  /  ←"],
-		["Reparar  /  pistas","F  /  1 – 9","Menu"],
-		["Laboratório  /  toque  /  som","Tab  /  K  /  P","Start  /  —  /  Menu"]]
-	for i in 3:
-		txt(x+38+343*i,y+132,["FUNÇÃO","TECLADO","GAMEPAD"][i],15,MINT,bold)
-	for i in rows.size():
-		for j in 3:
-			txt(x+38+343*j,y+171+35*i,rows[i][j],17,PAPER,regular)
-	txt(x+38,y+540,"Saída manual: segure a embreagem, engate a 1ª e acelere enquanto solta o pedal. Para ré, reduza a partir de N.",16,GRAY)
-	txt(x+38,y+572,"Arraste para orbitar e use a roda do mouse para aproximar. No toque, deslize o dedo nos pedais para dosar.",16,GRAY)
-	_menu_button("back",x+34,y+626,216,"Voltar",true)
+func _map(r:Rect2,centre:Vector3,ratio:float)->void:
+	var c:=r.get_center()-Vector2(centre.x,centre.z)*ratio
+	var plan:Plan=app.city.plan
+	draw_rect(r,Color("111c30"))
+	for e in plan.edges:
+		var a:Vector3=plan.nodes[int(e[0])]
+		var b:Vector3=plan.nodes[int(e[1])]
+		var p:=c+Vector2(a.x,a.z)*ratio
+		var q:=c+Vector2(b.x,b.z)*ratio
+		if p.x>r.end.x or p.y>r.end.y or q.x<r.position.x or q.y<r.position.y:continue
+		draw_line(p.clamp(r.position,r.end),q.clamp(r.position,r.end),Color("45506b"),4.)
+	for i in range(1,app.route.size()):
+		var a:Vector3=app.route[i-1]
+		var b:Vector3=app.route[i]
+		var p:=c+Vector2(a.x,a.z)*ratio
+		var q:=c+Vector2(b.x,b.z)*ratio
+		if maxf(p.x,q.x)<r.position.x or minf(p.x,q.x)>r.end.x or maxf(p.y,q.y)<r.position.y or minf(p.y,q.y)>r.end.y:continue
+		draw_line(p.clamp(r.position,r.end),q.clamp(r.position,r.end),MINT,4.)
+	for k in plan.addresses:
+		var a:Dictionary=plan.addresses[k]
+		var p:=c+Vector2(a.x,a.z)*ratio
+		if r.has_point(p):
+			draw_circle(p,7 if app.destination==k else 4,ACCENT if app.destination==k else (HAZARD if a.kind=="fuel" else GRAY))
+			if page=="gps":hit("pin:"+k,p.x-10,p.y-10,21,21)
+	var user:Vector3=app.location()
+	var u:=c+Vector2(user.x,user.z)*ratio
+	draw_circle(u,8,PAPER)
+	draw_circle(u,5,Color("027daa"))
+
+func _overlay()->void:
+	var x:=size.x*.5-482.
+	var y:=size.y*.5-324.+19.*(1.-transition)
+	var phone:=page in ["phone","jobs","balance","assets"]
+	var wide:=page in ["gps","settings","help"]
+	if not wide:x=size.x-541.
+	var w:=964. if wide else 502.
+	var height:float=648.
+	if not wide and page not in ["parts","balance","wardrobe","clothes","assets","vehicle","repairs","fuel"]:
+		height=minf(648.,184.+app.guide.options().size()*62.+app.guide.description().count("\n")*25.)
+		y+=(648.-height)*.38
+	rect(x,y,w,height,Color("090f21ec"),23)
+	rect(x+26,y+20,40,4,MINT,2)
+	txt(x+26,y+60,app.guide.title(),26,PAPER,heavy)
+	txt(x+26,y+89,Account.money(app.account.balance)+"     /     "+app.clock.time_label()+"     /     "+app.clock.NAMES[app.clock.state],15,GRAY,bold)
+	if page!="create":
+		rect(x+w-69,y+22,45,45,EDGE,11)
+		txt(x+w-47,y+53,"×",28,PAPER,bold,1)
+		hit("close",x+w-74,y+18,53,54)
+	if page=="gps":
+		_map(Rect2(x+25,y+119,491,491),Vector3.ZERO,.479)
+		var d:Dictionary=app.city.plan.addresses
+		var keys:=d.keys()
+		var slice:=index*7
+		for j in range(slice,mini(slice+7,keys.size())):
+			var p:Dictionary=d[keys[j]]
+			_choice("pin:"+p.id,x+534,y+113+(j-slice)*51,408,p.label,"%d m"%int(p.pos.distance_to(app.location())),p.id==app.destination,45)
+		_choice("prior",x+534,y+478,194,"‹  Anterior")
+		_choice("more",x+736,y+478,206,"Próxima  ›")
+		_choice("taxi",x+534,y+539,408,"Solicitar táxi",app.fare_label(),true)
+		txt(x+534,y+620,app.destination_label(),16,MINT,bold)
+	elif page=="settings":
+		for i in CATEGORIES.size():
+			_choice("category:"+str(i),x+24,y+116+i*63,271,CATEGORIES[i],"",i==category)
+		var opts:Array=app.guide.settings(category)
+		for i in opts.size():
+			var row:Array=opts[i]
+			_choice(row[0],x+326,y+116+i*63,610,row[1],row[2])
+		if category==1:
+			_slider=Rect2(x+347,y+294,563,56)
+			rect(_slider.position.x,_slider.position.y+24,563,6,EDGE,3)
+			rect(_slider.position.x,_slider.position.y+24,563*app.volume,6,MINT,3)
+			draw_circle(_slider.position+Vector2(563*app.volume,27),13,PAPER)
+			hit("volume",_slider.position.x,_slider.position.y,563,56)
+	elif page=="help":
+		var list:=[
+			["Caminhar / Correr","WASD / Shift","Analógico / B"],
+			["Câmera / Órbita","C / Arraste","RB / Analógico D"],
+			["Interagir / Veículo","F / G","A / X a pé • → / ← no carro"],
+			["Celular / Ajustes","N / Tab","L3 / Start"],
+			["Acelerar / Frear","W / S","RT / LT"],
+			["Embreagem / Mão","Shift / Espaço","LB / B"],
+			["Marchas / Ignição","Q e E / I","X e A / Y"],
+			["Automático / Assistir","J / M","Ajustes / ↓"],
+			["Setas / ABS","Z e X / B","Ajustes"],
+			["Telemetria / Página","T / Y","↑ / R3"]]
+		for i in list.size():
+			for k in 3:txt(x+29+k*294,y+133+i*42,list[i][k],17,MINT if k==0 else PAPER,bold)
+		txt(x+29,y+567,"Câmbio manual • segure Shift e engate E. Acelere soltando Shift. Para ré, use Q a partir de N.",17)
+		_choice("close",x+28,y+583,235,"Voltar")
+	else:
+		var rows:Array=app.guide.options()
+		var count:=rows.size()
+		var start:=index*7
+		var body:String=app.guide.description()
+		var top:=y+119
+		for line in body.split("\n",false):
+			txt(x+26,top+13,line,16,GRAY)
+			top+=26
+		var spacing:=minf(62,(y+627-top-(54 if count>7 else 0))/maxf(1,mini(count,7)))
+		for i in range(start,mini(count,start+7)):
+			var row:Array=rows[i]
+			_choice(row[0],x+24,top+(i-start)*spacing,454,row[1],row[2] if row.size()>2 else "",row.size()>3 and row[3],spacing-7)
+		if count>7:
+			_choice("prior",x+24,y+576,218,"‹ Anterior","",false,47)
+			_choice("more",x+248,y+576,230,"Próxima ›","",false,47)
+
+func begin_edit()->void:
+	driver.touch=true
+	editing=""
+	drag_id=-2
+	show_page("editor")
+
+func _editor()->void:
+	var x:=size.x*.5-360
+	var y:=size.y*.46
+	rect(x,y,720,114,INK,14)
+	txt(x+20,y+33,"Arraste um comando e ajuste o tamanho ou a opacidade.",17,PAPER,bold)
+	for j in 4:
+		_choice(["edit_size","edit_alpha","edit_clear","edit_save"][j],x+14+j*174,y+47,164,["Tamanho","Opacidade","Restaurar","Salvar"][j],"",j==3)
+
+func edit_press(id:String,finger:int,pos:Vector2)->bool:
+	if page=="settings" and id=="volume":
+		app.volume=clampf((pos.x-_slider.position.x)/_slider.size.x,0.,1.)
+		app.apply_audio()
+		return true
+	if page!="editor" or id.begins_with("edit_"):return false
+	if not id.is_empty() and driver.regions.has(id):
+		editing=id
+		drag_id=finger
+		var v:Vector2=driver.regions[id].position/size
+		if not custom.has(id):custom[id]=Vector4(v.x,v.y,1.,.83)
+	return true
+
+func edit_move(id:String,finger:int,pos:Vector2,delta:Vector2)->bool:
+	if page=="settings" and id=="volume":return edit_press(id,finger,pos)
+	if page!="editor":return false
+	if finger==drag_id and custom.has(editing):
+		var v:Vector4=custom[editing]
+		v.x=clampf(v.x+delta.x/size.x,0.,.94)
+		v.y=clampf(v.y+delta.y/size.y,0.,.93)
+		custom[editing]=v
+		queue_redraw()
+	return true
+
+func edit_action(id:String)->void:
+	match id:
+		"edit_save":app._page("")
+		"edit_clear":
+			custom.clear()
+			editing=""
+		_:
+			if not custom.has(editing):return
+			var v:Vector4=custom[editing]
+			if id=="edit_size":v.z=.68 if v.z>=1.4 else v.z+.12
+			else:v.w=.28 if v.w>=.98 else minf(1.,v.w+.14)
+			custom[editing]=v

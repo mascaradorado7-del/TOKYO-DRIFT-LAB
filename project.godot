@@ -2,8 +2,8 @@
 config_version=5
 
 [application]
-config/name="TOKYO Drift Lab"
-run/main_scene="res://lab.tscn"
+config/name="TOKYO-DRIFT"
+run/main_scene="res://tokyo.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://ui/icon.svg"
 boot_splash/bg_color=Color(0.043, 0.067, 0.09, 1)

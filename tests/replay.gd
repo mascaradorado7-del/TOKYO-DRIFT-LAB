@@ -33,7 +33,15 @@ func run() -> void:
 		labels += ";load_N_"+w+";compression_mm_"+w+";slip_"+w
 	csv.store_line(labels)
 	app = Tokyo.new()
+	app.temporary=true
 	root.add_child(app)
+	app.action("start")
+	app.walker.sit(true)
+	app.driver.walking=false
+	app.clock.override=1
+	app.clock.seconds=21*150.
+	app.clock.wet=.34
+	app.clock.advance(0)
 	app.camera.set_process(false)
 	app.driver.set_physics_process(false)
 	app.hud.visible = false
@@ -75,7 +83,7 @@ func begin(id: int) -> void:
 	stage = id
 	local = 0
 	stagger = 0
-	app.hud.station = [0,0,2,4,5,6][id]
+	app.clock.wet=.34
 	if stage>0:
 		app._spawn()
 		app.effects.stripes.visible_instance_count=0
@@ -83,19 +91,20 @@ func begin(id: int) -> void:
 		app.effects.particles.clear()
 	var c := app.car
 	c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	c.reposition(Vector3(-114,.5,-50) if id<2 else Vector3(214,.5,283))
 	c.position.y=.5
 	if id==1:
 		c.clutch=1
 		c.shift(1)
 	elif id==2:
-		rolling(Vector3(-33,.5,69),8.35)
+		rolling(Vector3(175,.5,267),8.35)
 		app.rig.show_cutaway(true)
 	elif id==3:
 		Pilot.start(c)
 	elif id==4:
-		rolling(Vector3(-68,.50,27),19)
+		rolling(Vector3(146,.50,257),19)
 	elif id==5:
-		rolling(Vector3(90.91,.50,-110),17.8)
+		rolling(Vector3(302.91,.50,177),17.8)
 	c.reset_physics_interpolation()
 	print("BEGIN ",stage," ",frame)
 
@@ -161,8 +170,8 @@ func direct_camera() -> void:
 			target+=Vector3.DOWN*.45
 			cam.fov=37
 		5:
-			eye=Vector3(97.23,2.06,maxf(-128.27,p.z-3.22))
-			target=Vector3(maxf(90.86,p.x),.61,minf(-110.,p.z-.58))
+			eye=Vector3(p.x+7.4,2.32,maxf(159.9,p.z-3.22))
+			target=Vector3(p.x,.43,p.z-.12)
 			cam.fov=33
 	cam.global_position=eye
 	cam.look_at(target)
@@ -192,7 +201,7 @@ func overlay() -> void:
 	hud.draw_rect(Rect2(0,0,W,74),ink)
 	hud.draw_rect(Rect2(0,0,10,74),hot)
 	hud.draw_string(h.italic,Vector2(33,50),"TOKYO",HORIZONTAL_ALIGNMENT_LEFT,-1,35,white)
-	hud.draw_string(h.bold,Vector2(193,47),"DRIFT LAB     /     ETAPA 01",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Tokyo.Hud.GRAY)
+	hud.draw_string(h.bold,Vector2(193,47),"DRIFT     /     TOKYO BAY",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Tokyo.Hud.GRAY)
 	hud.draw_string(h.bold,Vector2(490,48),NAMES[stage],HORIZONTAL_ALIGNMENT_RIGHT,W-524,23,white)
 	hud.draw_rect(Rect2(0,H-88,W,88),ink)
 	var right: String = ["SR20DET    /    6 MT","T  %d Nm"%roundi(c.power.torque),

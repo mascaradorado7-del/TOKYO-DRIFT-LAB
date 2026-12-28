@@ -1,1 +1,42 @@
-# TOKYO-DRIFT-LAB
+# TOKYO-DRIFT
+
+Cidade noturna original em Godot 4.7.2, com 1.024 × 1.024 m de área contínua. Em desenvolvimento na branch [work](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/tree/work). O arquivo projetado para abrir é `project.godot`. Use F5 para entrar na cidade. O terminal de contêineres substitui as antigas pistas separadas.
+
+## Primeiros passos
+
+1. Escolha seu personagem na casa em Aoba. O perfil local começa com F$ 1.000 e nenhum veículo.
+2. Saia pela abertura iluminada. Siga para oeste ao longo da rua em frente à casa. Tōto Motors fica na mesma calçada do outro lado da avenida. O GPS mostra a rota pelas vias públicas.
+3. Aproxime-se do Silvia branco dentro da concessionária e use **F** para escolher o teste gratuito. **G** entra ou sai do carro quando parado. A propriedade continua com a loja durante o teste.
+4. No PC, **J** ativa a troca automática. No manual, segure **Shift**, engate **E**, acelere e solte **Shift**. Use **I** se o motor apagar. No Android a troca automática é o padrão. **Q** a partir do neutro engata a ré quando parado.
+5. Pressione **N** para abrir o celular. Selecione uma rota, consulte seu saldo e escolha um trabalho. Confirme as tarefas nos estabelecimentos indicados. Visite a loja Yokaze das 6h às 18h. Para modificar ou abastecer um carro próprio, pare dentro da oficina ou do posto.
+6. O porto fica a sudeste. Entre pelo portão sul do Terminal 06. Há um anel de drift, uma rampa, ondulações e cascalho dentro do circuito. O horário da prova é das 20h às 5h.
+
+| Ação | Teclado / mouse | Controle |
+|---|---|---|
+| Mover e correr | WASD e Shift | Analógico esquerdo e B |
+| Interagir ou entrar/sair | F ou G | A ou X a pé, direcional direito ou esquerdo no carro |
+| Olhar ao redor | Arrastar com botão esquerdo | Analógico direito |
+| Celular e configurações | N e Tab | L3 e Start |
+| Navegar e selecionar | Setas, Enter, Esc | Direcional, A, B |
+| Acelerar, frear, esterçar | W, S, A/D | RT, LT, analógico esquerdo |
+| Embreagem e freio de mão | Shift e Espaço | LB e B |
+| Subir e reduzir marcha | E e Q | A e X |
+| Partida e câmera | I e C | Y e RB |
+| Telemetria e página | T e Y | Direcional acima e R3 |
+| Automático, assistência de embreagem, ABS | J, M, B | Ajustes |
+| Setas do veículo | Z e X | Tela de toque |
+| Reposição no circuito | R parado no terminal | Back |
+| Mostrar controles em tela | K | Ajustes |
+
+## Projeto e verificação
+
+```sh
+godot --headless --import
+godot --path .
+bash tools/test.sh
+bash tools/export.sh ../builds
+```
+
+Os arquivos da cidade já estão prontos para o Godot. Para alterar a planta, use Python 3 e `python3 tools/bake_city.py`. Para refazer apenas a sinalização, rode `python3 tools/city_art.py` com Pillow e Noto Sans CJK Bold. O GLB do Silvia está incluído. A reconstrução opcional requer Blender 4.3.2 e tools/build_silvia.py. As exportações requerem os templates da mesma versão do Godot. Configure o SDK Android, JDK e a chave de depuração **fora do repositório** no editor. Os executáveis de PC incluem o PCK. O APK é uma compilação de teste.
+
+Consulte [estado e limitações](CHECKPOINT.md), [resultados](TEST_RESULTS.md), [arquitetura](ARCHITECTURE.md), [procedência](ASSETS.md) e [medições do S15](docs/referencias.md). A branch de trabalho é incremental. O jogo ainda não foi aprovado para produção.

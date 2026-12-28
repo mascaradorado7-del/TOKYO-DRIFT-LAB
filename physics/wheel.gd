@@ -9,6 +9,11 @@ const SURFACES := {
 	"wet": Vector3(0.64, 0.015, 0.0),
 	"gravel": Vector3(0.52, 0.045, 1.0)
 }
+var compound:="road"
+var spring_factor:=1.
+var brake_factor:=1.
+var integrity:=1.
+var service:=1.
 var id: int
 var axle: int
 var mount: Vector3
@@ -86,7 +91,7 @@ func probe(space: PhysicsDirectSpaceState3D, pose: Transform3D, velocity: Vector
 		# The body and hub share gravity in free fall. Solve the relative
 		# spring-mass-damper equation by backward Euler up to the droop stop.
 		var hub_mass: float = S.UNSPRUNG[axle]
-		var k: float = S.RATES[axle] * (0.55 + 0.45 * condition)
+		var k: float = S.RATES[axle] * spring_factor * (0.55 + 0.45 * condition)
 		var c: float = S.REBOUND[axle] * (0.20 + 0.80 * condition)
 		bump_speed = (hub_mass*bump_speed - dt*k*compression)/(hub_mass+dt*c+dt*dt*k)
 		compression = clampf(compression + bump_speed*dt,0.0,S.TRAVEL)
@@ -104,7 +109,7 @@ func probe(space: PhysicsDirectSpaceState3D, pose: Transform3D, velocity: Vector
 		landing = maxf(0, bump_speed)
 	var raw := S.FREE_DROP - drop
 	compression = clampf(raw, 0, S.TRAVEL)
-	var rate: float = S.RATES[axle] * (0.55 + 0.45 * condition)
+	var rate: float = S.RATES[axle] * spring_factor * (0.55 + 0.45 * condition)
 	var damping: float = S.BUMP[axle] if bump_speed >= 0 else S.REBOUND[axle]
 	var damper := damping * (0.20 + 0.80 * condition) * bump_speed / (1.0 + 0.16 * absf(bump_speed))
 	var stop := 1850000.0 * pow(maxf(raw - 0.151, 0), 2) + 320000 * maxf(0, raw - S.TRAVEL)
@@ -119,6 +124,9 @@ func prepare(dt: float, anti_roll: float, brake: float, hand: float, abs_enabled
 	var material: Vector3 = SURFACES[surface]
 	# Sublinear force versus normal load, transient tread deformation.
 	friction = vertical * material.x * clampf(pow(maxf(vertical, 450) / 3000, -0.105), 0.76, 1.16)
+	if compound=="rain":friction*=1.12 if surface=="wet" else .95
+	elif compound=="sport":friction*=1.07 if surface=="dry" else .84
+	if integrity<1.:friction*=.56+.44*integrity
 	rolling = vertical * material.y * S.RADIUS
 	_speed_scale = maxf(1.9, absf(v_long))
 	alpha = atan2(v_lat, _speed_scale)
@@ -129,7 +137,7 @@ func prepare(dt: float, anti_roll: float, brake: float, hand: float, abs_enabled
 		abs_pressure = maxf(0, abs_pressure - dt * 18)
 	else:
 		abs_pressure = minf(1, abs_pressure + dt * (4.2 if brake > 0 else 20.0))
-	_brake = brake * 2350 * (S.BRAKE_BIAS if axle == 0 else 1.0 - S.BRAKE_BIAS) * abs_pressure
+	_brake = brake * 2350 * (S.BRAKE_BIAS if axle == 0 else 1.0 - S.BRAKE_BIAS) * abs_pressure * brake_factor * service
 	if axle:
 		_brake += hand * 1750
 	_relax = 1.0 - exp(-dt / SOLVER_STEPS * maxf(12, absf(v_long)) / 0.19)
