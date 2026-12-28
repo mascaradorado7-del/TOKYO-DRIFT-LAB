@@ -38,3 +38,14 @@ Total de 200 verificações, zero falhas. O Jolt registrou um aviso de saturaç�
 O teste de gameplay usa uma conta descartável, credita fundos de teste só depois de verificar a recusa por saldo insuficiente e posiciona os atores nos estabelecimentos para testar cada transação. Não mede uma jornada completa percorrida por um jogador. A telemetria de impacto e o piloto de teste não são certificação de segurança ou dinâmica real.
 
 Arquivos v03 verificados fora da árvore. O executável Linux integrado iniciou e imprimiu TOKYO_READY. A assinatura v2/v3, alinhamento, manifesto e bibliotecas Android foram verificados. API mínima 24, alvo 36, arm64-v8a, armeabi-v7a e x86_64. A exportação Windows gerou executável com PCK incorporado. São verificações diferentes de um teste em hardware de destino.
+
+## 0.4 • Transporte local
+
+258 verificações executadas em oito suítes, sem falha nas asserções. [Resumo](docs/qa-v04/resumo.txt). Godot 4.7.2 Linux x86-64, sem janela e tempo fixo de 120 Hz, na mesma cidade. Continua aparecendo o aviso do limite de trabalhos internos do Jolt no ensaio acelerado de física. O tempo de CPU do veículo medido nesse ensaio não representa o custo do quadro inteiro. As medições de tempo variam com outras tarefas do computador.
+
+- [Táxis](docs/qa-v04/taxi_suite.log) — 37 verificações, com quatro viagens, embarque no marcador, tarifa por setor, cancelamento, prioridade ao pedestre e respeito ao sinal. Viagens usam avanço explícito do relógio de tráfego, sem todos os pedestres concorrentes.
+- [Pedestres e atendimento](docs/qa-v04/crowd_suite.log) — 19 verificações. Na janela diurna 130 residentes estavam fora de casa, contra 14 após o retorno noturno. O teste percorre os horários acelerando os passos e posiciona agentes específicos para provocar encontros. O deslocamento de equipes é lógico.
+- [Comércio](docs/qa-v04/gameplay_suite.log) — 35 verificações, incluindo bloqueio de retirada antes da entrega pelo guincho.
+- Imagens reais do Godot em screenshots/v04, capturadas por tests/social_views.gd em Linux, Mesa llvmpipe, 1152 × 648, hora e clima escolhidos pelo roteiro. A taxa de passos fixa do roteiro não mede FPS interativo.
+
+Linux e Windows exportados com PCK incorporado. Os processos headless iniciaram TOKYO_READY 04 e encerraram normalmente em 90 e 100 quadros respectivamente. Windows sob Wine, sem comprovar uma máquina Windows nativa. Os três APKs de teste passaram em apksigner verify (v2/v3) e zipalign -c 4. O pacote org.tokyodrift.city aceita API a partir de 24 e aponta para 36. Instalação e execução no Android ainda em verificação. Nenhum teste físico nos celulares de referência até este marco.

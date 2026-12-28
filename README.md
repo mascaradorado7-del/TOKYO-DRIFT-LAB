@@ -40,3 +40,7 @@ bash tools/export.sh ../builds
 Os arquivos da cidade já estão prontos para o Godot. Para alterar a planta, use Python 3 e `python3 tools/bake_city.py`. Para refazer apenas a sinalização, rode `python3 tools/city_art.py` com Pillow e Noto Sans CJK Bold. O GLB do Silvia está incluído. A reconstrução opcional requer Blender 4.3.2 e tools/build_silvia.py. As exportações requerem os templates da mesma versão do Godot. Configure o SDK Android, JDK e a chave de depuração **fora do repositório** no editor. Os executáveis de PC incluem o PCK. O APK é uma compilação de teste.
 
 Consulte [estado e limitações](CHECKPOINT.md), [resultados](TEST_RESULTS.md), [arquitetura](ARCHITECTURE.md), [procedência](ASSETS.md) e [medições do S15](docs/referencias.md). A branch de trabalho é incremental. O jogo ainda não foi aprovado para produção.
+
+## Táxi
+
+A pé, abra o GPS no celular, marque um dos endereços e escolha Táxi no celular. Siga o ponto de embarque. Ao chegar perto do táxi parado, use **F**. O jogo reserva F$ 10 para o mesmo setor ou F$ 20 para outro setor e cobra ao desembarcar. Até o embarque é possível cancelar pelo celular. O guincho leva tempo para percorrer as ruas. Aguarde a confirmação antes de tentar recuperar o carro no depósito.

@@ -10,11 +10,17 @@ const View=preload("res://controls/camera.gd")
 const Hud=preload("res://telemetry/hud.gd")
 const Fx=preload("res://vfx/effects.gd")
 const Sfx=preload("res://audio/soundscape.gd")
+const Crowd=preload("res://world/crowd.gd")
+const Dispatch=preload("res://world/dispatch.gd")
+const Mobility=preload("res://world/mobility.gd")
 const Clock=preload("res://world/clock.gd")
 const Walker=preload("res://characters/walker.gd")
 const Account=preload("res://economy/account.gd")
 const Catalog=preload("res://world/catalog.gd")
 var city:=City.new()
+var crowd:=Crowd.new()
+var services:=Dispatch.new(city.plan)
+var transit:=Mobility.new()
 var clock:=Clock.new()
 var camera:=View.new()
 var driver:=Driver.new()
@@ -77,6 +83,13 @@ func _ready()->void:
 	_preferences()
 	city.quality=hud.quality
 	add_child(city)
+	add_child(transit)
+	transit.configure(city.plan,city.render)
+	transit.dispatch.connect(_taxi_event)
+	add_child(crowd)
+	crowd.configure(city.plan,city.render)
+	crowd.pedestrian_event.connect(_contact)
+	services.service.connect(_service)
 	add_child(effects)
 	add_child(sounds)
 	add_child(driver)
@@ -109,7 +122,7 @@ func _ready()->void:
 		hud.show_page("create")
 	elif account.work!="":_guide_job()
 	else:hud.notice("N  •  Abra o celular para traçar uma rota")
-	print("TOKYO_READY 03 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
+	print("TOKYO_READY 04 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
 
 func _profile()->void:
 	if temporary:
@@ -128,6 +141,9 @@ func _profile()->void:
 		file.close()
 	account=Account.new(id,"user://residente-%d.save"%id)
 	account.load_save()
+	for key in account.cars:
+		var v:Dictionary=account.cars[key]
+		if v.get("transit",false):services.request("tow",v.parked,account.uid,1,key)
 
 func _preferences()->void:
 	var c:=account.controls
@@ -239,7 +255,22 @@ func _impact(_p:Vector3,_direction:Vector3,energy:float,_zone:String)->void:
 		hud.notice("Impacto   •   %.1f kJ"%(energy/1000.0))
 		if energy>7000 and not _on_track() and _accident_delay<=0:
 			account.fine(clampi(int(energy*.12),650,48000),"Impacto urbano")
+			services.request("police",car.position,account.uid,1,"collision")
+			if car.damage.engine<.08:services.request("fire",car.position,account.uid,2,"engine")
 			_accident_delay=4.
+
+func _contact(person:int,speed:float)->void:
+	if _passenger or driver.walking:return
+	if services.request("rescue",car.position,account.uid,3,str(person))<0:return
+	account.fine(clampi(int(speed*510),2800,26000),"Ocorrência com pedestre")
+	hud.notice("Socorro solicitado • consulte as ocorrências")
+
+func _service(stage:String,_id:int,event:Dictionary)->void:
+	if event.kind=="tow" and stage=="done":
+		if account.cars.has(event.subject):
+			account.cars[event.subject].transit=false
+			account.save()
+		hud.notice("Guincho chegou ao depósito")
 
 func _quality()->void:
 	var q:=hud.quality
@@ -249,6 +280,7 @@ func _quality()->void:
 	view.scaling_3d_scale=[.74,.87,1.0][q]
 	view.mesh_lod_threshold=[4.,2.,1.][q]
 	city.quality_level(q)
+	crowd.cap=[8,15,23][q]
 	effects.limit=[48,96,160][q]
 
 func apply_audio()->void:
@@ -256,6 +288,7 @@ func apply_audio()->void:
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.0001,volume if hud.sound else 0.)))
 
 func location()->Vector3:
+	if _passenger and transit.assigned:return transit.assigned.position
 	return walker.position if driver.walking else car.position
 
 func network_label()->String:
@@ -298,7 +331,8 @@ func _available()->Dictionary:
 	return p
 
 func prompt()->String:
-	if _passenger:return "Descer do táxi"
+	if _passenger:return "Descer do táxi" if transit.assigned and transit.assigned.speed<.3 else ""
+	if transit.assigned and transit.assigned.status=="waiting" and walker.position.distance_to(transit.assigned.position)<5.2:return "Embarcar no táxi"
 	if walker.avatar.seated:return "Levantar"
 	if not driver.walking and car.speed>1:return ""
 	if not _nearby.is_empty():
@@ -317,6 +351,7 @@ func _enter()->void:
 	account.position=walker.position
 	walker.sit(true)
 	driver.walking=false
+	if transit.assigned:_taxi_event("cancel")
 	driver.reset()
 	car.hand=0
 	car.clutch=1
@@ -381,6 +416,16 @@ func _furnish(id:String)->void:
 		set_root.add_child(col)
 
 func _interact()->void:
+	if _passenger:
+		if transit.assigned.speed<.3:_taxi_event("arrived")
+		return
+	if transit.assigned and transit.board(walker.position):
+		_passenger=true
+		walker.sit(true)
+		camera.follow(transit.assigned,false)
+		destination=transit.destination
+		_reroute()
+		return
 	if walker.avatar.seated:
 		walker.avatar.seated=false
 		return
@@ -411,6 +456,10 @@ func navigate(key:String)->void:
 	hud.notice(destination_label()+"   •   %d m"%roundi(distance_left()))
 
 func _reroute()->void:
+	if transit.assigned and not _passenger:
+		route=city.plan.route(location(),transit.pickup)
+		route.append(transit.pickup)
+		return
 	if destination=="":return
 	var target:Vector3=car.position if destination=="vehicle" else city.plan.addresses[destination].curb
 	route=city.plan.route(location(),target)
@@ -425,10 +474,12 @@ func distance_left()->float:
 	return length
 
 func destination_label()->String:
+	if transit.assigned and not _passenger:return "Embarque • táxi %02d"%transit.assigned.serial
 	if destination=="vehicle":return "Silvia S15"
 	return city.plan.addresses.get(destination,{}).get("label","Toque em um destino")
 
 func fare_label()->String:
+	if transit.assigned:return "Em viagem" if _passenger else "Cancelar"
 	if not city.plan.addresses.has(destination):return "Escolher destino"
 	return "F$ 10" if Plan.sector(location())==Plan.sector(city.plan.addresses[destination].pos) else "F$ 20"
 
@@ -645,18 +696,61 @@ func action(id:String)->void:
 	hud.queue_redraw()
 
 func _request_taxi()->void:
-	if not city.plan.addresses.has(destination):_page("gps")
-	else:hud.notice("Sem táxi disponível")
+	if _passenger or not driver.walking:
+		hud.notice("Solicite o táxi a pé")
+		return
+	if transit.assigned:
+		_taxi_event("cancel")
+		_page("")
+		return
+	if not city.plan.addresses.has(destination):
+		_page("gps")
+		return
+	if not account.reserve_fare(location(),city.plan.addresses[destination].pos):
+		hud.notice("Saldo insuficiente")
+		return
+	if transit.request(location(),destination,account.uid):
+		_page("")
+		_reroute()
+		hud.notice("Táxi %02d a caminho • siga o GPS até a rua"%transit.assigned.serial)
+	else:
+		account.end_ride(false)
+		hud.notice("Sem táxi disponível")
+
+func _taxi_event(event:String)->void:
+	var c:=transit.assigned
+	if not c:return
+	if event=="waiting":
+		hud.notice("Táxi %02d chegou • aproxime-se para embarcar"%c.serial)
+		return
+	var arrived:=event=="arrived"
+	if arrived:
+		var left:=Vector3.UP.cross(c.heading)
+		var at:=c.position+left*2.2+Vector3.UP*.25
+		_passenger=false
+		walker.sit(false)
+		walker.warp(at)
+		walker.rotation.y=c.rotation.y
+		camera.follow(walker,true)
+		driver.clear_inputs()
+		hud.notice("Viagem   •   "+Account.money(account._fare))
+		account.position=at
+	else:hud.notice("Chamada cancelada • sem cobrança")
+	account.end_ride(arrived)
+	transit.release()
+	_reroute()
 
 func _tow(cost:int)->void:
 	if loan or not driver.walking:return
 	_sync()
 	account.vehicle().held=true
+	account.vehicle().transit=true
+	services.request("tow",car.position,account.uid,1,account.active)
 	account.vehicle().debt=cost
 	_spawn()
 	_page("")
 	navigate("depot")
-	hud.notice("Veículo guardado no depósito   •   "+Account.money(cost))
+	hud.notice("Remoção solicitada   •   "+Account.money(cost))
 
 func _finish_run()->void:
 	if contest and not loan:account.earn_drift(int(event_points))
@@ -690,6 +784,9 @@ func _physics_process(dt:float)->void:
 	_age+=dt
 	_accident_delay=maxf(0.,_accident_delay-dt)
 	hud.opened=rig.open_panels
+	crowd.advance(dt,clock.seconds,clock.hour,clock.rain,location(),car.position,car.speed,transit.fleet,driver.walking or _passenger)
+	transit.pedestrians=crowd.contacts
+	transit.dispatch_tick(dt,clock.seconds,clock.rain,clock.traffic,location(),car.position)
 	if driver.walking:
 		walker.input=driver.foot_axis() if not driver.in_menu else Vector2.ZERO
 		walker.yaw=camera.yaw
@@ -700,6 +797,7 @@ func _physics_process(dt:float)->void:
 	var working:=walker.input.length()>.2 and walker.velocity.length()>.2 if driver.walking else car.speed>1.
 	account.tick(dt,working and not driver.in_menu)
 	if _ticks%12==1:
+		services.advance(.1)
 		city.climate(clock.hour,clock.wet,clock.rain,clock.clouds,clock.seconds)
 		parts.dipped=not clock.open or clock.rain>.25
 		_nearby=_available()

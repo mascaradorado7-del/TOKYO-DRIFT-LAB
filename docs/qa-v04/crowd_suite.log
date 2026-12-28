@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 04 | 1240.0 kg | 120 Hz | Linux | 712 ms
+OK Esquinas e residentes 320
+OK Origem, destino e passo por morador
+OK Pedestre aguarda no vermelho
+OK Travessia liberada
+OK Reação ao contato com jogador
+OK Compras com sacola na loja aberta
+OK Interação, compras e travessias [90, 101, 1231, 3213]
+OK Abrigo durante chuva 250
+OK Retorno às casas [130, 14]
+OK Limite de atores do bairro
+OK Devolução ao pool
+OK Registro sem exposição e reação de testemunha
+OK Ocorrência gera socorro e débito
+OK Recuperação em residência
+OK Sem duplicação de serviço
+OK Atendimento por prioridade
+OK Deslocamento contínuo de equipes 0
+OK Guincho até o depósito
+OK Conclusão e retorno à base
+19 checks / 0 failures

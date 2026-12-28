@@ -306,6 +306,7 @@ func _order(op:String,item:String,amount:int,place:Dictionary,is_open:bool)->Str
 			fines=0
 			restrictions=false
 		"recover":
+			if v.get("transit",false):return "Guincho em deslocamento"
 			if kind!="depot" or not v.get("held",false) or fines>0:return "Verifique as pendências"
 			cost=v.debt
 			v.held=false

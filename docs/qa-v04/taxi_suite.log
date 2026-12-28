@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 04 | 1240.0 kg | 120 Hz | Linux | 683 ms
+OK Sinal vermelho (-2.92, 0.0, 16.59845)
+OK Verde e mão esquerda (-2.92, 0.0, -17.658)
+OK Respeita pedestre (-2.92, 0.0, 51.31614)
+OK Táxi mais próximo 4
+OK Chegada para embarque 0.03333333333333
+OK Embarque
+OK Chegada a Tōto Motors [9.79999999999998, (-31.89073, 0.0, -109.08)]
+OK Continuidade na malha viária 2.91999816894531
+OK Tarifa na chegada 2000
+OK Sem cobrança repetida
+OK Retorno ao serviço
+OK Táxi mais próximo 4
+OK Chegada para embarque 0.4
+OK Embarque
+OK Chegada a Yokaze • Nishi [47.2333333333332, (-279.8955, 0.0, -109.08)]
+OK Continuidade na malha viária 2.91999816894531
+OK Tarifa na chegada 1000
+OK Sem cobrança repetida
+OK Retorno ao serviço
+OK Táxi mais próximo 4
+OK Chegada para embarque 0.4
+OK Embarque
+OK Chegada a Oficina Akatsuki [61.3999999999991, (-32.10608, 0.0, 109.08)]
+OK Continuidade na malha viária 3.46874237060547
+OK Tarifa na chegada 2000
+OK Sem cobrança repetida
+OK Retorno ao serviço
+OK Táxi mais próximo 4
+OK Chegada para embarque 1.53333333333333
+OK Embarque
+OK Chegada a Terminal 06 • Drift [55.2333333333328, (223.9003, 0.0, 333.0799)]
+OK Continuidade na malha viária 3.45699310302734
+OK Tarifa na chegada 2000
+OK Sem cobrança repetida
+OK Retorno ao serviço
+OK Cancelamento sem débito
+OK Embarque quando o passageiro está sobre o marcador 3.31824493408203
+37 checks / 0 failures

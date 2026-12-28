@@ -3,3 +3,4 @@
 - 0.1 • 90ab4d9 guarda a base de física existente. e24cbbc registra a auditoria.
 - 0.2 • 85a9a62 introduz a planta de quatro setores, sinais comerciais, água, túnel, via elevada e ensaios físicos no terminal.
 - 0.3 • A cidade passa a ser a única cena principal. Exploração a pé, figurino, perfil local, test-drive, câmbio automático opcional, peças e transações iniciais. Todos os testes atuais usam a cidade. O material de laboratório anterior permanece apenas no histórico.
+- 0.4 • Táxis com viagem, cobrança e cancelamento, pedestres com rotina, atendimentos por prioridade, percursos de guincho e pacotes Android por arquitetura.

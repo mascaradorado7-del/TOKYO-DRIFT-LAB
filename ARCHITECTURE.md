@@ -15,3 +15,9 @@ O S15 tem seis volumes de colisão e 12 raios por passo. A malha montada no Blen
 - Estado econômico, permissões e posse devem ter uma única fonte de autoridade. O modo local usa a mesma lógica de domínio. O cliente solicita uma ação por identificador. Nunca aceitar um saldo de destino ou valor de recompensa escolhido pelo cliente.
 - Servidor e clientes devem compartilhar versão e plano da cidade. Replicar intenções e estados relevantes, limitar frequências, separar transações confiáveis de movimento descartável. Não habilitar serviços públicos, voz ou comunicação livre antes dos controles de privacidade.
 - Dados pessoais e chaves ficam fora do projeto. F$ é saldo fictício. Sem pagamentos reais, apostas, taxas de risco ou prêmios financiados por jogadores.
+
+## Rotinas urbanas e ocorrências em 0.4
+
+O movimento de táxis usa vias de mão esquerda a 30 Hz, com curvas de Bézier, aceleração limitada e resposta a sinais e obstáculos. A frota de 24 táxis compartilha cinco malhas de carroceria. Os condutores cotidianos usam um controlador cinemático sobre o grafo. A simulação Jolt do carro do jogador continua independente. A rua é projetada a partir da posição da pessoa para escolher o embarque fora do cruzamento. A conta reserva a tarifa até chegada ou cancelamento.
+
+world/crowd.gd liga quatro esquinas por cruzamento. 132 residentes têm origem, horário, passada e sequência de visitas. O passo de agentes próximos ocorre a 20 Hz. Os distantes são distribuídos em oito grupos por período. O teto visual de personagens é 8, 15 ou 23. A física da calçada determina a altura do avatar próximo. world/dispatch.gd mantém filas com prioridades, evita repetir a mesma ocorrência aberta e usa os trajetos da cidade para chegar, atender e voltar. São unidades lógicas. O guincho mantém o veículo de propriedade bloqueado durante a viagem.
