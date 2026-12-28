@@ -7,3 +7,5 @@ Pesquisa prévia à implementação, 28/12/2026. Nissan Silvia japonês, geraç�
 3. Especificação e foto fornecidas pelo solicitante. Adotados 275 Nm a 4.800 rpm (28 kgf·m ≈ 274,6 Nm) e 250 cv métricos a 6.400 rpm, equivalentes a 274,36 Nm nessa rotação. A curva entre os pontos, a resposta do turbo e os limites são hipóteses. A referência fotográfica orienta a pintura branca, o contorno da frente, as rodas prateadas e o aerofólio de aparência original.
 
 Parâmetros de engenharia sujeitos a calibração, sem confirmação primária nesta sessão: relações de caixa e diferencial, medida 205/55 R16, distribuição de massa, inércias, centro de gravidade, suspensão, atrito, perdas, aerodinâmica, bloqueio do diferencial, regulagem do ABS e limiares de falha. O modelo não representa uma homologação do veículo.
+
+Na auditoria da cidade, a mesma consulta no trim 173789 encontrou o campo 35 (Fuel tank capacity) de 63 litros. O campo 36 de tamanho de roda não consta nas linhas desse trim. 63 L é referência secundária sujeita a confirmação da versão de fábrica, sem extrapolar para outros modelos.

@@ -1,0 +1,17 @@
+# Arquitetura de TOKYO-DRIFT
+
+## Base encontrada em 28/12/2026
+
+A referência remota main era e5c5d36, com um README. O espaço de trabalho já continha projeto Godot, cena de ensaio branca de 512 m, fonte, scripts, exportações antigas fora do repositório e GLB do Silvia. O commit 90ab4d9 preserva esse ponto antes da migração. Só work recebe atualizações. Nenhuma credencial, build anterior ou anexo externo entra nesse commit.
+
+Godot 4.7.2 stable ed1daf0bf, Compatibility, Jolt a 120 Hz, oito subpassos rotacionais. Blender 4.3.2 e FFmpeg presentes. Templates de exportação desktop x86-64 e Android instalados. Compilação em Linux, quatro núcleos de cota, teto de memória 32 GiB. Sem medição nos aparelhos de referência. A tentativa anterior de iniciar o APK antigo no emulador tinha resultado inconclusivo.
+
+O S15 tem seis volumes de colisão e 12 raios por passo. A malha montada no Blender tem 157.804 triângulos. Largura sem espelhos 1,695 m, comprimento aproximado 4,4483 m, altura 1,2852 m, entre-eixos 2,525 m. A leve diferença de comprimento está na carroceria visual. A geometria de colisão segue o corpo e não se deforma com a lataria. O modelo de contato usa uma amostra longitudinal tripla por roda, sem largura contínua. O plano de sombra original presume piso em y=0. O controlador anterior mistura atalhos de laboratório, seleção de pistas, câmeras internas e reparação gratuita. Os testes anteriores contêm posições específicas da cena retirada. A lógica física não depende do laboratório.
+
+## Fronteiras
+
+- O plano urbano em metros, com norte em −Z, é compartilhado por colisões, renderização, rotas, economia e servidor. Setores são endereços contínuos separados nos eixos X e Z. Manter o piso e obstáculos físicos residentes evita perda de contato durante streaming. Detalhes gráficos podem ser descartados.
+- A malha do veículo lê deslocamentos, curso e orientação do corpo. Um novo acessório deve preservar o comportamento original quando desativado. Rodar os mesmos comandos com e sem a representação visual na cidade.
+- Estado econômico, permissões e posse devem ter uma única fonte de autoridade. O modo local usa a mesma lógica de domínio. O cliente solicita uma ação por identificador. Nunca aceitar um saldo de destino ou valor de recompensa escolhido pelo cliente.
+- Servidor e clientes devem compartilhar versão e plano da cidade. Replicar intenções e estados relevantes, limitar frequências, separar transações confiáveis de movimento descartável. Não habilitar serviços públicos, voz ou comunicação livre antes dos controles de privacidade.
+- Dados pessoais e chaves ficam fora do projeto. F$ é saldo fictício. Sem pagamentos reais, apostas, taxas de risco ou prêmios financiados por jogadores.

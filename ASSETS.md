@@ -1,0 +1,14 @@
+# Catálogo e procedência
+
+| Recurso | Situação | Origem |
+|---|---|---|
+| Silvia branco | Base própria de validação | Malha paramétrica de tools/build_silvia.py no Blender 4.3.2, guiada pela fotografia fornecida. Sem reprodução de emblemas oficiais. Ver docs/referencias.md. |
+| Corvette Stingray | Preservado fora do build | [Harri3D](https://sketchfab.com/harrisondorn), [original](https://sketchfab.com/3d-models/corvette-stingray-edabade6d6074197ba73a52809e398a4), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) conforme extras do GLB. Sem alterações. |
+| citytokio.glb | Ausente e em quarentena se recebido | A licença informada isoladamente não resolve a dúvida sobre a cadeia de direitos. Não usar malhas até verificar. |
+| 18 capturas e foto do S15 | Referência visual | Materiais recebidos no chat. Não distribuídos como gráficos do jogo. |
+| Inter | Interface | SIL OFL, ui/Inter-license.txt |
+| Godot | Motor | MIT, ui/Godot-license.txt e [créditos de terceiros](https://godotengine.org/license/) |
+
+O GLB do Corvette tem SHA-256 f6a1b32eb0ed61e704065ee2dc33419a6100fa2cfcdb08d3b2281ed68a6dfd60, 21.385.476 bytes, glTF 2.0, 241 nós, 128 malhas, 18 materiais e 3 imagens. A soma de índices/3 das primitivas é 626.118. Os nomes sugerem quatro rodas e quatro freios. Escala e pivôs exigem verificação antes do uso. Não há permissão presumida sobre marcas. Não publicar como veículo jogável nesta etapa.
+
+Apenas o táxi pode ser modelado de novo. Modelos de viaturas, bombeiros, guinchos, ambulâncias, carros comuns e de luxo aguardam o proprietário. Os fluxos de atendimento podem existir sem representações automotivas provisórias.
