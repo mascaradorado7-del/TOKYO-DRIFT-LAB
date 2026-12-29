@@ -5,6 +5,8 @@ var plan := Plan.new()
 var render := true
 var quality := 1
 var terrain := StaticBody3D.new()
+var supports:=StaticBody3D.new()
+var _shape_cache:={}
 var gravel := StaticBody3D.new()
 var active := {}
 var _box := BoxMesh.new()
@@ -36,15 +38,20 @@ func _ready() -> void:
 	terrain.set_meta("surface","dry")
 	gravel.name="Cascalho"
 	gravel.set_meta("surface","gravel")
-	add_child(terrain)
-	add_child(gravel)
 	_collision([0,-.25,0,1024,.5,1024,0,0,"dry"])
 	for dims in plan.boxes:
 		_collision(dims)
 		if dims[1]>2.4 and dims[4]<=2.0 and minf(dims[3],dims[5])>3. and absf(dims[6])<.01 and absf(dims[7])<.01:
 			var covered:=Rect2i(roundi(dims[0]-dims[3]*.5)+512,roundi(dims[2]-dims[5]*.5)+512,roundi(dims[3]),roundi(dims[5]))
 			roof.fill_rect(covered.intersection(Rect2i(0,0,1024,1024)),Color(minf(1.,(dims[1]+dims[4]*.5)/32.),0,0))
+	# Assemble once before entering the space, so registering many supports
+	# does not rebuild the static Jolt body for every identical pole.
 	terrain.set_meta("roof",roof)
+	add_child(terrain)
+	add_child(gravel)
+	supports.name="Postes"
+	add_child(supports)
+	_shape_cache.clear()
 	if render:
 		roof_height=ImageTexture.create_from_image(roof)
 		_visuals()
@@ -59,10 +66,14 @@ func _ready() -> void:
 		climate(hours,0,0,0,0)
 
 func _collision(b: Array) -> void:
-	var body := gravel if b[8]=="gravel" else terrain
+	var body := gravel if b[8]=="gravel" else supports if b[8]=="support" else terrain
 	var idx := body.create_shape_owner(body)
-	var shape := BoxShape3D.new()
-	shape.size=Vector3(b[3],b[4],b[5])
+	var dims:=Vector3(b[3],b[4],b[5])
+	var shape:BoxShape3D=_shape_cache.get(dims)
+	if not shape:
+		shape=BoxShape3D.new()
+		shape.size=dims
+		_shape_cache[dims]=shape
 	body.shape_owner_add_shape(idx,shape)
 	body.shape_owner_set_transform(idx,Transform3D(Basis(Vector3.UP,b[6])*Basis(Vector3.BACK,b[7]),Vector3(b[0],b[1],b[2])))
 

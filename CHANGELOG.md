@@ -7,3 +7,4 @@
 - 0.5 • Servidor local, duas sessões jogáveis, salvamento e retomada de contas, relevância espacial, comandos validados, sincronização de cidade, personagens e veículos. Ajustes na chuva sob coberturas. Ver docs/multiplayer.md e TEST_RESULTS.md.
 - 0.6 • Contatos com consentimento, grupo de sessão, mensagens rápidas, pedidos de ligação, bloqueio, revisão e transmissão de áudio opcional em desenvolvimento. Correção da entrega dos comandos em ensaios de rede acelerados.
 - 0.6 • Registro de imóveis e de exposição por estabelecimento, propostas locais, liquidação recuperável no servidor, baia de inspeção do S15 e isolamento das portas dos ensaios ENet.
+- 0.6 • Colisores para 844 suportes do mobiliário urbano, comparação de física antes e depois e filtro de áudio atrasado no receptor.

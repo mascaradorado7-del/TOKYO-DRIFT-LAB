@@ -4,8 +4,12 @@ extends "res://tests/network_suite.gd"
 const Voice=preload("res://audio/voice.gd")
 
 func packet(c:Client,data:PackedByteArray)->void:
-	c.link.send(1,[Channel.AUDIO,data],3)
-	await frames(25)
+	# 48 datagrams over 1.6 s. ENet is allowed to discard an individual
+	# audio datagram. Unauthorized recipients must always get exactly zero.
+	for i in 48:
+		c.link.send(1,[Channel.AUDIO,data],3)
+		await frames(4)
+	await frames(20)
 
 func run()->void:
 	path="user://qa-social-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
@@ -72,22 +76,31 @@ func run()->void:
 	await packet(a,audio.slice(0,245))
 	check(server.social.spoken==0,"Pacote de tamanho inválido")
 	await packet(a,audio)
-	check(b.sound_packets==1 and c.sound_packets==1,"Proximidade com aceitação dos dois lados")
+	var near_b:=b.sound_packets
+	var near_c:=c.sound_packets
+	check(near_b>0 and near_c>0,"Proximidade com aceitação dos dois lados",[near_b,near_c])
 	q.walker.warp(far)
 	await frames(24)
 	await packet(a,audio)
-	check(b.sound_packets==1 and c.sound_packets==2,"Áudio restrito à distância de 12 m")
+	var far_c:=c.sound_packets
+	check(b.sound_packets==near_b and far_c>near_c,"Áudio restrito à distância de 12 m",[b.sound_packets-near_b,far_c-near_c])
 	check((await order(a,"ring","",b.uid))=="" and b.contacts.caller==a.uid and a.contacts.dialing==b.uid and not a.contacts["call"],"Chamada aguardando aceite")
 	await packet(a,audio)
-	check(b.sound_packets==1 and c.sound_packets==2,"Sem vazamento de áudio durante chamada pendente")
+	check(b.sound_packets==near_b and c.sound_packets==far_c,"Sem vazamento de áudio durante chamada pendente")
 	check((await order(b,"answer_call","",a.uid))=="" and a.contacts["call"]==b.uid and not a.contacts.dialing,"Ligação atendida")
 	await packet(a,audio)
-	check(b.sound_packets==2 and c.sound_packets==2,"Ligação privada fora da distância local")
+	var direct:=b.sound_packets
+	check(direct>near_b and c.sound_packets==far_c,"Ligação privada fora da distância local",[direct-near_b,c.sound_packets-far_c])
 	await packet(b,audio)
-	check(a.sound_packets==1,"Canal de retorno")
+	check(a.sound_packets>0,"Canal de retorno",a.sound_packets)
+	# Replay an in-flight packet across a change of privacy state.
+	var before:=a.sound_packets
+	a._receive(1,[Channel.AUDIO,c.uid,audio,false])
+	check(a.sound_packets==before and a.contacts["call"]==b.uid,"Somente o interlocutor pode falar durante uma ligação")
 	await order(b,"silence","",a.uid)
+	b._receive(1,[Channel.AUDIO,a.uid,audio,true])
 	await packet(a,audio)
-	check(not a.contacts["call"] and b.sound_packets==2 and a.uid in b.contacts.muted,"Silenciamento encerra áudio e ligação")
+	check(not a.contacts["call"] and b.sound_packets==direct and a.uid in b.contacts.muted,"Silenciamento encerra áudio e ligação")
 	check((await order(a,"say","0",b.uid))!="" and (await order(a,"ring","",b.uid))!="","Sem texto nem ligações quando silenciado")
 	await order(b,"silence","",a.uid)
 	server.social.advance(35.)

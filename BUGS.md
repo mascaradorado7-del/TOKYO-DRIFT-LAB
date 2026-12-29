@@ -4,7 +4,7 @@ Um relato permanece aberto até existir um cenário reproduzível, uma alteraç�
 
 | ID | Estado | Observação | Próximo ensaio na cidade |
 |---|---|---|---|
-| URB-01 | Relatado pelo proprietário | O carro atravessa postes. A via e o tipo do poste ainda são desconhecidos. | Comparar a geometria visual e os colisores de iluminação, semáforo e sinalização em cada distrito. Verificar contato lateral, frontal e passagem livre na faixa. |
+| URB-01 | Corrigido nos ensaios de 0.6 | Faltavam colisores para 844 postes de iluminação, fiação e semáforos. | Os 844 passaram na sonda. Os três impactos e uma passagem livre passaram em tests/fixtures_suite.gd. Fazer acompanhamento em outras aproximações. |
 | URB-02 | Relatado pelo proprietário | Reação incompleta dos pedestres ao contato com o veículo. | Verificar a sequência de indisponibilidade breve, assistência e retorno sem representar violência gráfica, incluindo no servidor. |
 | URB-03 | Relatado pelo proprietário | Pedestres entram em lojas e parecem ficar parados. | Seguir uma visita completa e medir espera, atendimento, saída com sacola, fechamento da loja e troca de destino. |
 | NET-01 | Corrigido em 48d0ab1 no ensaio local | Janela sem comandos de caminhada em execuções aceleradas. | Manter dez repetições e testes com perda e atraso em ambos os sentidos. |

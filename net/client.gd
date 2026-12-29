@@ -145,9 +145,15 @@ func _receive(id:int,p:Array)->void:
 				if messages.size()>48:messages.pop_front()
 			social.emit(p)
 		Channel.AUDIO:
-			if p.size()==4 and contacts.get("voice",false) and p[1] in contacts.get("contacts",[]) and not p[1] in contacts.get("muted",[]) and not p[1] in contacts.get("blocked",[]):
-				sound_packets+=1
-				voice_packet.emit(p[1],p[2],p[3])
+			if p.size()!=4 or not p[2] is PackedByteArray or p[2].size()!=256 or not p[3] is bool:return
+			if not ready or not contacts.get("voice",false) or not p[1] in contacts.get("contacts",[]):return
+			if p[1] in contacts.get("muted",[]) or p[1] in contacts.get("blocked",[]):return
+			# An unreliable audio datagram may arrive after the reliable
+			# change of call state. Recheck at the receiver before playing.
+			if contacts.get("caller",0) or contacts.get("dialing",0):return
+			if contacts.get("call",0)!=(p[1] if p[3] else 0):return
+			sound_packets+=1
+			voice_packet.emit(p[1],p[2],p[3])
 		Channel.PONG:ping=Time.get_ticks_msec()-p[1]
 
 func move(axes:PackedFloat32Array)->void:

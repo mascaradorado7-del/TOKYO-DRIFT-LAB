@@ -26,7 +26,7 @@ def solid(x,y,z,w,h,d,angle=0,pitch=0,surface='dry'):
     solids.append([round(a,4) for a in (x,y,z,w,h,d,angle,pitch)]+[surface])
 def box(x,y,z,w,h,d,col=steel,kind=0,p=0,lod=1,hit=False,angle=0,pitch=0):
     assert w>0 and h>0 and d>0,(x,y,z,w,h,d)
-    if hit: solid(x,y,z,w,h,d,angle,pitch)
+    if hit: solid(x,y,z,w,h,d,angle,pitch,'support' if hit=='support' else 'dry')
     # Godot MultiMesh rows, RY * RZ, followed by linear tint and parameters.
     c,s=cos(angle),sin(angle)
     a,b=cos(pitch),sin(pitch)
@@ -36,9 +36,9 @@ def box(x,y,z,w,h,d,col=steel,kind=0,p=0,lod=1,hit=False,angle=0,pitch=0):
 def sign(x,y,z,w,h,style,axis=0,lod=1):
     box(x,y,z,w,h,.14,dark,2,style,lod,angle=axis)
 def post(x,z,h=6.8):
-    box(x,h/2,z,.17,h,.17,iron)
+    box(x,h/2,z,.17,h,.17,iron,hit='support')
     box(x,h-.16,z,.6,.12,.62,'ffdda0',3,1)
-    box(x,.51,z,.27,1.02,.27,dark,lod=2)
+    box(x,.51,z,.27,1.02,.27,dark,lod=2,hit='support')
     box(x,1,z,.285,.06,.285,gold,3,.6,2)
 def tree(x,z,h=5):
     # Offset, clustered crown, low stone planter.
@@ -299,7 +299,7 @@ for i,x0 in enumerate(grid[:-1]):
     # Hanging service lines, pairs of utility poles, drains at the edge.
     for a in (west+1.1,east-1.1):
         for dz in (-33,33):
-            box(a,5,cz+dz,.21,10,.21,iron,lod=2)
+            box(a,5,cz+dz,.21,10,.21,iron,lod=2,hit='support')
             box(a,9.6,cz+dz,2.14,.12,.14,iron,lod=2)
         for offset in (-.72,.72):
             for k in (-1,1):
@@ -396,7 +396,7 @@ for x in grid:
                 else:
                     a=x+side*(road(x)+.88);b=z+side*(road(z)+.9)
                 # group same-axis signal lenses in one multimesh
-                box(a,2.6,b,.18,5.2,.18,dark)
+                box(a,2.6,b,.18,5.2,.18,dark,hit='support')
                 box(a,5.1,b,1.4,.58,.41,dark,angle=hor*pi/2)
                 for index in range(3):
                     box(a+(.43*(index-1) if not hor else 0),5.1,b+(.43*(index-1) if hor else 0),.28,.28,.44,pale,9,3*hor+index,1,angle=hor*pi/2)

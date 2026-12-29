@@ -1,0 +1,71 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Equilíbrio N  12160.2410503396
+OK Carga dianteira estática %  53.999939984179
+OK Altura do CG m  0.50002431869507
+OK Repouso m/s  0.00001147682269
+OK Lenta rpm  850.0
+OK Partida 1 livre
+OK Partida 2 livre
+OK Partida 3 livre
+OK Partida 4 livre
+OK Partida 5 livre
+OK Partida 6 livre
+OK Partida 7 livre
+OK Partida 8 livre
+OK Partida 9 livre
+OK Pico estacionário cv  250.004268635608
+OK Engate exige embreagem
+OK Marcha 1
+OK Marcha 2
+OK Marcha 3
+OK Marcha 4
+OK Marcha 5
+OK Marcha 6
+OK Enchimento do turbo a 4800 rpm  [0.16024566957781, 0.99502261696929]
+OK Limitador rpm  7438.34717746043
+OK Embreagem aberta desacopla
+OK Estol
+OK Partida com motor de arranque
+OK Ignição desligada
+OK Ré m/s  2.81642913818359
+OK Bloqueio de ré em avanço
+OK 0–100 km/h s (piloto de teste)  7.275
+OK Transferência em aceleração N por roda traseira  3653.97788050973
+OK Patinagem na saída  3.61647115601272
+OK Freio motor vs neutro em 2 s Δm/s  [1.35684967041016, 0.73110771179199]
+OK ABS true ciclos travados  13
+OK Mergulho dianteiro N  4935.52517078201
+OK Parada dry ABS true m  40.3588562011719
+OK ABS false ciclos travados  391
+OK Mergulho dianteiro N  4767.11155170657
+OK Parada dry ABS false m  50.1514282226562
+OK Parada wet ABS true m  66.9963073730469
+OK Parada wet ABS true m  66.1933135986328
+OK Molhado com folga inicial idêntica m  66.1933135986328
+OK Parada gravel ABS true m  82.6502990722656
+OK Distância ABS vs travado m  [40.3588562011719, 50.1514282226562]
+OK Superfícies afetam aderência  [40.3588562011719, 66.9963073730469, 82.6502990722656]
+OK Ackermann graus  [4.03054437523208, 4.20235199179754]
+OK Rolagem e transferência lateral graus  2.2720690441505
+OK Torque autoalinhante Nm  -242.310446899928
+OK Rotação independente
+OK Freio de mão traseiro
+OK Derrapagem induzida por freio de mão graus  -15.4521817692293
+OK Contraesterço e destravamento
+OK Integração finita após escorregamento
+OK Sobresterço em potência, contraesterço sem freio s  2.575
+OK Recuperação de aderência graus  4.68478578712033
+OK Picos de deriva, pedal 52% e 100% graus  [1.77680276366682, 16.2350775029365]
+OK Ondulações Δcurso m  0.07088795304298
+OK Rampa tempo aéreo s e altura CG m  [1.30833333333333, 4.27326774597168]
+OK Extensão e giro livre  [0.00000564653956, 55.4505718619603]
+OK Pouso por eixo, curso m  0.185
+OK Dano de aterrissagem  [1.0, 0.92080591308041, 0.55108775123433, 0.40336782398668]
+OK Acomodação m  0.48413255810738
+OK Colisão frontal detém carro m/s  0.22384586930275
+OK Dano frontal J  107928.559544411
+OK Persistência de dano
+OK Impulso excêntrico, guinada rad  0.89111626148224
+OK Desalinhamento localizado rad  [0.15015807450793, 0.00497109454095]
+68 checks / 0 failures / 10172 ticks / average 157.06 us vehicle / max 10782 us

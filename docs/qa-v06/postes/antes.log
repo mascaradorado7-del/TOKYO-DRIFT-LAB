@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL Geometria Jolt • lamp [284, 284, [(-441.4, 0.86, -418.0), (-441.4, 0.86, -366.0)]]
+FAIL Geometria Jolt • utility [240, 240, [(-440.9, 0.86, -425.0), (-440.9, 0.86, -359.0)]]
+FAIL Geometria Jolt • signal [320, 320, [(-454.88, 0.86, -454.9), (-454.9, 0.86, -441.12)]]
+FAIL Impacto real no suporte (9.6, 0.86, -142.0) [4.108, 0, 1.0, 0.0]
+FAIL Impacto real no suporte (-10.1, 0.86, -135.0) [0.098, 30122, 0.806, 0.002]
+FAIL Impacto real no suporte (-9.9, 0.86, -105.12) [2.539, 30107, 0.785, 0.942]
+OK Passagem ao lado do poste permanece livre [4.108, 0, 1.0, 0.0]
+7 checks / 6 failures
