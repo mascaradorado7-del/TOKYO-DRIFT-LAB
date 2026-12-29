@@ -161,6 +161,9 @@ func _street()->void:
 		txt(x+71,56,Plan.DISTRICTS[id],18,PAPER,bold)
 		txt(x+71,84,app.clock.time_label()+"    /    "+app.clock.NAMES[app.clock.state],15,MINT,bold)
 		hit("phone",x,26,319,77)
+		if app.online:
+			rect(size.x*.5-137,29,274,37,PANEL,10)
+			txt(size.x*.5,53,"●    "+app.network_label(),16,MINT,bold,1)
 		if not app.route.is_empty():_mini_map(x,115)
 		if app.account.work!="":
 			var y:=317 if not app.route.is_empty() else 114
@@ -478,7 +481,7 @@ func _overlay()->void:
 	rect(x+26,y+20,40,4,MINT,2)
 	txt(x+26,y+60,app.guide.title(),26,PAPER,heavy)
 	txt(x+26,y+89,Account.money(app.account.balance)+"     /     "+app.clock.time_label()+"     /     "+app.clock.NAMES[app.clock.state],15,GRAY,bold)
-	if page!="create":
+	if page not in ["create","disconnected","joining"]:
 		rect(x+w-69,y+22,45,45,EDGE,11)
 		txt(x+w-47,y+53,"×",28,PAPER,bold,1)
 		hit("close",x+w-74,y+18,53,54)

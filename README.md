@@ -44,3 +44,7 @@ Consulte [estado e limitações](CHECKPOINT.md), [resultados](TEST_RESULTS.md), 
 ## Táxi
 
 A pé, abra o GPS no celular, marque um dos endereços e escolha Táxi no celular. Siga o ponto de embarque. Ao chegar perto do táxi parado, use **F**. O jogo reserva F$ 10 para o mesmo setor ou F$ 20 para outro setor e cobra ao desembarcar. Até o embarque é possível cancelar pelo celular. O guincho leva tempo para percorrer as ruas. Aguarde a confirmação antes de tentar recuperar o carro no depósito.
+
+## Testes de rede
+
+Veja o [guia da sessão local](docs/multiplayer.md) para iniciar um servidor e dois clientes. A versão 0.5 inclui conexão local por linha de comando, ainda em desenvolvimento. Os perfis offline e de rede são independentes. Os pacotes publicados em [versões de teste](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/releases) ficam separados da branch de código por Git LFS.

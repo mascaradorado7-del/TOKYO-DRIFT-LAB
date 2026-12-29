@@ -1,4 +1,9 @@
 extends Node3D
+const Play=preload("res://net/play.gd")
+var online:Play
+var join_city:=false
+var alias:="default"
+var mp_port:=Play.Channel.PORT
 const City=preload("res://maps/tokyo/city.gd")
 const Plan=City.Plan
 const Car=preload("res://physics/vehicle.gd")
@@ -68,6 +73,11 @@ var _choice:=0
 func _ready()->void:
 	var start:=Time.get_ticks_msec()
 	_rng.randomize()
+	if "--join" in OS.get_cmdline_user_args():
+		join_city=true
+		alias=Play.Channel.option("profile","default")
+		mp_port=int(Play.Channel.option("port",str(mp_port)))
+	if join_city:temporary=true
 	_profile()
 	hud.app=self
 	hud.driver=driver
@@ -117,12 +127,16 @@ func _ready()->void:
 	get_window().focus_exited.connect(_focus_lost)
 	get_tree().auto_accept_quit=false
 	get_tree().quit_on_go_back=false
-	if account.base<0:
+	if join_city:
+		online=Play.new()
+		add_child(online)
+		online.configure(self,mp_port,alias)
+	elif account.base<0:
 		walker.rotation.y=.29
 		hud.show_page("create")
 	elif account.work!="":_guide_job()
 	else:hud.notice("N  •  Abra o celular para traçar uma rota")
-	print("TOKYO_READY 04 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
+	print("TOKYO_READY 05 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
 
 func _profile()->void:
 	if temporary:
@@ -160,6 +174,7 @@ func _preferences()->void:
 	volume=c.get("volume",volume)
 
 func _checkpoint()->void:
+	if online:return
 	if not account or account.base<0:return
 	if driver.walking and not _passenger and walker.position.y>=-.02:account.position=walker.position
 	_sync()
@@ -169,6 +184,11 @@ func _checkpoint()->void:
 func _notification(what:int)->void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		_checkpoint()
+		sounds.shutdown()
+		if online:online.client.leave()
+		# Let the audio driver retire the generator before the scene is freed.
+		await get_tree().process_frame
+		await get_tree().process_frame
 		get_tree().quit()
 	elif what==NOTIFICATION_WM_GO_BACK_REQUEST:
 		action("menu")
@@ -237,6 +257,7 @@ func _spawn(force_place:=Vector3.INF)->void:
 	if not driver.walking:camera.follow(car,false,true)
 
 func _sync()->void:
+	if online:return
 	if loan or not is_instance_valid(car):return
 	var entry:=account.vehicle()
 	if entry.is_empty() or entry.held:return
@@ -249,6 +270,7 @@ func _sync()->void:
 
 func _impact(_p:Vector3,_direction:Vector3,energy:float,_zone:String)->void:
 	hud.flash=minf(.4,energy/180000)
+	if online:return
 	chain=0.
 	if contest:event_points=maxf(0,event_points-105)
 	if not driver.walking:
@@ -292,7 +314,7 @@ func location()->Vector3:
 	return walker.position if driver.walking else car.position
 
 func network_label()->String:
-	return "Local"
+	return online.label() if online else "Local"
 
 func _on_track()->bool:
 	return Rect2(128,128,192,192).has_point(Vector2(car.position.x,car.position.z))
@@ -505,6 +527,9 @@ func _buy(op:String,item:String,label:String,cost:int)->void:
 	elif op=="repair":camera.showcase=item
 
 func _order(op:String,item:="",amount:=0)->bool:
+	if online:
+		online.request(op,item,amount)
+		return false
 	var at:=_available()
 	if op not in ["base","job"] and at.get("id","")!=place.get("id",""):
 		hud.notice("Volte ao ponto de atendimento")
@@ -537,6 +562,7 @@ func _order(op:String,item:="",amount:=0)->bool:
 func action(id:String)->void:
 	var verb:=id.get_slice(":",0)
 	var arg:=id.get_slice(":",1)
+	if online and online.handle(verb):return
 	match verb:
 		"prev","next":
 			if hud.items.size():hud.selection=posmod(hud.selection+(1 if verb=="next" else -1),hud.items.size())
@@ -779,6 +805,10 @@ func _course(dt:float)->void:
 		if account.earn_drift(500):hud.notice("Primeiro circuito • F$ 150")
 
 func _physics_process(dt:float)->void:
+	if online:
+		hud.opened=rig.open_panels
+		online.step(dt)
+		return
 	_ticks+=1
 	clock.advance(dt)
 	_age+=dt

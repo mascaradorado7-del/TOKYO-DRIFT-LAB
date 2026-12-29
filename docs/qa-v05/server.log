@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 29442 version=5 districts=4
+NET_FIXTURE base=0
+NET_FIXTURE base=1
+CITY_SERVER peers=2 peak=2 tick=1230 frames=275 out=109020 in=29208 receipts=2 refused=0 rejoined=0
+CITY_SERVER peers=1 peak=2 tick=2431 frames=536 out=265760 in=57140 receipts=3 refused=0 rejoined=0

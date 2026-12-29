@@ -24,6 +24,10 @@ var daylight := 0.0
 var wetness := 0.0
 var weather := 0.0
 var elapsed := 0.0
+var roof:=Image.create(1024,1024,false,Image.FORMAT_R8)
+var roof_height:ImageTexture
+var sheltered:=false
+var _roof_sensor:=Vector3.INF
 var hours := 20.5
 var _world: WorldEnvironment
 
@@ -37,7 +41,12 @@ func _ready() -> void:
 	_collision([0,-.25,0,1024,.5,1024,0,0,"dry"])
 	for dims in plan.boxes:
 		_collision(dims)
+		if dims[1]>2.4 and dims[4]<=2.0 and minf(dims[3],dims[5])>3. and absf(dims[6])<.01 and absf(dims[7])<.01:
+			var covered:=Rect2i(roundi(dims[0]-dims[3]*.5)+512,roundi(dims[2]-dims[5]*.5)+512,roundi(dims[3]),roundi(dims[5]))
+			roof.fill_rect(covered.intersection(Rect2i(0,0,1024,1024)),Color(minf(1.,(dims[1]+dims[4]*.5)/32.),0,0))
+	terrain.set_meta("roof",roof)
 	if render:
+		roof_height=ImageTexture.create_from_image(roof)
 		_visuals()
 	# Obstacles in the terminal, plus two residential speed tables.
 	_ribbon(146,246,10,16,2.5,true)
@@ -64,6 +73,7 @@ func _visuals() -> void:
 	_box.material=architecture
 	_box.size=Vector3.ONE
 	ground.shader=load("res://maps/tokyo/avenue.gdshader")
+	ground.set_shader_parameter("roof_height",roof_height)
 	var street:=MeshInstance3D.new()
 	var plane:=PlaneMesh.new()
 	plane.size=Vector2(1024,1024)
@@ -173,6 +183,11 @@ func follow_camera(cam: Camera3D) -> void:
 	if not render:return
 	stream(cam.global_position)
 	rain.global_position=cam.global_position
+	if not _roof_sensor.is_finite() or _roof_sensor.distance_squared_to(cam.global_position)>.135:
+		_roof_sensor=cam.global_position
+		sheltered=under_roof(_roof_sensor)
+		rain.visible=not sheltered
+		rain.emitting=not sheltered and weather>.01
 	if mirror:
 		var on:=quality==2 and cam.position.y<65 and cam.position.y>0
 		ground.set_shader_parameter("reflect",on)
@@ -184,6 +199,11 @@ func follow_camera(cam: Camera3D) -> void:
 			reflected.global_transform=Transform3D(Basis(-t.basis.x*flip,t.basis.y*flip,t.basis.z*flip),t.origin*flip)
 			reflected.fov=cam.fov
 			mirror.render_target_update_mode=SubViewport.UPDATE_ONCE
+
+func under_roof(at:Vector3)->bool:
+	var ray:=PhysicsRayQueryParameters3D.create(at,at+Vector3.UP*40.,1)
+	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit.collider==terrain
 
 func climate(hour: float, wet: float, rain_rate: float, clouds: float, seconds: float) -> void:
 	hours=hour
@@ -213,7 +233,7 @@ func climate(hour: float, wet: float, rain_rate: float, clouds: float, seconds: 
 		m.set_shader_parameter("day",daylight)
 		m.set_shader_parameter("wet",wetness)
 		m.set_shader_parameter("clock",seconds)
-	rain.emitting=rain_rate>.01
+	rain.emitting=not sheltered and rain_rate>.01
 	rain.amount_ratio=rain_rate*[.32,.62,1.0][quality]
 
 func _setup_rain() -> void:
@@ -235,10 +255,9 @@ func _setup_rain() -> void:
 	rain.process_material=p
 	var drop:=BoxMesh.new()
 	drop.size=Vector3(.009,.26,.009)
-	var m:=StandardMaterial3D.new()
-	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color=Color(.66,.79,.98,.39)
+	var m:=ShaderMaterial.new()
+	m.shader=load("res://maps/tokyo/rain.gdshader")
+	m.set_shader_parameter("roof_height",roof_height)
 	drop.material=m
 	rain.draw_pass_1=drop
 	rain.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

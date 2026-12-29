@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 29372 version=5 districts=4
+OK Contas distintas na mesma cidade
+OK Escolhas simultâneas e patrimônios iniciais
+OK Estado urbano compartilhado
+OK Relógio e umidade
+OK Mudança de clima do servidor propagada
+OK Cobertura de chuva e rua descoberta
+OK Máscara de altura sob o teto e fora dele
+OK Movimento limitado pela simulação 2.90426254272461
+OK Replicação remota 38.078125
+OK Recusa de compra fora da loja
+OK Sem acesso com chave incorreta
+OK Sem duas sessões para a mesma conta
+OK Compras simultâneas com débitos isolados
+OK Sequência já processada
+OK Saldo não é um comando
+OK Relevância espacial ao trocar de setor
+OK Dois táxis reservados sem colisão de chamadas
+OK Liberação das reservas
+OK Teste autorizado junto à loja
+OK Jolt e consumo sob comandos de rede [1.58433878421783, 3149.79012496054]
+OK Rodas e carroceria replicadas
+OK Freio de desconexão sem teleporte [1.58433878421783, 0.00015593720309]
+OK Reconexão no período de tolerância
+OK Expiração e retirada do personagem
+OK Restauro do disco
+25 checks / 0 failures

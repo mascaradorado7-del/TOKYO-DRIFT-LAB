@@ -168,7 +168,11 @@ func _process(_dt: float) -> void:
 		if available>0:
 			playback.push_buffer(render_buffer(available))
 
-func _exit_tree() -> void:
+func shutdown() -> void:
+	set_process(false)
 	stop()
 	playback = null
 	stream = null
+
+func _exit_tree() -> void:
+	shutdown()

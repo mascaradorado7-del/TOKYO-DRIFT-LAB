@@ -19,6 +19,41 @@ var trip_duration:=0.
 var over_time:=false
 var cooldown:=0.
 signal dispatch(event:String)
+signal shared(owner:int,event:String)
+var bookings:={}
+var riders:={}
+var obstacles:=[]
+
+func reserve(owner:int,from:Vector3,to:String)->int:
+	if bookings.has(owner) or assigned or not request(from,to,owner):return -1
+	var serial:=assigned.serial
+	bookings[owner]={"cab":assigned,"destination":destination,"pickup":pickup}
+	assigned=null
+	destination=""
+	return serial
+
+func enter_reserved(owner:int,from:Vector3)->bool:
+	if not bookings.has(owner):return false
+	var entry:Dictionary=bookings[owner]
+	var cab:Cab=entry.cab
+	if cab.status!="waiting" or from.distance_to(cab.position)>5.2:return false
+	cab.direct(plan,plan.addresses[entry.destination].curb,entry.destination,"rider")
+	cab.door_time=.58
+	return true
+
+func leave_reserved(owner:int)->void:
+	if not bookings.has(owner):return
+	var cab:Cab=bookings[owner].cab
+	cab.reserved_for=0
+	cab.waiting=1.1
+	cab.status="parked"
+	bookings.erase(owner)
+	riders.erase(owner)
+
+func _announce(c:Cab,event:String)->void:
+	if c==assigned:dispatch.emit(event)
+	elif bookings.has(c.reserved_for):shared.emit(c.reserved_for,event)
+
 
 func configure(data:Plan,visuals:=true)->void:
 	plan=data
@@ -98,8 +133,15 @@ func dispatch_tick(dt:float,seconds:float,weather:float,traffic:float,player:Vec
 	var walkers:=pedestrians.duplicate()
 	if not assigned or assigned.status not in ["rider","waiting","arrived"]:walkers.append(player)
 	var count:=roundi(5+traffic*19.)
+	for human in riders.values():walkers.append(human)
+	var vehicles:Array=fleet
+	if not obstacles.is_empty():
+		vehicles=[]
+		vehicles.append_array(fleet)
+		for vehicle in obstacles:
+			if is_instance_valid(vehicle):vehicles.append(vehicle)
 	for c in fleet:
-		if c!=assigned and c.serial>=count and c.status=="parked":continue
+		if not c.reserved_for and c.serial>=count and c.status=="parked":continue
 		if c.status=="parked":
 			c.waiting-=h
 			if c.waiting<=0:_roam(c)
@@ -107,35 +149,37 @@ func dispatch_tick(dt:float,seconds:float,weather:float,traffic:float,player:Vec
 		if c.status in ["waiting","arrived"]:
 			c.waiting+=h
 			if c.status=="waiting" and c.waiting>100.:
-				dispatch.emit("timeout")
+				_announce(c,"timeout")
 			continue
-		if c==assigned:
+		if c.reserved_for:
 			trip_duration+=h
 			if c.door_time>0.:
 				c.door_time-=h
 				continue
-		var finished:=c.simulate(h,seconds,fleet,walkers,other,weather)
+		var finished:=c.simulate(h,seconds,vehicles,walkers,other,weather)
 		# Riders can wait on the route marker itself. The driver must stop
 		# short of the pedestrian and still offer boarding within reach.
-		if c==assigned and c.status=="pickup" and c.speed<.15 and not c.signal_stop:
-			if c.position.distance_to(player)<4.8 and c.position.distance_to(pickup)<4.2:
+		if c.reserved_for and c.status=="pickup" and c.speed<.15 and not c.signal_stop:
+			var rider:Vector3=riders.get(c.reserved_for,player)
+			if c.position.distance_to(rider)<4.8 and c.position.distance_to(c.pickup_at)<4.2:
 				finished=true
 				c.speed=0.
 				c.brake=true
-				pickup=c.position
+				if c==assigned:pickup=c.position
+				c.pickup_at=c.position
 		if _turn%2==0 and c.position.distance_squared_to(player)<28000:
 			c.pose(seconds,fposmod(seconds,3600.)>2700 or fposmod(seconds,3600.)<900)
-		if c.stopped>35 and not c.signal_stop and c!=assigned:
+		if c.stopped>35 and not c.signal_stop and not c.reserved_for:
 			_roam(c)
 		if finished:
-			if c==assigned:
+			if c.reserved_for:
 				if c.status=="pickup":
 					c.status="waiting"
 					c.waiting=0.
-					dispatch.emit("waiting")
+					_announce(c,"waiting")
 				elif c.status=="rider":
 					c.status="arrived"
-					dispatch.emit("arrived")
+					_announce(c,"arrived")
 			else:
 				c.status="parked"
 				c.waiting=_seed.randf_range(2.,16.)

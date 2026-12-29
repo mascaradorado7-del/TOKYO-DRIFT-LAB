@@ -40,6 +40,10 @@ func attach(vehicle:Car,model:Rig)->void:
 	car=vehicle
 	rig=model
 	add_child(front)
+	if not model:
+		# A dedicated server only runs the mechanical part.
+		add_child(lip)
+		return
 	front.position=Vector3(0,.15,-2.04)
 	front.rotation.x=-.164
 	front.spot_range=35
@@ -70,6 +74,7 @@ func attach(vehicle:Car,model:Rig)->void:
 	cosmetic({})
 
 func cosmetic(mods:Dictionary)->void:
+	if not rig:return
 	for key in finish:
 		var src:StandardMaterial3D=finish[key][0]
 		var mat:StandardMaterial3D=finish[key][1]
@@ -127,6 +132,7 @@ func _physics_process(dt:float)->void:
 		w.brake_factor=1.1 if options.has("brakes") else 1.
 		w.service=car.damage.brakes
 		w.integrity=car.damage.rubber
+	if not rig:return
 	var lit:=dipped and engine.running
 	front.visible=lit
 	if finish.has("Bulb"):

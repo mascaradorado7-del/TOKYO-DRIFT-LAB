@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+TOKYO_READY 05 | 1240.0 kg | 120 Hz | Linux | 688 ms
+CITY_JOINED online
+NET_TWO_VISIBLE
+NET_SHOT duo result=0 population=2
+NET_OBSERVER (-34.15625, 0.007812, -129.9062) peers=1
+NET_REMOTE_CAR (-32.0, 0.499074, -133.0) wheel=0.10683846473694
+NET_SHOT two_car result=0 population=2
+NET_MOVED 4.43264770507812
+NET_OBSERVER_OK

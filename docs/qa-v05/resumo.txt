@@ -1,0 +1,9 @@
+audio_suite 16 checks / 0 failures
+city_suite 16 checks / 0 failures
+crowd_suite 19 checks / 0 failures
+gameplay_suite 35 checks / 0 failures
+integration_suite 46 checks / 0 failures
+network_suite 25 checks / 0 failures
+physics_suite 68 checks / 0 failures / 10172 ticks / average 105.45 us vehicle / max 4280 us
+rig_suite 21 checks / 0 failures
+taxi_suite 37 checks / 0 failures

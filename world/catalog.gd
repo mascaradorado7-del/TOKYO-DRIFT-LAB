@@ -11,7 +11,7 @@ func _init(game)->void:
 	p=app.account
 
 func title()->String:
-	var titles={"create":"Quem chega a Aoba?","phone":"Celular","balance":"Extrato Fury","assets":"Meus bens","jobs":"Trabalhos","gps":"GPS  /  Tóquio","help":"Controles","settings":"Configurações","wardrobe":"Guarda-roupa","repairs":"Inspeção técnica","parts":"Catálogo • S15","confirm":"Confirmar operação","outfit":"Provador","fuel":"Kaihara • S15 Spec-R","vehicle":"Veículos registrados","exam":"Candidatura • trânsito","hud":"Controles de toque"}
+	var titles={"joining":"Entrando em Tóquio","disconnected":"Conexão interrompida","create":"Quem chega a Aoba?","phone":"Celular","balance":"Extrato Fury","assets":"Meus bens","jobs":"Trabalhos","gps":"GPS  /  Tóquio","help":"Controles","settings":"Configurações","wardrobe":"Guarda-roupa","repairs":"Inspeção técnica","parts":"Catálogo • S15","confirm":"Confirmar operação","outfit":"Provador","fuel":"Kaihara • S15 Spec-R","vehicle":"Veículos registrados","exam":"Candidatura • trânsito","hud":"Controles de toque"}
 	return titles.get(h.page,app.place.get("label","Cidade"))
 
 func settings(category:int)->Array:
@@ -33,6 +33,8 @@ func on(b:bool)->String:
 func description()->String:
 	var v:=p.vehicle()
 	match h.page:
+		"joining":return "Verificando sua sessão local…"
+		"disconnected":return "Verifique o servidor local e retome a sessão."
 		"create":return "Escolha um personagem para explorar a cidade.\nSua residência inicial é a Casa Aoba."
 		"phone":return "UID %06d   •   %s"%[p.uid,app.network_label()]
 		"balance":return "Registro de movimentações   /   multas %s"%A.money(p.fines)
@@ -64,6 +66,7 @@ func description()->String:
 func options()->Array:
 	var rows:=[]
 	match h.page:
+		"disconnected":return [["retry","Reconectar","",true]]
 		"create":return [["male","Homem","Escolher"],["female","Mulher","Escolher"],["start","Entrar na cidade","",true]]
 		"phone":return [["gps","Mapa e rotas","GPS"],["jobs","Trabalhos",app.task_label()],["balance","Saldo Fury",A.money(p.balance)],["assets","Meus bens",""],["taxi","Táxi",app.fare_label()],["tow","Solicitar guincho","Depósito"],["menu","Configurações",""]]
 		"jobs":

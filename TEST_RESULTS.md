@@ -49,3 +49,33 @@ Arquivos v03 verificados fora da árvore. O executável Linux integrado iniciou 
 - Imagens reais do Godot em screenshots/v04, capturadas por tests/social_views.gd em Linux, Mesa llvmpipe, 1152 × 648, hora e clima escolhidos pelo roteiro. A taxa de passos fixa do roteiro não mede FPS interativo.
 
 Linux e Windows exportados com PCK incorporado. Os processos headless iniciaram TOKYO_READY 04 e encerraram normalmente em 90 e 100 quadros respectivamente. Windows sob Wine, sem comprovar uma máquina Windows nativa. Os três APKs de teste passaram em apksigner verify (v2/v3) e zipalign -c 4. O pacote org.tokyodrift.city aceita API a partir de 24 e aponta para 36. Instalação e execução no Android ainda em verificação. Nenhum teste físico nos celulares de referência até este marco.
+
+## 0.5 • Servidor na cidade
+
+283 verificações em nove suítes sem falhas de asserção ([resumo](docs/qa-v05/resumo.txt), [rede](docs/qa-v05/network_suite.log)). A advertência de trabalhos do Jolt ainda ocorre ocasionalmente no ensaio físico acelerado. A suíte de rede usou o mesmo plano e corpos físicos da cidade, dois pares de conexão e um diretório descartável de perfis. Entre os casos estão restauração da conta após expiração, compras concorrentes, tentativa repetida, duas chamadas de táxi, bloqueio de identidade errada, mudança de setor, umidade e parada após desconexão. No ensaio de desconexão o veículo passou de 3,11 m/s a menos de 0,01 m/s em 200 ticks.
+
+### Carga local, sem renderização
+
+Servidor e clientes em processos Godot diferentes na mesma máquina Linux. Cota de 4 CPUs e 32 GiB. Os clientes são conexões independentes no **mesmo gerador** de comandos, em caminhada no setor residencial inicial. Não há um processo gráfico por jogador. Por isso os dados não validam um servidor de produção com cem condutores. Corridas e negociação simultânea de múltiplos veículos não foram medidas nessa série.
+
+O [primeiro ensaio](docs/qa-v05/carga-antes.log) falhou com 100 conexões e 7,57 atualizações por segundo no cliente mais lento. Acima de 40 jogadores os estados também ultrapassavam a MTU do ENet. Depois de reduzir os estados de pedestres e separar datagramas grandes, o [segundo ensaio](docs/qa-v05/carga-local.log) passou por todos os patamares sem aquele aviso. Intervalos de 12 s após conexão. As taxas de aplicação não incluem os cabeçalhos de transporte. O RTT máximo inclui o ingresso dos clientes. A taxa de ticks é estimada pela diferença de número do último tick recebido em relação ao tempo de relógio e pode oscilar em torno de 120.
+
+| Pares conectados | Hz médios | Hz mínimos | RTT máx. (ms) | kB/s de entrada agregada |
+|---:|---:|---:|---:|---:|
+| 2 | 15,00 | 15,00 | 14 | 11,1 |
+| 5 | 15,00 | 15,00 | 42 | 30,6 |
+| 10 | 14,99 | 14,99 | 83 | 69,9 |
+| 20 | 14,99 | 14,92 | 165 | 176,1 |
+| 40 | 14,98 | 14,65 | 331 | 497,2 |
+| 70 | 15,05 | 14,57 | 352 | 1.252,4 |
+| 100 | 14,98 | 13,75 | 600 | 2.323,6 |
+
+Em dois clientes com 70 ms de atraso no envio e probabilidade de descarte de 0,12 nos pacotes transitórios, houve 48 descartes, RTT máximo de 104 ms e 14,99 Hz recebidos. Teste de perturbação unidirecional de entrada, sem simular internet pública.
+
+### Android
+
+O APK x86-64 de 0.4 foi instalado pelo ADB em AVD Android 13, CPU emulada sem KVM, OpenGL via Mesa. O log registrou o início da camada nativa do Godot e, depois, falha de resposta do sistema e do processo antes da primeira cena. Em Android 11 com emulação integral e ANGLE, o serviço de pacotes foi interrompido pelo watchdog do sistema durante a instalação. Esses incidentes são inconclusivos quanto a aparelhos físicos.
+
+### Dois clientes jogáveis
+
+`bash tools/check_network.sh /tmp/dupla render` usou três processos reais no mesmo computador. Servidor efêmero, cliente motorista sem janela e observador Mesa llvmpipe a 1152 × 648. O servidor colocou ambos na concessionária para o roteiro. O motorista solicitou o teste ao estabelecimento, acionou o acelerador, freou e saiu após a parada. O observador recebeu os dois personagens, o S15 remoto e sua suspensão. O valor de compressão observado é de aproximadamente 107 mm na roda de índice 1, no momento de amostragem. O encerramento gráfico foi repetido após ajustar a liberação do gerador de áudio. Logs [servidor](docs/qa-v05/server.log), [motorista](docs/qa-v05/driver.log) e [observador](docs/qa-v05/observer.log). [Encontro](screenshots/v05/duo.png) e [carro à saída](screenshots/v05/two_car.png) são capturas diretas do jogo em execução. Não há chaves de acesso nesses registros.

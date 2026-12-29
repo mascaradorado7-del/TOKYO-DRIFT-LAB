@@ -94,7 +94,7 @@ func _press(id: String) -> void:
 			elif id=="down" and car.power.gear==0 and car.speed>1.25:
 				notice.emit("Pare antes de engatar a ré")
 	elif id == "ignition":
-		car.power.ignition()
+		action.emit("ignition")
 	elif id == "assist":
 		assist = not assist
 		notice.emit("Embreagem assistida" if assist else "Embreagem manual")
