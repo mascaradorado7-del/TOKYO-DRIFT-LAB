@@ -1,0 +1,40 @@
+LOAD server one_way_ms=0 simulated_loss=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LOAD clients=100 duration=300 one_way_ms=0 simulated_loss=0.0
+LOAD ready_ms=4859 server_players=100
+LOAD elapsed_ms=300002 recv_avg_hz=14.79 recv_min_hz=14.70 tick_hz=118.61 down_kBps=2318.1 up_kBps=210.5 max_rtt_ms=821 dropped=0 peers=100
+LOAD END OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 29100 version=6 districts=4
+CITY_SERVER peers=100 peak=100 tick=1216 frames=14012 out=21700448 in=1448200 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=2409 frames=28912 out=44979996 in=3495144 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=3600 frames=43812 out=68005172 in=5619384 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=4802 frames=58812 out=91189948 in=7735968 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=6002 frames=73812 out=114280220 in=9775848 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=7205 frames=88812 out=137651580 in=11825456 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=8406 frames=103812 out=160817016 in=13895976 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=9604 frames=118812 out=184182108 in=15964320 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=10723 frames=132812 out=206269764 in=18089008 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=11921 frames=147812 out=230145952 in=20197744 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=13126 frames=162812 out=254084304 in=22294152 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=14326 frames=177812 out=277906884 in=24358248 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=15527 frames=192812 out=301723720 in=26448016 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=16708 frames=207612 out=325054896 in=28563576 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=17909 frames=222612 out=348512716 in=30623840 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=19111 frames=237612 out=372117424 in=32691520 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=20311 frames=252612 out=395959440 in=34738168 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=21511 frames=267612 out=419959716 in=36787952 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=22712 frames=282712 out=443877916 in=38846696 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=23873 frames=297212 out=466147808 in=40988048 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=25064 frames=312112 out=489270540 in=43151040 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=26192 frames=326212 out=511263704 in=45335416 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=27368 frames=340912 out=533728160 in=47539024 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=28568 frames=355912 out=556642804 in=49619968 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=29744 frames=370612 out=579083680 in=51717376 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=30952 frames=385712 out=602615400 in=53817616 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=32088 frames=399912 out=625185484 in=55918808 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=33231 frames=414112 out=647625852 in=58072944 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=34416 frames=429012 out=671249588 in=60174296 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292
+CITY_SERVER peers=100 peak=100 tick=35631 frames=444112 out=695611672 in=62307072 receipts=100 refused=0 rejoined=0 dropped=0 largest=1292

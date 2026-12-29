@@ -10,8 +10,12 @@ func packet(c:Client,data:PackedByteArray)->void:
 func run()->void:
 	path="user://qa-social-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
 	server._store_path=path
-	server._port=PORT
+	server._port=suite_port
 	root.add_child(server)
+	if not server._open:
+		check(false,"Porta local indisponível no ensaio")
+		await done()
+		return
 	await frames(4)
 	var a:=await connect_to_city()
 	var b:=await connect_to_city()

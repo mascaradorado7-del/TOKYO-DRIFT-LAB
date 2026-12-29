@@ -89,3 +89,17 @@ Godot 4.7.2, Linux x86-64, servidor e clientes na máquina da nuvem. [Onze suít
 - Em duas de dez execuções aceleradas do ensaio de caminhada, uma janela sem recebimento de controles reduziu o deslocamento para cerca de 0,01 m. Após priorizar transições de controle e amostras periódicas no canal confiável, [dez repetições de 25 verificações](docs/qa-v06/movimento.log) deram aproximadamente 3,029 m cada. [Servidor, motorista e observador](docs/qa-v06/conducao.log) também passaram em processos separados.
 - [Atraso bidirecional](docs/qa-v06/atraso.log) por 36 s, dois clientes, 70 ms e 0,12 de probabilidade de descarte dos pacotes transitórios em cada sentido. Média de 13,42 atualizações/s, mínimo de 13,39 entre os dois clientes, 119,77 ticks/s, RTT máximo de 173 ms. A perturbação de transporte é local e sintética.
 - Android 13 emulado, AVD x86-64 sem KVM, 854 × 480. O APK 0.4 instalado chegou ao OpenGL ES 3.0 em SwiftShader 4.0. O programa SceneShaderGLES3 registrou excesso do limite de uniformes do fragmento (261) e o System UI deixou de responder. A versão ARM64 ainda precisa ser exercitada em aparelhos físicos.
+
+### Carga estendida em 48d0ab1
+
+O [ensaio de cinco minutos](docs/qa-v06/carga-300s.log) usou `bash tools/load_city.sh /tmp/long6 300 100`. O servidor e o gerador de clientes ENet compartilharam a máquina Linux com a emulação Android. Todas as 100 conexões de caminhada permaneceram ativas ao fim de 300,002 segundos. Média de 14,79 atualizações/s, mínimo de 14,70 entre os clientes, 118,61 ticks/s estimados e pico de RTT de 821 ms incluindo entrada. A taxa agregada de aplicação foi de 2.318,1 kB/s recebidos e 210,5 kB/s enviados pelo gerador. O maior pacote transitório observado no servidor teve 1.292 bytes. O ensaio não valida cem veículos, renderização ou condições de internet.
+
+### Negociação • 0.6
+
+A cidade atualizada passou em [379 verificações sem janela](docs/qa-v06/comercio-suites.log). A [suíte de três clientes](docs/qa-v06/market_suite.log) exercitou a concorrência na primeira aquisição da casa e na compra do mesmo carro, as reservas de táxi, a exposição, o cancelamento, a correspondência exata do preço e a transferência de mobília. A interrupção simulada entre dois arquivos foi recuperada e a segunda leitura manteve os mesmos saldos. O [roteiro pela interface](docs/qa-v06/trading_suite.log) concluiu compra, anúncio, proposta, aceite, transferência, revenda e retirada da pintura adquirida.
+
+O primeiro ensaio gráfico interrompeu o processamento do segundo cliente ao salvar imagens. A sessão expirou e a proposta deixou de estar disponível. O roteiro agora atende o ENet dos participantes mesmo durante a captura. Outra execução simultânea identificou duas suítes na mesma porta de desenvolvimento. Os roteiros passaram a isolar portas por processo e verificar se o servidor abriu antes de conectar.
+
+Na revisão social 48d0ab1, os três APKs gerados passaram em apksigner com v2 e v3 e no alinhamento zipalign. Os pacotes Linux e Windows via Wine iniciaram a cidade sem janela. O pacote Android x86-64 foi instalado pelo ADB em um Android 9 virtual sem KVM. Essas verificações se referem à revisão anterior à negociação.
+
+[Execução gráfica final](docs/qa-v06/vendas.log) com dois clientes e Mesa llvmpipe, 1152 × 648, áudio Dummy, 17 verificações. A baia exibe o [S15 branco](screenshots/v06/inspecao.png), a [confirmação da proposta](screenshots/v06/proposta.png) e o [veículo recomprado](screenshots/v06/revenda.png) com as peças do roteiro. A taxa fixa de captura não mede desempenho.

@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 34800 version=6 districts=4
+OK Sem anúncios longe do imóvel e da loja
+OK Compra local do veículo pelo anunciante
+OK Motor avariado impede anúncio
+OK Faixa de preços aplicada no servidor
+OK Terceiro não anuncia veículo alheio
+OK Depósito em exposição sem cópia no mundo
+OK Veículo anunciado indisponível para uso ou venda paralela
+OK Inspeção de peças sem dados de conta
+OK Sem retirada por outro ou autocompra
+OK Preço divergente
+OK Cancelamento libera o registro
+OK Retirada do mesmo carro
+OK Novo anúncio
+OK Número antigo não aceita nova compra
+OK Saldo reservado não pode ser gasto
+OK Duas compras simultâneas têm um único vencedor
+OK Conservação de Fury e fim da exposição
+OK Entrega do registro original com combustível e peças
+OK Recibo ao vendedor sem ação adicional
+OK Primeira aquisição simultânea de um imóvel
+OK Casa mobiliada em exposição
+OK Inspeção da casa
+OK Proposta entre visitantes do imóvel
+OK Apenas o titular aceita o valor exato
+OK Retirada da proposta impede aceite tardio
+OK Expiração da proposta
+OK Sair do local encerra negociação
+OK Aceite presencial transfere propriedade e preço acordado
+OK Transferência de mobília e atualização do segundo cliente
+OK Livro e perfis após reabrir arquivos
+OK Simulação de interrupção entre as gravações
+OK Recuperação completa antes de novas vendas
+OK Reprocessamento sem duplicar créditos ou propriedade
+33 checks / 0 failures

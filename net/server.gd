@@ -1,6 +1,7 @@
 ## Single owner of the authoritative Jolt scene. No client-selected transforms.
 extends Node3D
 const Channel=preload("res://net/channel.gd")
+const Exchange=preload("res://economy/market.gd")
 const Social=preload("res://net/social.gd")
 const Registry=preload("res://net/registry.gd")
 const Actor=preload("res://net/actor.gd")
@@ -14,6 +15,8 @@ const INTEREST:=145.
 const STORE:="user://city-server-v1"
 var channel:=Channel.new()
 var social:Social
+var market:Exchange
+var _request_uid:=0
 var registry:Registry
 var city:=City.new()
 var clock:=Clock.new()
@@ -48,6 +51,12 @@ func _ready()->void:
 		channel.loss=clampf(float(Channel.option("server-loss","0")),0.,.5)
 	registry=Registry.new(_store_path)
 	social=Social.new(accounts,channel,_store_path)
+	market=Exchange.new(registry,accounts)
+	if market.storage.locked:
+		push_error("Não foi possível recuperar o registro de propriedade. Servidor bloqueado.")
+		set_physics_process(false)
+		return
+	market.inform.connect(_market_event)
 	city.render=false
 	add_child(city)
 	add_child(traffic)
@@ -81,6 +90,7 @@ func _drop(id:int)->void:
 	if a.trip_id>=0:_end_taxi(a,a.passenger)
 	a.drop()
 	social.on_leave(a.uid)
+	market.on_leave(a.uid)
 
 func _error(peer:int,reason:String)->void:
 	refused+=1
@@ -133,7 +143,7 @@ func _state(a:Actor)->Dictionary:
 
 func _receipt(a:Actor,seq:int,op:String,error:String)->void:
 	if not a.client:return
-	if op in Social.OPS or op=="":
+	if op in Social.OPS or op in ["","listings"]:
 		channel.send(a.client,[Channel.RESULT,seq,op,error,a.message])
 		a.message=""
 		return
@@ -194,7 +204,28 @@ func _taxi_event(uid:int,event:String)->void:
 	if event in ["arrived","timeout"]:_end_taxi(accounts[uid],event=="arrived")
 	_notification_for(uid,{"arrived":"Chegada • tarifa debitada","timeout":"Tempo de espera esgotado","waiting":"Táxi aguardando • embarque"}[event])
 
+func _market_event(uid:int,message:String,refresh:bool)->void:
+	if not accounts.has(uid) or not accounts[uid].client:return
+	var player:Actor=accounts[uid]
+	if uid==_request_uid:
+		player.message=message
+	elif refresh:
+		player.message=message
+		_receipt(player,-1,"sale_event","")
+	else:channel.send(player.client,[Channel.SOCIAL,"notice",message])
+
 func _execute(a:Actor,op:String,item:String,amount:int)->String:
+	if op=="listings":
+		var page:=market.browse(a,amount)
+		if page.is_empty():return "Vá até a loja ou o imóvel"
+		channel.send(a.client,[Channel.CATALOG,page])
+		return ""
+	if op in Exchange.OPS:
+		_request_uid=a.uid
+		var error:=market.execute(a,op,item,amount)
+		_request_uid=0
+		return error
+	if op=="furnish" and market.furnishing_locked(a.available().get("id","")):return "Retire o anúncio antes de alterar a casa"
 	if op in Social.OPS:return social.command(a,op,item,amount)
 	match op:
 		"taxi":return _taxi(a,item)
@@ -212,6 +243,7 @@ func _execute(a:Actor,op:String,item:String,amount:int)->String:
 	return a.command(op,item,amount)
 
 func _packet(id:int,p:Array)->void:
+	if market.storage.locked:return
 	if p[0]==Channel.HELLO:
 		_authenticate(id,p)
 		return
@@ -326,12 +358,17 @@ func _physics_process(dt:float)->void:
 	_run_time+=dt
 	channel.advance()
 	if not _open:return
+	if market.storage.locked:
+		shutdown()
+		push_error("Persistência interrompida. Reinicie o servidor para recuperar a operação.")
+		return
 	for peer in _controls:
 		var input:Array=_controls[peer]
 		by_peer[peer].accept_input(input[1],input[2])
 	_controls.clear()
 	clock.advance(dt)
 	social.advance(dt)
+	market.advance(dt)
 	_urban(dt)
 	for id in guests.keys():
 		if _run_time-guests[id]>12.:

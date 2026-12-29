@@ -247,7 +247,11 @@ func _order(op:String,item:String,amount:int,place:Dictionary,is_open:bool)->Str
 			for h in v.health.values():
 				if h<.95:return "Repare o veículo"
 			cars.erase(active)
-			active="" if cars.is_empty() else cars.keys()[0]
+			active=""
+			for key in cars:
+				if not cars[key].get("listing",false):
+					active=key
+					break
 			_entry(RESALE,reason)
 			return ""
 		"select":

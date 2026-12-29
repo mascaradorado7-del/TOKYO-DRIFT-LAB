@@ -45,6 +45,7 @@ signal event(body:Array)
 signal social(body:Array)
 signal voice_packet(source:int,data:PackedByteArray,direct:bool)
 var contacts:={}
+var catalog:={}
 var messages:=[]
 var sound_packets:=0
 signal dropped()
@@ -134,6 +135,7 @@ func _receive(id:int,p:Array)->void:
 			cabs=p[3]
 		Channel.STYLE:styles[p[1]]=[p[2],p[3]]
 		Channel.EVENT:event.emit(p)
+		Channel.CATALOG:catalog=p[1]
 		Channel.SOCIAL:
 			if p[1]=="social":
 				contacts=p[2]

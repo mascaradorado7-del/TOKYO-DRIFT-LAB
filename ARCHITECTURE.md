@@ -25,3 +25,7 @@ world/crowd.gd liga quatro esquinas por cruzamento. 132 residentes têm origem, 
 ## 0.5 • Autoridade local
 
 world/entry.gd escolhe um servidor sem interface ou a sessão gráfica. net/server.gd possui os quatro setores e os serviços. net/actor.gd cria o veículo sob demanda e valida ações. net/channel.gd e net/client.gd transportam comandos e recibos. net/play.gd integra a sessão ao HUD. net/replicas.gd apresenta o resultado. O modo offline continua com a mesma economia, os mesmos contatos e o mesmo solver dos veículos, mas percorre um controlador separado. É necessário testar a paridade das duas entradas a cada nova ação. Ambos carregam a planta única. Ver docs/multiplayer.md.
+
+## Titularidade e venda • protocolo 6
+
+O livro em economy/exchange_store.gd reúne índices exclusivos de imóveis e de lotes. Os perfis guardam os veículos e saldos. economy/market.gd trabalha sobre cópias, verifica as condições nos dois lados e publica os saldos, o novo titular e o encerramento do anúncio em uma única intenção de gravação. A proposta privada é efêmera. net/trading.gd organiza os preços, a revisão e a exposição visual. A câmera inspeciona uma cópia congelada e sem máscara de colisão, removida ao voltar. A prévia não altera o chassi em uso. O procedimento e as restrições estão em [negociação](docs/negociacao.md).

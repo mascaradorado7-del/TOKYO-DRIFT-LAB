@@ -403,6 +403,11 @@ for x in grid:
 for k,(x,z) in enumerate(nodes):
     for xy in ([x+112,z],[x,z+112]):
         if xy in nodes:edges.append([k,nodes.index(xy)])
+# Local fit-outs follow the finished layout and leave its RNG sequence intact.
+from venue_art import showroom
+for shop in pois:
+    if shop['kind']=='dealer':
+        showroom(shop['x'],shop['z'],box,sign)
 # Corner address drop-offs and stop lines calculated from this same plan.
 index=[]
 with (out/'blocks.dat').open('wb') as buf:

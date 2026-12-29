@@ -531,6 +531,7 @@ func _overlay()->void:
 	else:
 		var rows:Array=app.guide.options()
 		var count:=rows.size()
+		index=clampi(index,0,maxi(0,(count-1)/7))
 		var start:=index*7
 		var body:String=app.guide.description()
 		var top:=y+119

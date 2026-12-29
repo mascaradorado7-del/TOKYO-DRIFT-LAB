@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 34925 version=6 districts=4
+TOKYO_READY 06 | 1240.0 kg | 120 Hz | Linux | 833 ms
+CITY_JOINED online
+OK Acesso físico à concessionária
+OK Compra inicial no painel
+OK Balcão integrado ao estabelecimento
+OK Valor local da prévia
+OK Cancelar preserva propriedade
+OK Confirmação retira veículo de circulação
+OK Outro cliente propõe novo valor
+OK Inspeção sem criação de veículo utilizável
+OK Valor da proposta vinculado à confirmação
+OK Transferência e retorno da câmera
+OK Comprador pode anunciar o bem adquirido
+OK Inspeção das duas modificações
+OK Recompra por preço fixo
+OK Retirada no balcão com a pintura negociada
+14 checks / 0 failures

@@ -85,6 +85,12 @@ func _process(dt:float)->void:
 		aim=at+pose.basis*(Vector3(-.57,-.10,-1.1) if close else Vector3(0,.09,0))
 		next=at+pose.basis*(Vector3(-3.15,.39,-1.93) if close else Vector3(-3.68,1.13,4.96 if rear else -4.96))
 		goal_fov=37
+		if showcase=="lot":
+			# Keep the vehicle inside the clear area to the left of the desk.
+			var right:=(aim-next).normalized().cross(Vector3.UP)
+			next+=right*1.40+Vector3.UP*.26
+			aim+=right*1.40
+			goal_fov=40.
 	elif mode==0:
 		aim=at+Vector3.UP*.07
 		next=at+Vector3(sin(yaw)*cos(elevation),sin(elevation),cos(yaw)*cos(elevation))*distance

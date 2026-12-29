@@ -5,7 +5,7 @@ const Server=preload("res://net/server.gd")
 const Client=preload("res://net/client.gd")
 const Channel=Server.Channel
 const Actor=Server.Actor
-const PORT:=29372
+var suite_port:=30500+OS.get_process_id()%24400
 var server:=Server.new()
 var clients:=[]
 var checks:=0
@@ -27,7 +27,7 @@ func connect_to_city(old:Client=null)->Client:
 	if old:
 		c.uid=old.uid
 		c.key=old.key.duplicate()
-	c.start(PORT)
+	c.start(suite_port)
 	clients.append(c)
 	for t in 720:
 		await frames(1)
@@ -55,8 +55,12 @@ func done()->void:
 func run()->void:
 	path="user://qa-city-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
 	server._store_path=path
-	server._port=PORT
+	server._port=suite_port
 	root.add_child(server)
+	if not server._open:
+		check(false,"Porta local indisponível no ensaio")
+		await done()
+		return
 	await frames(3)
 	var a:=await connect_to_city()
 	var b:=await connect_to_city()

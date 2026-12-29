@@ -11,6 +11,7 @@ func _init(game)->void:
 	p=app.account
 
 func title()->String:
+	if app.online and h.page in app.online.Trading.TITLES:return app.online.Trading.TITLES[h.page]
 	if app.online and h.page in app.online.Phone.TITLES:return app.online.Phone.TITLES[h.page]
 	var titles={"joining":"Entrando em Tóquio","disconnected":"Conexão interrompida","create":"Quem chega a Aoba?","phone":"Celular","balance":"Extrato Fury","assets":"Meus bens","jobs":"Trabalhos","gps":"GPS  /  Tóquio","help":"Controles","settings":"Configurações","wardrobe":"Guarda-roupa","repairs":"Inspeção técnica","parts":"Catálogo • S15","confirm":"Confirmar operação","outfit":"Provador","fuel":"Kaihara • S15 Spec-R","vehicle":"Veículos registrados","exam":"Candidatura • trânsito","hud":"Controles de toque"}
 	return titles.get(h.page,app.place.get("label","Cidade"))
@@ -34,6 +35,7 @@ func on(b:bool)->String:
 	return "Sim" if b else "Não"
 
 func description()->String:
+	if app.online and h.page in app.online.Trading.TITLES:return app.online.desk.description(h.page)
 	if app.online and h.page in app.online.Phone.TITLES:return app.online.phone.description(h.page)
 	var v:=p.vehicle()
 	match h.page:
@@ -63,11 +65,12 @@ func description()->String:
 		"assets":return "%d veículo(s)    /    %d residência(s)    /    %d peça(s)"%[p.cars.size(),p.homes.size(),p.inventory.size()]
 		"depot":return "Veículos retidos aguardam regularização."
 		"repairs":return "Itens sem avarias não geram cobrança."
-		"house","mansion","home":return "Imóvel próprio" if app.place.id in p.homes else "Residência disponível"
+		"house","mansion","home":return "Imóvel próprio" if app.place.id in p.homes else "Consulte a disponibilidade" if app.online else "Residência disponível"
 		"store":return "Loja de conveniência  •  24 horas"
 	return ""
 
 func options()->Array:
+	if app.online and h.page in app.online.Trading.TITLES:return app.online.desk.options(h.page)
 	if app.online and h.page in app.online.Phone.TITLES:return app.online.phone.options(h.page)
 	var rows:=[]
 	match h.page:
@@ -85,18 +88,22 @@ func options()->Array:
 			if rows.is_empty():rows.append(["close","Saldo inicial","F$ 1.000"])
 		"assets":
 			for key in p.cars:
-				rows.append(["locate:"+key,"S15  •  "+str(key),"Depósito" if p.cars[key].held else "Localizar"])
+				rows.append(["locate:"+key,"S15  •  "+str(key),"Em exposição" if p.cars[key].listing else "Depósito" if p.cars[key].held else "Localizar"])
 			for key in p.homes:rows.append(["pin:"+key,app.city.plan.addresses[key].label,"GPS"])
 			for item in p.inventory:rows.append(["history",A.CLOTHES[item][0],"Vestuário"])
 		"dealer":
 			rows.append(["test","Teste de condução","S15",true])
 			rows.append(["buy","Comprar S15 usado",A.money(A.CAR_PRICE)])
+			if app.online:rows.append(["listings","Anúncios de jogadores","Negociar"])
 			if p.cars.size():
 				rows.append(["phonecars","Retirar veículo",""])
-				rows.append(["sell","Vender S15 ativo",A.money(A.RESALE)])
+				if not app.loan:rows.append(["sell","Vender S15 ativo",A.money(A.RESALE)])
 			if p.work=="sales":rows.append(["task",app.task_label(),"Trabalho"])
 		"vehicle":
-			for key in p.cars:rows.append(["selectcar:"+key,"S15  •  "+key,"Retirar"])
+			for key in p.cars:
+				if p.cars[key].listing:rows.append(["listings","S15  •  "+key,"Em exposição"])
+				elif p.cars[key].held:rows.append(["pin:depot","S15  •  "+key,"Depósito"])
+				else:rows.append(["selectcar:"+key,"S15  •  "+key,"Retirar"])
 		"fuel":return [["plus","Adicionar 1 litro","+"],["minus","Remover 1 litro","−"],["fill","Completar tanque",""],["payfuel","Confirmar",A.money(h.amount*A.PER_CL),true],["close","Cancelar"]]
 		"garage":return [["parts","Personalizar","Catálogo"],["repairs","Reparos",A.money(p.quote("all"))],["panels","Abrir / fechar painéis"],["cutaway","Vista mecânica",on(h.cutaway)],["close","Voltar à rua"]]
 		"parts":
@@ -119,7 +126,8 @@ func options()->Array:
 				rows.append(["wardrobe","Guarda-roupa"])
 				if not p.furniture.has(app.place.id):rows.append(["furnish","Mobiliar","F$ 140"])
 				rows.append(["pin:dealer","Localizar concessionária","GPS"])
-			else:rows.append(["property","Comprar residência",A.money(app.place.price*100)])
+			elif not app.online:rows.append(["property","Comprar residência",A.money(app.place.price*100)])
+			if app.online and h.page!="home":rows.append(["listings","Consultar titularidade","Negociar"])
 		"police":
 			rows.append(["pay","Regularizar",A.money(p.fines)])
 			rows.append(["exam","Exame de trânsito",""])

@@ -320,6 +320,7 @@ func _on_track()->bool:
 	return Rect2(128,128,192,192).has_point(Vector2(car.position.x,car.position.z))
 
 func _page(id:String)->void:
+	if online and (id not in Play.Trading.TITLES or id=="board"):online.desk.discard()
 	hud.message_time=0.
 	if hud.page in ["confirm","outfit"]:
 		parts.cosmetic(parts.options)

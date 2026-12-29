@@ -1,6 +1,8 @@
 ## Client adapter. Account mutations cross the reliable channel, movement
 ## remains predicted locally and is reconciled to the last acknowledged input.
 extends Node
+const Trading=preload("res://net/trading.gd")
+var desk:Trading
 const Phone=preload("res://net/phone.gd")
 const Voice=preload("res://audio/voice.gd")
 var voice:=Voice.new()
@@ -23,6 +25,7 @@ func configure(game,port:int,alias:String)->void:
 	app=game
 	profile=alias
 	phone=Phone.new(app,client)
+	desk=Trading.new(app,client)
 	add_child(voice)
 	voice.configure(app,client)
 	add_child(images)
@@ -56,7 +59,9 @@ func _joined()->void:
 func _issue(text:String)->void:
 	failure=text
 	app.hud.notice(text)
-	if not client.ready:app.hud.show_page("disconnected")
+	if not client.ready:
+		desk.discard()
+		app.hud.show_page("disconnected")
 
 func _disconnected()->void:
 	if _closing:return
@@ -95,7 +100,7 @@ func _apply_world(op:String)->void:
 		app.account._fare=t.fare
 		app.destination=t.destination
 		app._reroute()
-	if op in ["join","test","buy","sell","select","recover","tow","repair"] or (app.loan!=data.trial and driving):
+	if op in ["join","test","buy","sell","select","recover","tow","repair"] or (op=="publish" and not data.spawned and not app.loan) or (app.loan!=data.trial and driving):
 		app._spawn()
 		images.reset_prediction()
 	if app.loan and (data.trial or driving):
@@ -125,6 +130,7 @@ func _apply_world(op:String)->void:
 			app._reroute()
 
 func _response(op:String,error:String,message:String)->void:
+	if desk.result(op,error):return
 	if phone.result(op,error):
 		if error or message:app.hud.notice(error if error else message)
 		return
@@ -147,7 +153,11 @@ func _response(op:String,error:String,message:String)->void:
 			app.walker.avatar.gesture=.72
 			app.walker.avatar.carrying=app.account.work=="waste" and app.account.task%3!=0
 		"mod":app.parts.install(app.account.vehicle().mods)
-		"furnish":
+		"furnish","purchase_lot","sale_event","approve":
+			for key in app._furniture.keys():
+				if not app.account.furniture.has(key):
+					app._furniture[key].queue_free()
+					app._furniture.erase(key)
 			for key in app.account.furniture:
 				if not app._furniture.has(key):app._furnish(key)
 		"fuel":app.parts.fuel=app.account.vehicle().fuel
@@ -171,6 +181,7 @@ func handle(verb:String,arg:String)->bool:
 	if not client.ready:
 		if verb=="retry":app.get_tree().reload_current_scene()
 		return true
+	if desk.handle(verb,arg):return true
 	if phone.handle(verb,arg):return true
 	if verb in ["task","test","sit","compete","privacy","answer","tow","reset","ignition"]:
 		if verb=="test" and not app.loan:request("enter")

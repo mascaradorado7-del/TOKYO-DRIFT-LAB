@@ -50,3 +50,5 @@ A pé, abra o GPS no celular, marque um dos endereços e escolha Táxi no celula
 Veja o [guia da sessão local](docs/multiplayer.md) para iniciar um servidor e dois clientes. A versão 0.5 inclui conexão local por linha de comando, ainda em desenvolvimento. Os perfis offline e de rede são independentes. Os pacotes publicados em [versões de teste](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/releases) ficam separados da branch de código por Git LFS.
 
 Para testar as funções sociais em desenvolvimento, use dois clientes da mesma versão com o servidor local, conforme o [guia de contatos e chamadas](docs/multiplayer.md). O recebimento de convites e o áudio começam desativados. Os controles de comunicação ficam no celular e em Configurações → Privacidade.
+
+No servidor local, a [negociação de veículos e casas](docs/negociacao.md) ocorre nas visitas à concessionária e aos imóveis. O jogo local ainda permite comprar e vender ao próprio estabelecimento. Consulte os [relatos em acompanhamento](BUGS.md).

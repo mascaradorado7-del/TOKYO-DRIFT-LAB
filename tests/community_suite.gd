@@ -23,7 +23,10 @@ func shot(file:String)->void:
 	if destination.is_empty() or DisplayServer.get_name()=="headless":return
 	DirAccess.make_dir_recursive_absolute(destination)
 	app.hud.message_time=0.
-	for i in 7:await process_frame
+	# The simulated bidder must still service ENet while rendering the HUD.
+	for i in 7:
+		await process_frame
+		for peer:Client in clients:peer.advance()
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	check(img.save_png(destination.path_join(file+".png"))==OK,"Captura "+file)
@@ -32,19 +35,23 @@ func run()->void:
 	destination=Channel.option("shots","")
 	path="user://qa-community-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
 	server._store_path=path
-	server._port=PORT
+	server._port=suite_port
 	var world:=SubViewport.new()
 	world.own_world_3d=true
 	world.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	root.add_child(world)
 	world.add_child(server)
+	if not server._open:
+		check(false,"Porta local indisponível no ensaio")
+		await done()
+		return
 	server.clock.seconds=21.6*150.
 	server.clock.wet=.76
 	server.clock.override=2
 	await frames(3)
 	app.join_city=true
 	app.alias=""
-	app.mp_port=PORT
+	app.mp_port=suite_port
 	root.add_child(app)
 	var c:=app.online.client
 	var b:=await connect_to_city()

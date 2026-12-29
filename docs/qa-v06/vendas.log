@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CITY_SERVER ready 127.0.0.1 34502 version=6 districts=4
+TOKYO_READY 06 | 1240.0 kg | 120 Hz | Linux | 793 ms
+CITY_JOINED online
+OK Acesso físico à concessionária
+CITY_SERVER peers=2 peak=2 tick=135 frames=32 out=21172 in=2008 receipts=3 refused=0 rejoined=0 dropped=0 largest=800
+OK Compra inicial no painel
+OK Balcão integrado ao estabelecimento
+OK Valor local da prévia
+OK Cancelar preserva propriedade
+OK Confirmação retira veículo de circulação
+CITY_SERVER peers=2 peak=2 tick=300 frames=74 out=48740 in=5744 receipts=5 refused=0 rejoined=0 dropped=0 largest=800
+OK Outro cliente propõe novo valor
+CITY_SERVER peers=2 peak=2 tick=405 frames=100 out=60784 in=8240 receipts=8 refused=0 rejoined=0 dropped=0 largest=832
+OK Inspeção sem criação de veículo utilizável
+CITY_SERVER peers=2 peak=2 tick=540 frames=134 out=74872 in=11320 receipts=8 refused=0 rejoined=0 dropped=0 largest=832
+OK Captura inspecao
+OK Valor da proposta vinculado à confirmação
+CITY_SERVER peers=2 peak=2 tick=675 frames=168 out=88812 in=14280 receipts=8 refused=0 rejoined=0 dropped=0 largest=832
+OK Captura proposta
+OK Transferência e retorno da câmera
+CITY_SERVER peers=2 peak=2 tick=870 frames=216 out=117392 in=18584 receipts=10 refused=0 rejoined=0 dropped=0 largest=832
+OK Comprador pode anunciar o bem adquirido
+CITY_SERVER peers=2 peak=2 tick=1020 frames=254 out=136672 in=22032 receipts=12 refused=0 rejoined=0 dropped=0 largest=832
+OK Captura revenda
+CITY_SERVER peers=2 peak=2 tick=1155 frames=288 out=150712 in=25064 receipts=12 refused=0 rejoined=0 dropped=0 largest=832
+OK Inspeção das duas modificações
+OK Recompra por preço fixo
+OK Retirada no balcão com a pintura negociada
+17 checks / 0 failures
