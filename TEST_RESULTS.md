@@ -148,3 +148,7 @@ Os 68 resultados da física do S15 em 10.172 passos foram idênticos aos de 66b8
 ### 0.7 • provador e expositores
 
 Em Linux x86-64, Godot 4.7.2, simulação Jolt a 120 Hz, a rodada após ajustar a altura visual do balcão passou nas [476 verificações em 19 suítes](docs/qa-v07/lojas/retail.log). O ensaio com três processos confirmou a viagem de 10,05 m, réplica e desembarque. O script `python3 tools/compare_city.py docs/qa-v07/lojas/retail-physics.log --plan-at 0f1d83a` confirma as mesmas 68 métricas do S15, 2.699 volumes, 140 trechos e 80 nós. Uma tentativa de rebaixar a colisão alterou quatro medições e foi descartada. O balcão manteve a colisão original com vitrine de vidro acima da base. [Capturas](screenshots/v07/lojas/).
+
+## 0.8 • áudio do S15
+
+[Ensaio do porto](docs/qa-v08/audio/) em Godot 4.7.2, Linux x86-64, Jolt 120 Hz, áudio a 22.050 Hz. Nos mesmos 480 pontos do percurso, a versão 0f1d83a e a integração modular produziram CSV idêntico. A marcha lenta estabilizou a 850 rpm. A segunda marcha entrou no passo 621. Houve desaceleração com torque negativo e 8,48 s com ângulo de deriva acima de 10° e velocidade maior que 4 m/s. Pico digital de 0,706 sem recorte nas 352.800 amostras. O ensaio de cena com Mesa llvmpipe encontrou sete bancos carregados e três emissores ativos. O modo de duas fontes foi exercitado na máquina Linux. Faltam medições acústicas no carro real e de desempenho dos alto-falantes em Android físico.

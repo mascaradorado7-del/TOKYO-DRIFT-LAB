@@ -1,0 +1,21 @@
+Logs /tmp/qa-audio
+audio_parts_suite 22 checks / 0 failures
+audio_suite 16 checks / 0 failures
+boutique_suite 15 checks / 0 failures
+city_suite 16 checks / 0 failures
+community_suite 10 checks / 0 failures
+crowd_suite 19 checks / 0 failures
+doors_suite 17 checks / 0 failures
+fixtures_suite 7 checks / 0 failures
+gameplay_suite 35 checks / 0 failures
+integration_suite 46 checks / 0 failures
+market_suite 33 checks / 0 failures
+motoring_suite 18 checks / 0 failures
+network_suite 25 checks / 0 failures
+physics_suite 68 checks / 0 failures / 10172 ticks / average 104.99 us vehicle / max 9649 us
+replica_suite 14 checks / 0 failures
+rig_suite 21 checks / 0 failures
+social_suite 40 checks / 0 failures
+taxi_suite 37 checks / 0 failures
+trading_suite 14 checks / 0 failures
+visits_suite 25 checks / 0 failures

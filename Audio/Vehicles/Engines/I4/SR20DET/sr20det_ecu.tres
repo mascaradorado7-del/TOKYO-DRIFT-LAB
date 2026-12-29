@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://Audio/Runtime/component.gd" id="source"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_850.wav" id="wav_00"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_1450.wav" id="wav_01"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_2250.wav" id="wav_02"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_3200.wav" id="wav_03"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_4200.wav" id="wav_04"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_5200.wav" id="wav_05"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_6450.wav" id="wav_06"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_coast_7500.wav" id="wav_07"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_850.wav" id="wav_08"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_1450.wav" id="wav_09"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_2250.wav" id="wav_10"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_3200.wav" id="wav_11"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_4200.wav" id="wav_12"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_5200.wav" id="wav_13"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_6450.wav" id="wav_14"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Engines/I4/SR20DET/synth_load_7500.wav" id="wav_15"]
+
+[resource]
+script = ExtResource("source")
+slot = "engine"
+label = "SR20DET • mapa de carga / síntese"
+source_note = "Síntese original do projeto. Parâmetros de design, sem gravações de fábrica. Ver tools/synthesize_vehicle.py."
+gain_db = 1.3
+color_ratio = 1.22
+anchors_rpm = PackedFloat32Array(850, 1450, 2250, 3200, 4200, 5200, 6450, 7500)
+loops = Array[AudioStreamWAV]([ExtResource("wav_00"), ExtResource("wav_01"), ExtResource("wav_02"), ExtResource("wav_03"), ExtResource("wav_04"), ExtResource("wav_05"), ExtResource("wav_06"), ExtResource("wav_07")])
+on_load = Array[AudioStreamWAV]([ExtResource("wav_08"), ExtResource("wav_09"), ExtResource("wav_10"), ExtResource("wav_11"), ExtResource("wav_12"), ExtResource("wav_13"), ExtResource("wav_14"), ExtResource("wav_15")])

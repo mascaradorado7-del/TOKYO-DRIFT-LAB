@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://Audio/Runtime/component.gd" id="source"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Transmissions/synth_selector.wav" id="wav_00"]
+
+[resource]
+script = ExtResource("source")
+slot = "transmission"
+label = "Caixa manual • 6 marchas"
+source_note = "Síntese original do projeto. Parâmetros de design, sem gravações de fábrica. Ver tools/synthesize_vehicle.py."
+gain_db = 0.0
+color_ratio = 1.0
+events = {
+  "shift": ExtResource("wav_00")
+}

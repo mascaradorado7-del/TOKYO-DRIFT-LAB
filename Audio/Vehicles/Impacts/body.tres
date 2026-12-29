@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://Audio/Runtime/component.gd" id="source"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Impacts/synth_steel.wav" id="wav_00"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Impacts/synth_glass.wav" id="wav_01"]
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Impacts/synth_bump.wav" id="wav_02"]
+
+[resource]
+script = ExtResource("source")
+slot = "impacts"
+label = "Lataria, vidro e suspensão"
+source_note = "Síntese original do projeto. Parâmetros de design, sem gravações de fábrica. Ver tools/synthesize_vehicle.py."
+gain_db = 0.0
+color_ratio = 1.0
+events = {
+  "steel": ExtResource("wav_00"),
+  "glass": ExtResource("wav_01"),
+  "bump": ExtResource("wav_02")
+}

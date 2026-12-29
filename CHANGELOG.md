@@ -12,3 +12,7 @@
 - 0.7 • Protocolo local 7, ordem de relevância dos carros, compressão das réplicas, ensaio de largada simultânea e verificação de carga com condutores na cidade.
 - 0.7 • Seis estabelecimentos receberam percursos de compras, atendimento no caixa e saída com sacolas. As duas lojas Yokaze abrem e fecham com o relógio da cidade, detectam ocupação e sincronizam os painéis com os clientes.
 - 0.7 • Exposição de peças com malha compartilhada nas quatro araras por loja, câmera de provador, iluminação local com três níveis, balcões mais baixos e restrição de atendimento ao interior do estabelecimento.
+
+### 0.8 em desenvolvimento
+
+- Áudio 3D do S15 com sete componentes, transições por rotação e carga, amostras sintéticas originais e captura reproduzível no porto.

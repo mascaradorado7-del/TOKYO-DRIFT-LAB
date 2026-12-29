@@ -1,0 +1,68 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://Audio/Runtime/loadout.gd" id="preset"]
+
+[resource]
+script = ExtResource("preset")
+defaults = {
+  "engine": "sr20det",
+  "transmission": "six_speed",
+  "turbo": "standard",
+  "exhaust": "stock",
+  "tires": "road",
+  "brakes": "standard",
+  "impacts": "body"
+}
+catalog = {
+  "engine": {
+    "sr20det": "res://Audio/Vehicles/Engines/I4/SR20DET/sr20det.tres",
+    "sr20det_ecu": "res://Audio/Vehicles/Engines/I4/SR20DET/sr20det_ecu.tres"
+  },
+  "transmission": {
+    "six_speed": "res://Audio/Vehicles/Transmissions/six_speed.tres",
+    "mechanical": "res://Audio/Vehicles/Transmissions/mechanical.tres"
+  },
+  "turbo": {
+    "standard": "res://Audio/Vehicles/Turbos/standard.tres",
+    "recirculating": "res://Audio/Vehicles/Turbos/recirculating.tres"
+  },
+  "exhaust": {
+    "stock": "res://Audio/Vehicles/Exhausts/stock.tres",
+    "resonant": "res://Audio/Vehicles/Exhausts/resonant.tres"
+  },
+  "tires": {
+    "road": "res://Audio/Vehicles/Tires/road.tres",
+    "rain": "res://Audio/Vehicles/Tires/rain.tres",
+    "sport": "res://Audio/Vehicles/Tires/sport.tres"
+  },
+  "brakes": {
+    "standard": "res://Audio/Vehicles/Brakes/standard.tres",
+    "reinforced": "res://Audio/Vehicles/Brakes/reinforced.tres"
+  },
+  "impacts": {
+    "body": "res://Audio/Vehicles/Impacts/body.tres"
+  }
+}
+option_rules = {
+  "tire": {
+    "road": {
+      "tires": "road"
+    },
+    "sport": {
+      "tires": "sport"
+    },
+    "rain": {
+      "tires": "rain"
+    }
+  },
+  "ecu": {
+    "ecu": {
+      "engine": "sr20det_ecu"
+    }
+  },
+  "brakes": {
+    "brakes": {
+      "brakes": "reinforced"
+    }
+  }
+}

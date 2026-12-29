@@ -23,3 +23,7 @@ URB-03 foi reproduzido e passou após a alteração em world/shop_visit.gd, worl
 ### 0.7 • expositores e próxima integração
 
 Visitas, expositores e provador registrados em docs/qa-v07/lojas. A pasta de áudio passou a usar Audio em todas as plataformas. O próximo trabalho envolve o catálogo do [manifesto de importação](docs/ASSETS_IMPORT_V1.md), o áudio modular, a opção Suave e a integração dos modelos com a simulação. A nova instrução do proprietário libera a substituição dos personagens e a adição dos veículos enviados. A física do S15 continua como referência de regressão.
+
+### 0.8 • áudio
+
+Audio/soundscape.gd liga a oficina à biblioteca modular. Ver docs/audio.md para reproduzir. O ensaio em tests/audio_run.gd tem o mesmo CSV antes e depois. Próximo arquivo de interface em world/catalog.gd para acrescentar Suave. Modelos da publicação GAME DESING seguem em avaliação de origem, escala e adaptação.

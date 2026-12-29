@@ -20,3 +20,7 @@ O táxi de vehicles/taxi/cab.gd e as figuras articuladas de characters/avatar.gd
 ## Mostruário Yokaze • 0.7
 
 Geometria gerada no projeto em maps/tokyo/retail_display.gd, maps/tokyo/storefront.gd e tools/venue_art.py. As jaquetas usam a paleta de economy/account.gd e uma única malha por instanciamento. Portas e balcões são originais. O letreiro usa o atlas de sinais da cidade. O sombreamento de contato usa um gradiente calculado pelo Godot. Os modelos de personagem existentes foram preservados. Nenhum arquivo da biblioteca externa foi incorporado.
+
+## 0.8 • síntese automotiva
+
+Os 31 arquivos WAV em Audio/Vehicles foram gerados por tools/synthesize_vehicle.py, com sementes reproduzíveis. O primeiro banco I4 é uma interpretação sintética do funcionamento do SR20DET. Não contém gravações do modelo de referência nem de terceiros. [Parâmetros e procedimento](docs/audio.md).

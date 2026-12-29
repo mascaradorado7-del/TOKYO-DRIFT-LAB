@@ -56,3 +56,7 @@ No servidor local, a [negociação de veículos e casas](docs/negociacao.md) oco
 ## Provador • 0.7
 
 Nas lojas Yokaze, chegue perto de uma das quatro araras e pressione **F** ou o botão de interação. A tela mostra a peça do expositor mais próximo, o saldo e o preço em Fury. Confirme para comprar e vestir ou cancele para restaurar o figurino. Para ver o catálogo completo, interaja no corredor central. A roupa comprada fica disponível no guarda-roupa de casa. As lojas recebem compras das 6h até antes das 18h. Se ainda houver alguém dentro, a saída permanece aberta. [Capturas reais no Godot](screenshots/v07/lojas/).
+
+### Som automotivo
+
+O perfil [SR20DET](docs/audio.md) usa efeitos sintéticos próprios. A carga, o giro, a marcha, a pressão de turbo simulada e os pneus mudam o som em tempo real. A troca de componentes na oficina atualiza os perfis.

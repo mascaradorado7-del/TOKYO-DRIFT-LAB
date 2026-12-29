@@ -1,178 +1,143 @@
-## Continuous four-cylinder combustion/exhaust synthesis and stochastic mechanical SFX.
-## No music, recorded clips, file IO, or loops of audio samples.
-extends AudioStreamPlayer
-const Car = preload("res://physics/vehicle.gd")
-const RATE := 22050
-const H := 1.0/RATE
-var car: Car
-var playback: AudioStreamGeneratorPlayback
-var enabled := true
-var rng := RandomNumberGenerator.new()
-var phase := 0.0
-var turbo_phase := 0.0
-var whine_phase := 0.0
-var body_phase := 0.0
-var crank_phase := 0.0
-var chime := 0.0
-var gear := 0.0
-var crunch := 0.0
-var glass := 0.0
-var knock := 0.0
-var release := 0.0
-var road := 0.0
-var air := 0.0
-var slip := 0.0
-var scrape := 0.0
-var speed := 0.0
-var spin := 0.0
-var torque := 0.0
-var boost := 0.0
-var running := 0.0
-var target_spin := 0.0
-var target_torque := 0.0
-var target_speed := 0.0
-var target_slip := 0.0
-var target_boost := 0.0
-var target_run := 0.0
-var target_scrape := 0.0
-var faults := 0.0
-var starter := 0.0
-var master := 0.0
-var _previous := 0.0
-var _irregular := 0.0
-var _previous_output := 0.0
-var _exhaust := 0.0
-var _comb := PackedFloat32Array()
-var _tap := 0
-var _throttle_was_high := false
+## A listener owns one set of spatial sources. No AudioStreamPlayer per cylinder,
+## wheel or collision. The replay writer uses the same signal path before panning.
+extends Node3D
+const Mixer=preload("res://Audio/Runtime/mixer.gd")
+const Library=Mixer.Rack.Library
+const Car=preload("res://physics/vehicle.gd")
+const Equipment=preload("res://vehicles/silvia_s15/equipment.gd")
+const RATE=Mixer.RATE
+const DISTANCE:=74.
+const OFFSETS:=[Vector3(0,.06,-1.13),Vector3(-.46,-.32,2.01),Vector3(0,-.35,0)]
 
-func _init() -> void:
-	_comb.resize(101)
+var library:=Library.new()
+var mixer:=Mixer.new(library)
+var car:Car
+var parts:Equipment
+var sources:Array[AudioStreamPlayer3D]=[]
+var playback:Array[AudioStreamGeneratorPlayback]=[]
+var enabled:=true
+var _stopped:=false
+var _silent:=false
+var _mobile:=OS.has_feature("mobile")
+var rng:RandomNumberGenerator:
+	get:return mixer.rng
+var gear:float:
+	get:return mixer.gear
+var release:float:
+	get:return mixer.release
+var faults:float:
+	get:return mixer.input.wear
 
-func _ready() -> void:
-	if DisplayServer.get_name()=="headless":
-		return
+func _ready()->void:
 	rng.randomize()
-	var source := AudioStreamGenerator.new()
-	source.mix_rate = RATE
-	source.buffer_length = 0.16
-	stream = source
-	play()
-	playback = get_stream_playback()
+	if DisplayServer.get_name()=="headless":set_process(false)
 
-func bind(vehicle: Car, _equipment: Node = null) -> void:
-	car = vehicle
+func _start_spatial()->void:
+	if sources.is_empty():
+		for i in 2 if _mobile else 3:
+			var player:=AudioStreamPlayer3D.new()
+			var stream:=AudioStreamGenerator.new()
+			stream.mix_rate=RATE
+			stream.buffer_length=.12
+			player.stream=stream
+			player.position=OFFSETS[i]
+			player.unit_size=6.5
+			player.max_distance=DISTANCE
+			player.max_db=-2.
+			player.volume_db=-2.
+			player.attenuation_filter_cutoff_hz=9800
+			player.max_polyphony=1
+			add_child(player)
+			sources.append(player)
+	for source in sources:
+		source.play()
+		playback.append(source.get_stream_playback())
+	_silent=false
+
+func _unbind()->void:
+	if is_instance_valid(car):
+		car.impact.disconnect(_impact)
+		car.changed_gear.disconnect(_shift)
+		car.touchdown.disconnect(_land)
+	car=null
+	parts=null
+
+func bind(vehicle:Car,equipment:Equipment=null)->void:
+	_unbind()
+	car=vehicle
+	parts=equipment
+	# A new chassis should not inherit a pending gear change or broken glass.
+	mixer.events.clear()
+	mixer=Mixer.new(library)
 	car.impact.connect(_impact)
 	car.changed_gear.connect(_shift)
 	car.touchdown.connect(_land)
-	_throttle_was_high = false
+	if not _stopped and is_inside_tree() and DisplayServer.get_name()!="headless":
+		set_process(true)
 
-func _shift() -> void:
-	gear = rng.randf_range(.78,1.0)
+func _shift()->void:
+	mixer.shift(car.power.gear)
 
-func _impact(_point: Vector3, _dir: Vector3, energy: float, _zone: String) -> void:
-	crunch = maxf(crunch,clampf(sqrt(energy)/320.0,0.08,1.0))
+func _impact(_point:Vector3,_dir:Vector3,energy:float,_zone:String)->void:
+	mixer.impact(energy)
 
-func breaking(_point: Vector3) -> void:
-	glass = 1.0
+func breaking(_point:Vector3)->void:
+	mixer.events.trigger("glass",.84)
 
-func _land(_wheel: int, v: float) -> void:
-	knock = maxf(knock,minf(1,v*.155))
+func _land(_wheel:int,v:float)->void:
+	mixer.land(v)
 
-func update_targets() -> void:
-	var engine := car.power
-	target_spin = engine.rpm/30.0
-	target_torque = engine.load_ratio
-	target_speed = car.speed
-	target_boost = engine.boost
-	target_run = float(engine.running and not engine.cut)
-	starter = float(engine.cranking)
-	faults = 1.0-car.damage.engine
-	target_scrape = clampf(car.scrape*.055,0,1)
-	var heat := 0.0
-	var damping := 0.0
-	for w in car.wheels:
-		heat += w.slip_work
-		if w.touching:
-			damping += absf(w.bump_speed)
-	target_slip = smoothstep(600,28000,heat)
-	if damping>1.5:
-		knock = maxf(knock,clampf(damping*.042,0,.52))
-	if engine.throttle>.66:
-		_throttle_was_high = true
-	if _throttle_was_high and engine.throttle<.48:
-		release = engine.boost
-		_throttle_was_high = false
+func update_targets()->void:
+	if is_instance_valid(car):mixer.capture(car)
+	mixer.enabled=enabled
 
-func render_buffer(count: int) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	out.resize(count)
-	var active := float(enabled)
-	for i in count:
-		master += (active-master)*.002
-		spin += (target_spin-spin)*.004
-		torque += (target_torque-torque)*.0024
-		boost += (target_boost-boost)*.0014
-		running += (target_run-running)*.004
-		speed += (target_speed-speed)*.002
-		slip += (target_slip-slip)*.00165
-		scrape += (target_scrape-scrape)*.002
-		var noise := rng.randf_range(-1.0,1.0)
-		air += (noise-air)*.061
-		road += (noise-road)*.256
-		var hiss := noise-road
-		phase += TAU*H*spin*(1.0+.006*_irregular)
-		if phase>TAU:
-			phase-=TAU
-			_irregular = rng.randf_range(-1,1)
-		crank_phase = fposmod(crank_phase+TAU*H*spin*.25,TAU)
-		var fire := phase+air*.105
-		var pulses := sin(fire)*.54+sin(fire*2.0+.41)*.32+sin(fire*3.0+.73)*.19
-		pulses += (sin(fire*5.0)+.6*sin(fire*7.0)+.44*sin(fire*9.0))*torque*.17
-		pulses *= (1.0+.091*_irregular+.067*sin(crank_phase))*(1.0-faults*maxf(0,sin(crank_phase*2)))
-		var motor := running*(pulses*(.155+.24*torque)+air*(.052+.09*torque))
-		motor += (sin(crank_phase*2.)*.042+road*.022)*minf(1.0,spin*.04)
-		motor += starter*(sin(11.*fire)*.065+road*.11)
-		# Tailpipe: delay line with loss in the return path.
-		_exhaust += (_comb[_tap]-_exhaust)*.21
-		_comb[_tap] = motor+.59*_exhaust
-		_tap = (_tap+1)%_comb.size()
-		turbo_phase = fposmod(turbo_phase+TAU*H*(960+boost*2080),TAU)
-		var turbo := (sin(turbo_phase)*.027+hiss*.054)*boost+release*(hiss*.14+road*.21)
-		whine_phase = fposmod(whine_phase+TAU*H*(615+slip*292+air*210),TAU)
-		var rubber := slip*(.106*sin(whine_phase+.85*sin(whine_phase*2.0))+.28*(road-air)+.05*hiss)
-		var wind := (air*.32+road*.051)*clampf(speed/48.0,0,1.34)
-		body_phase = fposmod(body_phase+TAU*H*(67+knock*32),TAU)
-		var body := knock*(.19*sin(body_phase)+.16*air)+gear*(.16*road+.19*sin(body_phase*3))
-		body += crunch*(.46*road+.56*air+.14*noise+.15*sin(body_phase*1.92))
-		chime = fposmod(chime+TAU*H*(3320+620*noise),TAU)
-		body += glass*(hiss*.31+sin(chime)*.12+sin(chime*1.73)*.07)
-		body += scrape*(.18*road+.09*sin(whine_phase*2.7)+.04*noise)
-		body += faults*running*(.18*road+.21*sin(6*fire))*pow(maxf(0,sin(crank_phase)),10)
-		gear *= .9981
-		crunch *= .99964
-		knock *= .99907
-		glass *= .99976
-		release *= .99964
-		var raw := motor+_exhaust*.57+body+wind+rubber
-		var ac := raw-_previous+.995*_previous_output
-		_previous = raw
-		_previous_output = ac
-		out[i] = Vector2(tanh(ac+turbo*.87),tanh(ac+turbo*1.07))*master*.87
-	return out
+func _refresh(blocking:bool)->bool:
+	library.poll()
+	var options:=parts.options if is_instance_valid(parts) else {}
+	return mixer.rack.refresh(options,blocking)
 
-func _process(_dt: float) -> void:
-	if is_instance_valid(car) and playback:
-		update_targets()
-		var available := playback.get_frames_available()
-		if available>0:
-			playback.push_buffer(render_buffer(available))
+func render_buffer(count:int)->PackedVector2Array:
+	_refresh(true)
+	return mixer.render(count)
 
-func shutdown() -> void:
+func _process(_dt:float)->void:
+	if _stopped or not is_instance_valid(car):return
+	var camera:=get_viewport().get_camera_3d()
+	if (camera and camera.global_position.distance_squared_to(car.global_position)>DISTANCE*DISTANCE) or (not enabled and mixer.master<.0001):
+		if not _silent:
+			_suspend()
+			mixer.master=0.
+		mixer.events.clear()
+		library.poll()
+		return
+	global_transform=car.global_transform
+	update_targets()
+	if not _refresh(false):return
+	if playback.is_empty():_start_spatial()
+	var available:=playback[0].get_frames_available()
+	for track in playback:available=mini(available,track.get_frames_available())
+	if available<=0:return
+	mixer.render(available,playback.size())
+	playback[0].push_buffer(mixer.front)
+	playback[1].push_buffer(mixer.rear)
+	if playback.size()==3:playback[2].push_buffer(mixer.ground)
+
+func _suspend()->void:
+	playback.clear()
+	for source in sources:source.stop()
+	_silent=true
+
+func stop()->void:
+	_stopped=true
 	set_process(false)
-	stop()
-	playback = null
-	stream = null
+	_suspend()
 
-func _exit_tree() -> void:
+func shutdown()->void:
+	stop()
+	_unbind()
+	mixer.events.clear()
+	library.clear()
+	for source in sources:source.stream=null
+
+func _exit_tree()->void:
 	shutdown()
