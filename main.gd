@@ -819,6 +819,7 @@ func _physics_process(dt:float)->void:
 	_accident_delay=maxf(0.,_accident_delay-dt)
 	hud.opened=rig.open_panels
 	crowd.advance(dt,clock.seconds,clock.hour,clock.rain,location(),car.position,car.speed,transit.fleet,driver.walking or _passenger)
+	city.entrances(dt,clock.open,crowd.shops)
 	transit.pedestrians=crowd.contacts
 	transit.dispatch_tick(dt,clock.seconds,clock.rain,clock.traffic,location(),car.position)
 	if driver.walking:

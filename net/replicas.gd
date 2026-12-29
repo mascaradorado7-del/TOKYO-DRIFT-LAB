@@ -249,6 +249,7 @@ func _city()->void:
 			p.avatar.carrying=bool(flag&1)
 			p.avatar.seated=bool(flag&2)
 			p.avatar.chatting=bool(flag&4)
+			p.avatar.gesture=.78 if flag&8 else 0.
 			p.avatar.stagger=data[i+6]
 			var hit:=get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p.pos+Vector3.UP*.48,p.pos-Vector3.UP*.18,1))
 			if hit:p.pos.y=hit.position.y

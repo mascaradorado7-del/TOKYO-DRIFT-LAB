@@ -10,3 +10,4 @@
 - 0.6 • Colisores para 844 suportes do mobiliário urbano, comparação de física antes e depois e filtro de áudio atrasado no receptor.
 - 0.6 • Corrige a dupla contabilização de energia em colisões entre veículos. Ensaia dois condutores com danos e reconexão no mesmo terminal.
 - 0.7 • Protocolo local 7, ordem de relevância dos carros, compressão das réplicas, ensaio de largada simultânea e verificação de carga com condutores na cidade.
+- 0.7 • Seis estabelecimentos receberam percursos de compras, atendimento no caixa e saída com sacolas. As duas lojas Yokaze abrem e fecham com o relógio da cidade, detectam ocupação e sincronizam os painéis com os clientes.

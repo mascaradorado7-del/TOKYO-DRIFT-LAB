@@ -40,7 +40,7 @@ func run()->void:
 	p.next=p.path.size()
 	p.goal="clothes"
 	c._travel(p,.1,15.,far,far,[],false)
-	check(p.bag and p.state=="shopping","Compras com sacola na loja aberta")
+	check(not p.bag and p.state=="browse","Visita na loja aberta começa sem compra antecipada")
 	var active_dawn:=0
 	for i in 4600:
 		c.advance(.2,150*12.+i*.2,12.,0.,far,far,0.,[],true)

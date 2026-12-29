@@ -26,6 +26,7 @@ var cabs:=PackedFloat32Array()
 var avatars:=PackedFloat32Array()
 var vehicles:=PackedFloat32Array()
 var styles:={}
+var doors:=-1
 var sky_override:=-1
 var weather:=0.
 var hour_seconds:=0.
@@ -120,6 +121,7 @@ func _receive(id:int,p:Array)->void:
 			hour_seconds=p[3]
 			weather=p[4]
 			sky_override=p[9]
+			if p.size()>10:doors=p[10]
 			avatars=Codec.decode(p[5])
 			server_pop=p[6]
 			score=p[7]

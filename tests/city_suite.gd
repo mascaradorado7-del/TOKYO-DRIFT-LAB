@@ -23,6 +23,7 @@ func floor_y(x:float,z:float,start:=13.)->float:
 func run()->void:
 	city.render=false
 	root.add_child(city)
+	city.entrances(1./120.,true,{})
 	await physics_frame
 	await physics_frame
 	var plan:=city.plan

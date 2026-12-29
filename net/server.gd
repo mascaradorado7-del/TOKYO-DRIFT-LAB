@@ -323,7 +323,7 @@ func _state_frame(a:Actor)->void:
 				channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{})])
 			shown[b.uid]=b.inventory_version
 	a.neighborhood=shown
-	channel.send(a.client,[Channel.FRAME,ticks,a.last_input,clock.seconds,clock.wet,people,by_peer.size(),a.score,a.combo,clock.override],1)
+	channel.send(a.client,[Channel.FRAME,ticks,a.last_input,clock.seconds,clock.wet,people,by_peer.size(),a.score,a.combo,clock.override,city.door_state],1)
 	if not cars.is_empty() or not a.veh_state.is_empty():
 		channel.send(a.client,[Channel.VEHICLES,ticks,a.veh_state,cars],2)
 		a.sent_cars=true
@@ -338,7 +338,7 @@ func _city_frame(a:Actor)->void:
 	var cabs:=PackedFloat32Array()
 	for p:Crowd.Resident in crowd.residents:
 		if not p.visible or p.pos.distance_squared_to(here)>94.*94.:continue
-		var flag:=int(p.bag)+2*int(p.state=="seated")+4*int(p.state in ["talk","assist"])
+		var flag:=int(p.bag)+2*int(p.state=="seated")+4*int(p.state in ["talk","assist"])+8*int(p.gesture>.1)
 		riders.append_array(PackedFloat32Array([p.id,p.pos.x,p.pos.z,p.heading,p.speed,flag,p.bump]))
 	for cab:Transit.Cab in traffic.fleet:
 		if cab.serial!=a.trip_id and cab.position.distance_squared_to(here)>195.*195.:continue
@@ -349,6 +349,7 @@ func _urban(dt:float)->void:
 	var focus:=city.plan.addresses.home.pos as Vector3
 	if accounts.size():focus=accounts.values()[0].point()
 	crowd.advance(dt,clock.seconds,clock.hour,clock.rain,focus,FAR,0.,traffic.fleet,false)
+	city.entrances(dt,clock.open,crowd.shops)
 	if ticks%4==0:
 		traffic.pedestrians.clear()
 		traffic.obstacles.clear()

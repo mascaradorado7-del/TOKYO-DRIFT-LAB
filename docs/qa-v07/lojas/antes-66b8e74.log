@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL Visita com deslocamento entre peças e caixa clothes [["walking", "shopping"], 11.18]
+FAIL Sacola apenas no caixa clothes (1.939659, 0.0, 2.384995)
+FAIL Retomada na calçada, sem bloqueio ou travessia de móveis clothes [true, 13.15, 0]
+FAIL Visita com deslocamento entre peças e caixa w1 [["walking", "shopping"], 11.28]
+FAIL Sacola apenas no caixa w1 (1.942078, 0.0, 2.372635)
+FAIL Retomada na calçada, sem bloqueio ou travessia de móveis w1 [false, 17.3, 0]
+FAIL Visita com deslocamento entre peças e caixa market [["walking", "shopping"], 13.0]
+FAIL Sacola apenas no caixa market (0.0, 0.0, 1.44017)
+FAIL Retomada na calçada, sem bloqueio ou travessia de móveis market [true, 9.3, 0]
+FAIL Visita com deslocamento entre peças e caixa cafe [["walking", "shopping"], 12.86]
+FAIL Sacola apenas no caixa cafe (0.0, 0.0, 1.474289)
+FAIL Retomada na calçada, sem bloqueio ou travessia de móveis cafe [true, 26.15, 0]
+FAIL Visita com deslocamento entre peças e caixa industry [["walking", "shopping"], 12.77]
+FAIL Sacola apenas no caixa industry (0.0, 0.0, 1.501701)
+FAIL Retomada na calçada, sem bloqueio ou travessia de móveis industry [true, 15.9, 0]
+FAIL Visita com deslocamento entre peças e caixa print [["walking", "shopping"], 12.77]
+FAIL Sacola apenas no caixa print (0.0, 0.0, 1.49324)
+FAIL Retomada na calçada, sem bloqueio ou travessia de móveis print [true, 19.15, 0]
+18 checks / 18 failures

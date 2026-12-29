@@ -15,3 +15,7 @@ O ensaio em tests/motoring_suite.gd passou com dois condutores no mesmo terminal
 Os testes de condução em grupo em tests/driver_city.gd e tests/port_driver.gd usam os quatro setores. 419 verificações e o teste com três processos passaram. Servidor de teste sem emulador sustentou o patamar de 40 carros na rodada curta. O de 70 precisa de otimização. Usar os [procedimentos de reprodução](docs/multiplayer.md). Essa versão de rede exige protocolo 7 de ambos os lados.
 
 Próximo trabalho em world/crowd.gd e world/dispatch.gd. Tornar o percurso de compra observável até a saída, acompanhar o atendimento de pedestres, manter compatibilidade com os clientes remotos e preservar os resultados de condução do S15. O [vídeo de drift em qualidade alta](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/blob/e345919/TOKYO-DRIFT-S15-Alto.mp4?raw=true) foi gravado com a versão de trabalho do protocolo 7, antes dessas alterações urbanas.
+
+### 0.7 • visitas e fechamento
+
+URB-03 foi reproduzido e passou após a alteração em world/shop_visit.gd, world/crowd.gd e maps/tokyo/storefront.gd. As 458 verificações passaram. [Dados](docs/qa-v07/lojas/). O próximo arquivo é tools/venue_art.py, para melhorar balcões e expositores mantendo os percursos testados. Em seguida integrar o atendimento de pedestres de URB-02 ao despacho em world/dispatch.gd.

@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 39857 version=7 districts=4
+OK Dois vãos abertos em horário comercial
+OK Vidros laterais continuam sólidos
+OK Abertura integral nos dois clientes 65535
+OK Curso intermediário apenas na loja vazia 0.53351449275363
+OK Cliente no interior mantém a saída aberta
+OK Painéis independentes nos dois clientes 65280
+OK A saída livre não autoriza compra após as 18h
+OK Saída a pé e início do fechamento (0.0, 0.008864, 11.37367)
+OK Sensor reabre ao encontrar alguém no limiar
+OK Fechamento efetivo após a última saída [0, 0]
+OK Colisão física com a porta fechada (0.0, 0.008657, 8.493973)
+OK O cliente da abertura aguarda na calçada
+OK Entrada quando o vão está livre (1.25, 0.0, 7.740894)
+OK Reabertura às 6h em ambos os setores
+14 checks / 0 failures

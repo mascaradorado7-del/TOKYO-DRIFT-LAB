@@ -1,9 +1,12 @@
 extends Node3D
 const Plan=preload("res://maps/tokyo/plan.gd")
+const Storefront=preload("res://maps/tokyo/storefront.gd")
 const BLOCKS="res://maps/tokyo/blocks.dat"
 var plan := Plan.new()
 var render := true
 var quality := 1
+var fronts:={}
+var door_state:=0
 var terrain := StaticBody3D.new()
 var supports:=StaticBody3D.new()
 var _shape_cache:={}
@@ -61,9 +64,29 @@ func _ready() -> void:
 		_ribbon(175+(.78 if i%2 else -.78),263-4*i,1.18,1.25,.048+.006*i,false)
 	for z in [-182,-156]:
 		_ribbon(224,z,11.7,2.6,.086,false)
+	for key in plan.addresses:
+		if plan.addresses[key].kind!="clothes":continue
+		var front:=Storefront.new()
+		front.name="Vitrine_"+key
+		front.position=plan.addresses[key].pos
+		add_child(front)
+		front.build(render)
+		fronts[key]=front
 	if render:
 		stream(Vector3(0,0,-112),true)
 		climate(hours,0,0,0,0)
+
+func entrances(dt:float,business:bool,shops:Dictionary,remote:=-1)->void:
+	door_state=0
+	var shift:=0
+	for key in fronts:
+		var f:Storefront=fronts[key]
+		var visiting:bool=shops.has(key) and not shops[key].active.is_empty()
+		var replica:=((remote>>shift)&255)/255. if remote>=0 else -1.
+		f.advance(dt,business,visiting,replica)
+		if shops.has(key):shops[key].entry_clear=f.level>=.55
+		door_state|=roundi(255.*f.level)<<shift
+		shift+=8
 
 func _collision(b: Array) -> void:
 	var body := gravel if b[8]=="gravel" else supports if b[8]=="support" else terrain

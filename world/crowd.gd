@@ -2,6 +2,7 @@
 ## borrow an articulated mesh from a bounded pool.
 extends Node3D
 const Plan=preload("res://maps/tokyo/plan.gd")
+const Visit=preload("res://world/shop_visit.gd")
 const Avatar=preload("res://characters/avatar.gd")
 const ORIGINS=["home","apt1","apt2","apt3","villa"]
 const VISITS=["clothes","market","dealer","plaza","w1","north","cafe","industry","garden","waste","park"]
@@ -9,6 +10,7 @@ var plan:Plan
 var nodes:=PackedVector3Array()
 var net:=AStar3D.new()
 var residents:=[]
+var shops:={}
 var bodies:Array[Avatar]=[]
 var occupied:=PackedInt32Array()
 var _pool:=[]
@@ -35,6 +37,10 @@ class Resident:
 	var id:=0
 	var pos:=Vector3.ZERO
 	var goal:=""
+	var shop:Visit
+	var workplace:Visit
+	var steps:=PackedVector4Array()
+	var gesture:=0.
 	var path:=PackedVector3Array()
 	var next:=0
 	var home:=""
@@ -103,11 +109,24 @@ func configure(blueprint:Plan,draw:=true)->void:
 			person.next=1
 		residents.append(person)
 	occupied.resize(residents.size())
+	for key in plan.addresses:
+		var venue:Dictionary=plan.addresses[key]
+		if venue.kind not in ["store","clothes"]:continue
+		var shop:=Visit.new(venue)
+		shops[key]=shop
+		var worker:Resident=residents[residents.size()-shops.size()]
+		worker.workplace=shop
+		shop.staff_id=worker.id
+		worker.goal=key
+		worker.pos=venue.pos+Vector3(-.18,0,-6.12)
+		worker.heading=PI
+		worker.state="staff"
 
 func _sidewalk(place:Dictionary)->Vector3:
 	return Vector3(place.x,0,place.street-Plan.half_width(place.street)-2.49 if place.id!="port" else 325.)
 
 func _assign(p:Resident,key:String)->void:
+	if p.shop:p.shop.cancel(p)
 	var target:Dictionary=plan.addresses[key]
 	var dest:=_sidewalk(target)
 	var origin:=p.pos
@@ -131,7 +150,9 @@ func _assign(p:Resident,key:String)->void:
 	var at:Vector3=target.pos
 	if target.kind=="park":at+=Vector3(4 if p.id%2 else -4,0,2.33)
 	if target.kind=="dealer":at+=Vector3(4,0,0)
-	if target.kind=="clothes":at+=Vector3(2.,0,.9)
+	if target.kind in ["clothes","store"]:
+		p.path.append(at+Visit.ENTRY)
+		return
 	p.path.append(at+Vector3(p.shift,0,1.17 if target.kind!="park" else 0.))
 
 func _arrive(p:Resident)->void:
@@ -143,13 +164,14 @@ func _arrive(p:Resident)->void:
 		p.bag=false
 		p.visible=false
 		p.timer=35.
+	elif shops.has(p.goal):
+		var shop:Visit=shops[p.goal]
+		if (kind=="clothes" and not _open) or not shop.enter(p,_rain>.44):
+			_assign(p,p.home)
+		elif _rain>.44:shelters+=1
 	elif _rain>.44:
 		p.state="shelter"
 		shelters+=1
-	elif kind in ["store","clothes"] and (kind=="store" or _open):
-		p.state="shopping"
-		p.bag=true
-		purchases+=1
 	elif kind=="park":
 		p.state="seated" if p.id%2 else "talk"
 		p.heading=PI
@@ -168,6 +190,7 @@ func _next(p:Resident)->void:
 		key=VISITS[(p.phase+p.group*5+4)%VISITS.size()]
 		if _rain>.44:key=plan.nearest(p.pos,["store","dealer"]).id
 		if plan.addresses[key].kind=="clothes" and not _open:key="market"
+	if key==p.goal:key=p.home
 	p.phase+=1
 	_assign(p,key)
 
@@ -179,6 +202,15 @@ func _travel(p:Resident,h:float,time:float,player:Vector3,car:Vector3,cars:Array
 			p.last_segment=_sidewalk(plan.addresses[p.home])
 			p.goal=p.home
 			_arrive(p)
+		return
+	p.gesture=maxf(0.,p.gesture-h)
+	if p.workplace:
+		p.workplace.work(p,h,time,_hour)
+		return
+	if p.shop:
+		var result:=p.shop.advance(p,h,p.shop.shop.kind=="store" or _open)
+		if result==Visit.Result.PAID:purchases+=1
+		if result==Visit.Result.OUTSIDE:_next(p)
 		return
 	if p.timer>0:
 		p.timer-=h
@@ -309,6 +341,7 @@ func advance(dt:float,time:float,hour:float,rain:float,focus:Vector3,car:Vector3
 			p.avatar.position=p.pos+Vector3.UP*(height+.005)
 			p.avatar.rotation.y=p.heading
 			p.avatar.stagger=p.bump
+			p.avatar.gesture=p.gesture
 			p.avatar.seated=p.state=="seated"
 			p.avatar.carrying=p.bag
 			p.avatar.chatting=p.state in ["talk","assist"]

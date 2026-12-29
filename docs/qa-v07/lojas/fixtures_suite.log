@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Geometria Jolt • lamp [284, 0, []]
+OK Geometria Jolt • utility [240, 0, []]
+OK Geometria Jolt • signal [320, 0, []]
+OK Impacto real no suporte (9.6, 0.86, -142.0) [-2.238, 102881, 0.559, 0.02]
+OK Impacto real no suporte (-10.1, 0.86, -135.0) [-2.262, 30122, 0.694, 0.185]
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+OK Impacto real no suporte (-9.9, 0.86, -105.12) [-2.149, 161841, 0.108, 4.676]
+OK Passagem ao lado do poste permanece livre [4.108, 0, 1.0, 0.0]
+7 checks / 0 failures

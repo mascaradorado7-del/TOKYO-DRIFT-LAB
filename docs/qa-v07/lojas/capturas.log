@@ -1,0 +1,6 @@
+CAPTURE yokaze 0 (1152, 648) quality=2 17:30 [[19, "browse", false], [20, "browse", false], [21, "browse", false], [22, "browse", false], [23, "browse", false], [24, "browse", false]]
+CAPTURE araras 0 (1152, 648) quality=2 17:31 [[19, "browse", false], [20, "browse", false], [21, "browse", false], [22, "browse", false], [23, "browse", false], [24, "browse", false]]
+CAPTURE atendimento 0 (1152, 648) quality=2 17:35 [[19, "queue", false], [20, "checkout", false], [21, "browse", false], [22, "browse", false], [23, "browse", false], [24, "queue", false]]
+CAPTURE sacolas 0 (1152, 648) quality=2 17:38 [[19, "leaving", true], [20, "leaving", true], [21, "queue", false], [22, "queue", false], [23, "browse", false], [24, "leaving", true]]
+CAPTURE vitrine 0 (1152, 648) quality=2 20:42 [[19, "walking", true], [20, "walking", true], [21, "walking", true], [22, "walking", true], [23, "walking", true], [24, "walking", true]]
+YOKAZE compras=6 fila=true saída=true abertura=0.0

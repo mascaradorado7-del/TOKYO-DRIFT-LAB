@@ -218,6 +218,7 @@ func step(dt:float)->void:
 		app.event_points=client.score
 		app.chain=client.combo
 	app.clock.advance(dt)
+	app.city.entrances(dt,app.clock.open,{},client.doors)
 	images.update(dt)
 	var d=app.driver
 	var actor=app.walker

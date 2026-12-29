@@ -29,3 +29,9 @@ world/entry.gd escolhe um servidor sem interface ou a sessão gráfica. net/serv
 ## Titularidade e venda • protocolo 6
 
 O livro em economy/exchange_store.gd reúne índices exclusivos de imóveis e de lotes. Os perfis guardam os veículos e saldos. economy/market.gd trabalha sobre cópias, verifica as condições nos dois lados e publica os saldos, o novo titular e o encerramento do anúncio em uma única intenção de gravação. A proposta privada é efêmera. net/trading.gd organiza os preços, a revisão e a exposição visual. A câmera inspeciona uma cópia congelada e sem máscara de colisão, removida ao voltar. A prévia não altera o chassi em uso. O procedimento e as restrições estão em [negociação](docs/negociacao.md).
+
+## Visitas e portas
+
+Cada uma das seis lojas de varejo em world/shop_visit.gd administra os lugares disponíveis, a fila e o posto de atendimento. Os trajetos internos são relativos à origem do endereço. Cada visitante mantém os próprios passos. O estabelecimento guarda IDs e posições, sem referência circular. A sacola é entregue uma vez no caixa. Fechamento e cancelamento desfazem a reserva e a posição na fila. Seis dos 132 moradores têm uma função no balcão. A operação de um morador ainda não movimenta o saldo dos jogadores.
+
+As duas Yokaze têm painéis físicos em maps/tokyo/storefront.gd. O servidor usa a hora, a lista de visitas e um sensor de corpos nas camadas do pedestre jogável e do S15. O horário comercial e a liberação da passagem são independentes. O servidor transmite o curso das duas portas em dois bytes no campo final de FRAME. O cliente aproxima os painéis da posição recebida. A visibilidade das vitrines é limitada por distância, mas o colisor segue ativo. O gesto de atendimento ocupa o bit 3 da máscara do morador.
