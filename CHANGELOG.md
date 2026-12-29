@@ -17,3 +17,8 @@
 
 - Áudio 3D do S15 com sete componentes, transições por rotação e carga, amostras sintéticas originais e captura reproduzível no porto.
 - Suave como quarta opção persistente de qualidade, com iluminação neutra e impactos preservados.
+
+### 0.8 em desenvolvimento • frota
+
+- Salão físico de Tōto Motors com seleção de carrocerias, teste gratuito, compra e transferência entre jogadores. Protocolo 8.
+- Perfis de carroceria e conjuntos de rodas para E30, Stingray, S15 V1 e viatura. Chassi, áudio e controles do S15 preservados.

@@ -1,0 +1,26 @@
+TOKYO-DRIFT • Modelos adaptados
+Licença Creative Commons Atribuição 4.0 Internacional
+https://creativecommons.org/licenses/by/4.0/
+
+Os modelos listados abaixo foram entregues na versão AssenstV1 do projeto.
+Mudanças da equipe TOKYO-DRIFT nos veículos incluem redução de polígonos,
+conversão de materiais, texturas, escala, orientação, regiões de deformação,
+rodas e pivôs. As especificações de condução pertencem à simulação do S15.
+Os autores originais não patrocinam o projeto. Marcas, nomes e direitos de
+terceiros permanecem com os respectivos titulares.
+
+Stingray • Corvette Stingray
+Harri3D (https://sketchfab.com/harrisondorn)
+https://sketchfab.com/3d-models/corvette-stingray-edabade6d6074197ba73a52809e398a4
+
+E30 • [FREE] BMW M3 E30
+Martin Trafas (https://sketchfab.com/Bexxie)
+https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422
+
+Silvia V1 • Silvia S15
+BROWNCOAT (https://sketchfab.com/browniecoats)
+https://sketchfab.com/3d-models/silvia-s15-403120bb1d1b484fa5987e6756ff98d9
+
+Thunderbolt • Thunderbolt '96 Interceptor - Low poly model
+Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)
+https://sketchfab.com/3d-models/thunderbolt-96-interceptor-low-poly-model-caf7ea9fdf90462cbdc2b0edf872ead8

@@ -2,6 +2,7 @@
 ## The caller supplies authoritative world observations, never client prices.
 extends RefCounted
 const Plan=preload("res://maps/tokyo/plan.gd")
+const Fleet=preload("res://vehicles/fleet.gd")
 const START:=100000
 const TANK:=6300
 const PER_CL:=5
@@ -11,7 +12,7 @@ const SERVICES:={
 	"paint":["Azul • metálico",21000,"Pintura perolada azul. Sem ganho mecânico."],
 	"matte":["Grafite • fosco",19500,"Menor brilho. Substitui o acabamento anterior."],
 	"red":["Carmim • verniz",25000,"Vermelho com verniz. Substitui a cor anterior."],
-	"white":["Branco • original",12000,"Restaura o acabamento de fábrica."],
+	"white":["Branco • perolado",12000,"Pintura branca de brilho perolado."],
 	"rain":["Pneu de chuva",36500,"+12% de aderência na chuva, −5% no seco."],
 	"sport":["Pneu esportivo",44000,"+7% de aderência no seco, −16% no molhado."],
 	"road":["Pneu de rua",18000,"Volta ao composto original."],
@@ -36,7 +37,7 @@ const CLOTHES:={
 const SLOT:={"cobalt":"coat","sakura":"coat","lime":"coat","mask":"mask","ember":"shoes","night":"gloves","trousers":"legs","hair":"hair","helmet":"hat","cap":"hat"}
 const JOBS:={
 	"fashion":["Atendente de moda","clothes",["Organize a arara","Atenda o cliente","Embale a peça"]],
-	"sales":["Consultor de veículos","dealer",["Confira o estoque","Apresente o S15","Registre a visita"]],
+	"sales":["Consultor de veículos","dealer",["Confira o estoque","Apresente o carro","Registre a visita"]],
 	"waste":["Coleta seletiva","park",["waste","plaza","yard"]],
 	"service":["Serviço comunitário","depot",["depot","garage","depot"]],
 	"officer":["Agente de trânsito","police",["k1","k2","k4","k3"]]}
@@ -82,8 +83,8 @@ const FIELDS:=["uid","balance","base","inventory","equipped","homes","furniture"
 static func money(value:int)->String:
 	return "F$ %d,%02d"%[value/100,absi(value)%100]
 
-static func new_car()->Dictionary:
-	return {"fuel":3150,"mods":{},"health":{},"held":false,"listing":false,"parked":Vector3.ZERO,"yaw":0.0,"debt":0}
+static func new_car(model:=Fleet.STOCK)->Dictionary:
+	return {"model":Fleet.civilian(model),"fuel":3150,"mods":{},"health":{},"held":false,"listing":false,"parked":Vector3.ZERO,"yaw":0.0,"debt":0}
 
 func vehicle()->Dictionary:
 	return cars.get(active,{})
@@ -237,11 +238,11 @@ func _order(op:String,item:String,amount:int,place:Dictionary,is_open:bool)->Str
 			base=amount
 		"buy":
 			if kind!="dealer" or restrictions:return "Compra indisponível"
-			if item!="s15":return "Veículo não cadastrado"
+			if item not in Fleet.CIVIL:return "Veículo não cadastrado"
 			cost=CAR_PRICE
 			serial+=1
 			active="%d-%d"%[uid,serial]
-			cars[active]=new_car()
+			cars[active]=new_car(item)
 		"sell":
 			if kind!="dealer" or not usable or item!=active:return "Venda inválida"
 			for h in v.health.values():

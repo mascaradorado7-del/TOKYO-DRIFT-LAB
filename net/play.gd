@@ -101,6 +101,7 @@ func _apply_world(op:String)->void:
 		app.destination=t.destination
 		app._reroute()
 	if op in ["join","test","buy","sell","select","recover","tow","repair"] or (op=="publish" and not data.spawned and not app.loan) or (app.loan!=data.trial and driving):
+		if data.trial:app.showroom=app.Fleet.civilian(data.get("model",app.Fleet.STOCK))
 		app._spawn()
 		images.reset_prediction()
 	if app.loan and (data.trial or driving):
@@ -185,6 +186,7 @@ func handle(verb:String,arg:String)->bool:
 	if phone.handle(verb,arg):return true
 	if verb in ["task","test","sit","compete","privacy","answer","tow","reset","ignition"]:
 		if verb=="test" and not app.loan:request("enter")
+		elif verb=="test":request(verb,app.showroom)
 		else:request(verb)
 		return true
 	if verb=="taxi":

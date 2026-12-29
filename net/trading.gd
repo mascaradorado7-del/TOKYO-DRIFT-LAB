@@ -5,8 +5,7 @@ const Market=preload("res://economy/market.gd")
 const Account=Market.Account
 const Client=preload("res://net/client.gd")
 const Vehicle=preload("res://physics/vehicle.gd")
-const Rig=preload("res://vehicles/silvia_s15/rig.gd")
-const Parts=preload("res://vehicles/silvia_s15/equipment.gd")
+const Stand=preload("res://vehicles/stand.gd")
 const TITLES:={"board":"Anúncios locais","lot":"Inspeção","price":"Definir preço","review_sale":"Revisar negociação","offers":"Propostas","lot_parts":"Equipamentos"}
 const TITLES_OP:={"purchase_lot":"Comprar","publish":"Anunciar","propose":"Enviar proposta","approve":"Aceitar proposta","reject_bid":"Recusar proposta","revoke_bid":"Retirar proposta","withdraw":"Retirar anúncio"}
 var app
@@ -36,7 +35,8 @@ func _limits()->Vector2i:
 	return bounds
 
 func _title()->String:
-	return "S15 Spec-R" if _is_car() else app.place.label
+	if not _is_car():return app.place.label
+	return Account.Fleet.title(app.account.vehicle()) if op=="publish" else lot.get("title","Veículo")
 
 func description(page:String)->String:
 	var d:=c.catalog
@@ -73,7 +73,7 @@ func options(page:String)->Array:
 	match page:
 		"board":
 			var owned:bool=app.place.id in app.account.homes
-			if _is_car() and not app.loan:rows.append(["price_car","Anunciar o S15 ativo","Vender"])
+			if _is_car() and not app.loan:rows.append(["price_car","Anunciar veículo ativo","Vender"])
 			elif not _is_car() and owned and data.count==0:rows.append(["price_car","Anunciar imóvel","Vender"])
 			elif not _is_car() and not data.taken:rows.append(["property","Comprar residência",Account.money(app.place.price*100)])
 			for row in data.lots:
@@ -114,35 +114,7 @@ func options(page:String)->Array:
 
 func _display()->void:
 	if not _is_car() or preview:return
-	# A separate exhibition stand. No collider, input, forces or ownership.
-	preview=Vehicle.new()
-	preview.position=app.place.pos+Vector3(-7.7,.51,-1.4)
-	preview.rotation.y=PI*.88
-	preview.freeze=true
-	app.add_child(preview)
-	preview.collision_mask=0
-	preview.collision_layer=0
-	preview.power.running=false
-	preview.power.rpm=0
-	for w in preview.wheels:
-		w.compression=Vehicle.S.FREE_DROP+Vehicle.S.RADIUS-Vehicle.S.CG
-		w.touching=true
-		w.contact_point=Vector3.ZERO
-	var skin:=Rig.new()
-	skin.quality=app.hud.budget
-	preview.add_child(skin)
-	var parts:=Parts.new()
-	preview.add_child(parts)
-	parts.attach(preview,skin)
-	parts.cosmetic(lot.details.mods)
-	var key:=OmniLight3D.new()
-	key.position=Vector3(-1.6,3.7,-1.5)
-	key.omni_range=8.5
-	key.light_energy=6.
-	key.shadow_enabled=false
-	key.visible=app.hud.quality!=app.hud.SMOOTH
-	key.light_color=Color("e3f5ff")
-	preview.add_child(key)
+	preview=Stand.display(app,lot.details.get("model",Account.Fleet.STOCK),lot.details.mods)
 	_saved_yaw=app.camera.yaw
 	app.camera.follow(preview,false)
 	app.camera.showcase="lot"

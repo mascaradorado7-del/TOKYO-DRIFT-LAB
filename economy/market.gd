@@ -96,7 +96,7 @@ func _publish(a:Actor,place:Dictionary,key:String,price:int)->String:
 		if key!=owner.active or not a.car or a.trial or a.car.speed>.5 or a.car.position.distance_to(a.point())>8.:return "Leve o veículo ativo à exposição"
 		var v:=owner.vehicle()
 		if not good(v) or v.listing:return "Repare o veículo e regularize a situação"
-		details={"fuel":floori(v.fuel),"mods":v.mods.duplicate(true),"health":v.health.values().min() if not v.health.is_empty() else 1.}
+		details={"model":Account.Fleet.civilian(v.get("model",Account.Fleet.STOCK)),"fuel":floori(v.fuel),"mods":v.mods.duplicate(true),"health":v.health.values().min() if not v.health.is_empty() else 1.}
 		v.listing=true
 		v.parked=Vector3.ZERO
 		owner.active=""
@@ -105,7 +105,7 @@ func _publish(a:Actor,place:Dictionary,key:String,price:int)->String:
 		details={"furnished":owner.furniture.has(key)}
 	state.serial+=1
 	var id:="L%06d"%state.serial
-	state.stock[id]={"id":id,"uid":a.uid,"key":key,"venue":place.id,"kind":place.kind,"price":price,"details":details,"title":"S15 Spec-R" if car else place.label}
+	state.stock[id]={"id":id,"uid":a.uid,"key":key,"venue":place.id,"kind":place.kind,"price":price,"details":details,"title":Account.Fleet.title(details) if car else place.label}
 	var result:=_commit(state,[a.account],[owner])
 	if result.is_empty():
 		if car:a.clear_car()

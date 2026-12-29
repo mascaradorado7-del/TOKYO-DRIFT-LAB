@@ -1,5 +1,6 @@
 ## Presentation only. Prices and access checks live in the domain service.
 extends RefCounted
+const Fleet=preload("res://vehicles/fleet.gd")
 const A=preload("res://economy/account.gd")
 var app
 var h
@@ -13,7 +14,7 @@ func _init(game)->void:
 func title()->String:
 	if app.online and h.page in app.online.Trading.TITLES:return app.online.Trading.TITLES[h.page]
 	if app.online and h.page in app.online.Phone.TITLES:return app.online.Phone.TITLES[h.page]
-	var titles={"joining":"Entrando em Tóquio","disconnected":"Conexão interrompida","create":"Quem chega a Aoba?","phone":"Celular","balance":"Extrato Fury","assets":"Meus bens","jobs":"Trabalhos","gps":"GPS  /  Tóquio","help":"Controles","settings":"Configurações","wardrobe":"Guarda-roupa","repairs":"Inspeção técnica","parts":"Catálogo • S15","confirm":"Confirmar operação","outfit":"Provador","fuel":"Kaihara • S15 Spec-R","vehicle":"Veículos registrados","exam":"Candidatura • trânsito","hud":"Controles de toque"}
+	var titles={"joining":"Entrando em Tóquio","disconnected":"Conexão interrompida","create":"Quem chega a Aoba?","phone":"Celular","balance":"Extrato Fury","assets":"Meus bens","jobs":"Trabalhos","gps":"GPS  /  Tóquio","help":"Controles","settings":"Configurações","wardrobe":"Guarda-roupa","repairs":"Inspeção técnica","parts":"Peças • "+Fleet.title(p.vehicle()),"confirm":"Confirmar operação","outfit":"Provador","fuel":"Kaihara • "+Fleet.title(p.vehicle()),"vehicle":"Veículos registrados","exam":"Candidatura • trânsito","hud":"Controles de toque"}
 	return titles.get(h.page,app.place.get("label","Cidade"))
 
 func settings(category:int)->Array:
@@ -49,9 +50,9 @@ func description()->String:
 		"create":return "Escolha um personagem para explorar a cidade.\nSua residência inicial é a Casa Aoba."
 		"phone":return "UID %06d   •   %s"%[p.uid,app.network_label()]
 		"balance":return "Registro de movimentações   /   multas %s"%A.money(p.fines)
-		"dealer":return "Silvia S15 Spec-R   •   1999\n2,0 turbo   /   6 MT   /   tração traseira   /   250 cv\nO teste é gratuito e não transfere a propriedade."
+		"dealer":return Fleet.label(app.showroom)+"\nFísica e som de referência • S15 Spec-R\n2,0 turbo   /   6 MT   /   tração traseira"
 		"jobs":return "Atividade acumulada   %02d:%02d   /   F$ 3.000 por hora\nInteraja nos pontos indicados para receber."%[int(p.work_time/60),int(p.work_time)%60]
-		"garage":return "S15    /    Inspeção e peças compatíveis\nO valor depende do desgaste de cada componente."
+		"garage":return Fleet.title(v)+"    /    Inspeção e peças\nO valor depende do desgaste de cada componente."
 		"track":return "Circuito fechado  •  20h até 5h\nDerive no anel pintado sem perder a sequência.\nPrimeiros 500 pts   /   F$ 150   •   Recorde %d"%p.record
 		"police":return "Infrações registradas   %d\nMultas pendentes   %s"%[p.incidents.size(),A.money(p.fines)]
 		"exam":return "Ao encontrar uma ocorrência, o que fazer?\nA habilitação também exige uma volta no porto."
@@ -93,22 +94,26 @@ func options()->Array:
 			if rows.is_empty():rows.append(["close","Saldo inicial","F$ 1.000"])
 		"assets":
 			for key in p.cars:
-				rows.append(["locate:"+key,"S15  •  "+str(key),"Em exposição" if p.cars[key].listing else "Depósito" if p.cars[key].held else "Localizar"])
+				rows.append(["locate:"+key,Fleet.title(p.cars[key])+"  •  "+str(key),"Em exposição" if p.cars[key].listing else "Depósito" if p.cars[key].held else "Localizar"])
 			for key in p.homes:rows.append(["pin:"+key,app.city.plan.addresses[key].label,"GPS"])
 			for item in p.inventory:rows.append(["history",A.CLOTHES[item][0],"Vestuário"])
 		"dealer":
-			rows.append(["test","Teste de condução","S15",true])
-			rows.append(["buy","Comprar S15 usado",A.money(A.CAR_PRICE)])
+			if app.driver.walking:
+				if app.loan:rows.append(["test","Teste de condução","Grátis",true])
+				else:rows.append(["test","Entrar no seu veículo","",true])
+				rows.append(["cycle_model","Próximo modelo",Fleet.title({"model":Fleet.next(app.showroom)})])
+				rows.append(["buy","Comprar veículo",A.money(A.CAR_PRICE)])
+			else:rows.append(["vehicle","Sair para visitar o salão",""])
 			if app.online:rows.append(["listings","Anúncios de jogadores","Negociar"])
 			if p.cars.size():
 				rows.append(["phonecars","Retirar veículo",""])
-				if not app.loan:rows.append(["sell","Vender S15 ativo",A.money(A.RESALE)])
+				if not app.loan:rows.append(["sell","Vender veículo ativo",A.money(A.RESALE)])
 			if p.work=="sales":rows.append(["task",app.task_label(),"Trabalho"])
 		"vehicle":
 			for key in p.cars:
-				if p.cars[key].listing:rows.append(["listings","S15  •  "+key,"Em exposição"])
-				elif p.cars[key].held:rows.append(["pin:depot","S15  •  "+key,"Depósito"])
-				else:rows.append(["selectcar:"+key,"S15  •  "+key,"Retirar"])
+				if p.cars[key].listing:rows.append(["listings",Fleet.title(p.cars[key])+"  •  "+key,"Em exposição"])
+				elif p.cars[key].held:rows.append(["pin:depot",Fleet.title(p.cars[key])+"  •  "+key,"Depósito"])
+				else:rows.append(["selectcar:"+key,Fleet.title(p.cars[key])+"  •  "+key,"Retirar"])
 		"fuel":return [["plus","Adicionar 1 litro","+"],["minus","Remover 1 litro","−"],["fill","Completar tanque",""],["payfuel","Confirmar",A.money(h.amount*A.PER_CL),true],["close","Cancelar"]]
 		"garage":return [["parts","Personalizar","Catálogo"],["repairs","Reparos",A.money(p.quote("all"))],["panels","Abrir / fechar painéis"],["cutaway","Vista mecânica",on(h.cutaway)],["close","Voltar à rua"]]
 		"parts":

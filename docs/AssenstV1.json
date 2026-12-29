@@ -1,0 +1,196 @@
+{
+  "release": "https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/releases/tag/AssenstV1",
+  "files": {
+    "conjunto.zip": {
+      "sha256": "ec70ee968e1abb61c821c4abb9d9f5ca82558159eed0a54c7295c6eb835c740c",
+      "models": {
+        "EVIL HOMER (CONJUNTO SEM A ARQUITETURA DO PERSONAGEM.glb": {
+          "sha256": "245f1e1cdd305e8496ddd6f3c32e04fa5ee351fe8dd87e0a7de4e431f3134413",
+          "author": "Jacxx2 (https://sketchfab.com/TheSimpsonsFan)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/evil-homer-fortnite-cb4d816f2e7b4db89f4ec0bc7d9c3559",
+          "title": "Evil Homer - Fortnite",
+          "triangles": 24587,
+          "meshes": 5,
+          "skins": 0,
+          "images": 3,
+          "materials": 5
+        },
+        "prom_suit MALE.glb": {
+          "sha256": "c0b9b3ba31cc2e7e31cac3ab02f2b8a576f6714f982dc82df90e1613d443271a",
+          "author": "jpg. (https://sketchfab.com/jpg.)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/prom-suit-a0d13b4678684e5ab62b08d4a8ef1835",
+          "title": "Prom Suit",
+          "triangles": 11959,
+          "meshes": 5,
+          "skins": 1,
+          "images": 4,
+          "materials": 5
+        },
+        "touka_clothing_-_tokyo_ghoul FEMALE.glb": {
+          "sha256": "e3fc57685fb7bd676127d9121d10a653ae37828b40a40c0e82f2540f2525b202",
+          "author": "Damo Designz (https://sketchfab.com/damodesignz)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/touka-clothing-tokyo-ghoul-a8cbf7e4c4284f6ea112d8f578c7d8a0",
+          "title": "Touka Clothing - Tokyo Ghoul",
+          "triangles": 1190673,
+          "meshes": 61,
+          "skins": 0,
+          "images": 12,
+          "materials": 52
+        }
+      }
+    },
+    "GTR.FURRY-.carros.zip": {
+      "sha256": "4de2f038c46e71945f8ed7d0ede79053c28ab559903b23b9dac1a8cb33d503ed",
+      "models": {
+        "ac_-_alfa_romeo_155_v6_ti_free.glb": {
+          "sha256": "e2dcaa0df0d237f38f3bc9769f5ea12bd723704a1242d8fa02a9fe1448f92cff",
+          "author": "D3DARTM (https://sketchfab.com/D3DARTM)",
+          "license": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+          "source": "https://sketchfab.com/3d-models/ac-alfa-romeo-155-v6-ti-free-9ddd7288e623478685443145e0705cdf",
+          "title": "AC - Alfa Romeo 155 V6 TI [FREE]",
+          "triangles": 145398,
+          "meshes": 135,
+          "skins": 0,
+          "images": 37,
+          "materials": 36
+        },
+        "corvette_stingray.glb": {
+          "sha256": "f6a1b32eb0ed61e704065ee2dc33419a6100fa2cfcdb08d3b2281ed68a6dfd60",
+          "author": "Harri3D (https://sketchfab.com/harrisondorn)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/corvette-stingray-edabade6d6074197ba73a52809e398a4",
+          "title": "Corvette Stingray",
+          "triangles": 626118,
+          "meshes": 128,
+          "skins": 0,
+          "images": 3,
+          "materials": 18
+        },
+        "free_bmw_m3_e30.glb": {
+          "sha256": "4dac0a0c4614fd4085fa97e336d3a84162d8ab69f87e51da2eb2b88eb7d97c97",
+          "author": "Martin Trafas (https://sketchfab.com/Bexxie)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422",
+          "title": "[FREE] BMW M3 E30",
+          "triangles": 117261,
+          "meshes": 30,
+          "skins": 0,
+          "images": 18,
+          "materials": 15
+        },
+        "silvia_s15.glb": {
+          "sha256": "03989bada5a303cc18aa12f25c41eb038be9a063054a56c15a074841ab2af525",
+          "author": "BROWNCOAT (https://sketchfab.com/browniecoats)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/silvia-s15-403120bb1d1b484fa5987e6756ff98d9",
+          "title": "Silvia S15",
+          "triangles": 65839,
+          "meshes": 19,
+          "skins": 0,
+          "images": 1,
+          "materials": 19
+        }
+      }
+    },
+    "HUMAN.zip": {
+      "sha256": "7c8105947661f0d41f43c0393d9f30fde078cd5ae8e5e2b373100e76ed035a20",
+      "models": {
+        "basic_human_female.glb": {
+          "sha256": "bd1a22c6cad394c8596da8e78a68a80857247e70654ecc06656d9147af795ce4",
+          "author": "DNC44 (https://sketchfab.com/DNC44)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/basic-human-female-aa64062267dc4324a04dfdd15f2d2c42",
+          "title": "Basic Human Female",
+          "triangles": 19112,
+          "meshes": 1,
+          "skins": 1,
+          "images": 0,
+          "materials": 1
+        },
+        "basic_human_male.glb": {
+          "sha256": "c21339d10f1b64ca9e3e4d5d438718c662172b94ffa9c00dddcd94c1a9b3ccee",
+          "author": "DNC44 (https://sketchfab.com/DNC44)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/basic-human-male-598d1d1866df48f999fabadb017429d1",
+          "title": "Basic Human Male",
+          "triangles": 15064,
+          "meshes": 1,
+          "skins": 1,
+          "images": 0,
+          "materials": 1
+        }
+      }
+    },
+    "joker_mask.glb": {
+      "sha256": "7dd6ccd083d07707755f2cd22438d1d9f9a7cf108482785e4b0aa384c7405ccc",
+      "models": {
+        "joker_mask.glb": {
+          "sha256": "7dd6ccd083d07707755f2cd22438d1d9f9a7cf108482785e4b0aa384c7405ccc",
+          "author": "JuanG3D (https://sketchfab.com/juang3d)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/joker-mask-61cb585e8c8c49deadad6379df9da95b",
+          "title": "Joker Mask",
+          "triangles": 237112,
+          "meshes": 5,
+          "skins": 0,
+          "images": 3,
+          "materials": 1
+        }
+      }
+    },
+    "mask.glb": {
+      "sha256": "dd58805cdc0b0a258c059602c943c9b4c12f03d200db5f32c2d1bc0c2035ddc0",
+      "models": {
+        "mask.glb": {
+          "sha256": "dd58805cdc0b0a258c059602c943c9b4c12f03d200db5f32c2d1bc0c2035ddc0",
+          "author": "Muru (https://sketchfab.com/muru)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/mask-c5ad926ade6e44da88fa83a6c838c61c",
+          "title": "Mask",
+          "triangles": 4082,
+          "meshes": 5,
+          "skins": 0,
+          "images": 3,
+          "materials": 1
+        }
+      }
+    },
+    "police.zip": {
+      "sha256": "0efa5b41dd39098d3c1982c69b724fc9c9ed18ee684dc1b67660376264c8ad0d",
+      "models": {
+        "POLYCIA CAR.glb": {
+          "sha256": "7bf0caa1e2cae0d814d6f9e74e1b421a7ea0dc0e76765d84013afba41982d08f",
+          "author": "Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/thunderbolt-96-interceptor-low-poly-model-caf7ea9fdf90462cbdc2b0edf872ead8",
+          "title": "Thunderbolt '96 Interceptor - Low poly model",
+          "triangles": 20096,
+          "meshes": 38,
+          "skins": 0,
+          "images": 13,
+          "materials": 8
+        }
+      }
+    },
+    "reto_tokio.glb": {
+      "sha256": "c5831c5342ac8493bfdae427b76ed673ec05022d7506040093553c0086efe900",
+      "models": {
+        "reto_tokio.glb": {
+          "sha256": "c5831c5342ac8493bfdae427b76ed673ec05022d7506040093553c0086efe900",
+          "author": "ignacionotea12 (https://sketchfab.com/ignacionotea12)",
+          "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+          "source": "https://sketchfab.com/3d-models/reto-tokio-8cbce87a65b9443fa50437c9b89ef06a",
+          "title": "Reto Tokio",
+          "triangles": 500000,
+          "meshes": 5,
+          "skins": 0,
+          "images": 1,
+          "materials": 1
+        }
+      }
+    }
+  }
+}

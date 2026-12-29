@@ -23,11 +23,12 @@ var opening:=0.
 var _door:=0.
 var elapsed:=0.
 
-func _lamp(at:Vector3,size:Vector3,tone:Color)->StandardMaterial3D:
+func _lamp(at:Vector3,size:Vector3,tone:Color,yaw:=0.)->StandardMaterial3D:
 	var n:=MeshInstance3D.new()
 	n.mesh=BoxMesh.new()
 	n.mesh.size=size
 	n.position=at
+	n.rotation.y=yaw
 	var mat:=StandardMaterial3D.new()
 	mat.albedo_color=tone
 	mat.emission=tone
@@ -52,6 +53,15 @@ func attach(vehicle:Car,model:Rig)->void:
 	front.spot_attenuation=.52
 	front.light_energy=3.6
 	for s:float in [-1,1]:
+		if Rig.Fleet.LIGHTS.has(rig.skin_id):
+			var seats:Array=Rig.Fleet.LIGHTS[rig.skin_id]
+			for i in 3:
+				var seat:Vector4=seats[i]
+				var at:=Vector3(seat.x*s,seat.y,seat.z)+rig.target_offset
+				var tint:=Color("ff850a") if i<2 else Color("e6f7ff")
+				var group:=turn if i<2 else reverse
+				group.append(_lamp(at,Vector3(.086,.021,.031),tint,s*seat.w))
+			continue
 		turn.append(_lamp(Vector3(.664*s,.104,-1.893),Vector3(.096,.028,.04),Color("ff7206")))
 		turn.append(_lamp(Vector3(.653*s,.198,2.187),Vector3(.135,.026,.025),Color("ff850a")))
 		reverse.append(_lamp(Vector3(.278*s,.161,2.306),Vector3(.081,.028,.024),Color("e6f7ff")))
@@ -84,7 +94,8 @@ func cosmetic(mods:Dictionary)->void:
 		mat.metallic=src.metallic
 		match key:
 			"body":
-				match mods.get("paint","white"):
+				match mods.get("paint",""):
+					"white":mat.albedo_color=Color("f0f2f6") if rig.skin_id!=Rig.Fleet.STOCK else src.albedo_color
 					"paint":
 						mat.albedo_color=Color("185bcc")
 						mat.metallic=.52
@@ -138,6 +149,7 @@ func _physics_process(dt:float)->void:
 	front.visible=lit and not basic
 	if finish.has("Bulb"):
 		var bulb:StandardMaterial3D=finish.Bulb[1]
+		bulb.emission_enabled=true
 		bulb.emission=front.light_color
 		bulb.emission_energy_multiplier=(0.36 if basic else 2.7) if lit else .05
 	for j in turn.size():

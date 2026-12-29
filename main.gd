@@ -8,6 +8,8 @@ const City=preload("res://maps/tokyo/city.gd")
 const Plan=City.Plan
 const Boutique=preload("res://world/boutique.gd")
 const Car=preload("res://physics/vehicle.gd")
+const Stand=preload("res://vehicles/stand.gd")
+const Fleet=preload("res://vehicles/fleet.gd")
 const Rig=preload("res://vehicles/silvia_s15/rig.gd")
 const Equipment=preload("res://vehicles/silvia_s15/equipment.gd")
 const Crash=preload("res://damage/crumple.gd")
@@ -50,6 +52,9 @@ var chain:=0.
 var volume:=.73
 var temporary:=false
 var loan:=true
+var showroom:=Fleet.STOCK
+var display_car:Car
+var _saved_yaw:=0.
 var safe:=Vector3.ZERO
 var _age:=0.
 var _nearby:={}
@@ -137,7 +142,7 @@ func _ready()->void:
 		hud.show_page("create")
 	elif account.work!="":_guide_job()
 	else:hud.notice("N  •  Abra o celular para traçar uma rota")
-	print("TOKYO_READY 07 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
+	print("TOKYO_READY 08 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
 
 func _profile()->void:
 	if temporary:
@@ -210,7 +215,8 @@ func _spawn(force_place:=Vector3.INF)->void:
 	var entry:=account.vehicle()
 	loan=entry.is_empty() or entry.get("held",false) or entry.get("listing",false)
 	car=Car.new()
-	car.name="Silvia"
+	var visual:=showroom if loan else Fleet.civilian(entry.get("model",Fleet.STOCK))
+	car.name="Silvia" if visual==Fleet.STOCK else visual
 	car.position=addr+Vector3.UP*.54
 	car.rotation.y=PI
 	car.hand=1.
@@ -225,7 +231,8 @@ func _spawn(force_place:=Vector3.INF)->void:
 	car.power.omega=0
 	car.power.rpm=0
 	rig=Rig.new()
-	rig.name="Nissan_Silvia_S15"
+	rig.skin_id=visual
+	rig.name="Nissan_Silvia_S15" if visual==Fleet.STOCK else "Exterior_"+visual
 	rig.quality=1 if hud.quality==Hud.SMOOTH else hud.quality
 	car.add_child(rig)
 	parts=Equipment.new()
@@ -325,6 +332,19 @@ func network_label()->String:
 func _on_track()->bool:
 	return Rect2(128,128,192,192).has_point(Vector2(car.position.x,car.position.z))
 
+func _display(show:bool)->void:
+	if is_instance_valid(display_car):
+		if camera.subject==display_car:
+			camera.follow(walker,true)
+			camera.yaw=_saved_yaw
+		display_car.queue_free()
+		display_car=null
+	if show and driver.walking and place.get("kind")=="dealer":
+		_saved_yaw=camera.yaw
+		display_car=Stand.display(self,showroom,{})
+		camera.follow(display_car,false)
+		camera.showcase="lot"
+
 func _page(id:String)->void:
 	if online and (id not in Play.Trading.TITLES or id=="board"):online.desk.discard()
 	hud.message_time=0.
@@ -335,6 +355,8 @@ func _page(id:String)->void:
 			walker.avatar.rotation.y=0.
 		camera.showcase=""
 		walker.avatar.dress(maxi(0,account.base),account.equipped)
+	if id=="dealer" or is_instance_valid(display_car):
+		_display(id=="dealer" or (id=="confirm" and pending.get("op")=="buy"))
 	hud.show_page(id)
 	if not driver.walking and id!="":
 		car.pedal=0
@@ -373,14 +395,14 @@ func prompt()->String:
 		var garment:=Boutique.displayed(_nearby,location())
 		if garment!="" and account.work!="fashion":return "Experimentar • "+Account.CLOTHES[garment][0]
 		return _nearby.label
-	if driver.walking and location().distance_to(car.position)<3.6:return "Entrar no Silvia"
+	if driver.walking and location().distance_to(car.position)<3.6:return "Entrar • "+Fleet.label(rig.skin_id)
 	if not driver.walking and not driver.touch:return "Sair do veículo"
 	return ""
 
 func _enter()->void:
 	if car.speed>1.1 or _passenger:return
 	if driver.walking and walker.position.distance_to(car.position)>4.9:
-		hud.notice("Aproxime-se do Silvia")
+		hud.notice("Aproxime-se do veículo")
 		return
 	walker.avatar.seated=false
 	account.position=walker.position
@@ -395,7 +417,7 @@ func _enter()->void:
 	camera.follow(car,false)
 	safe=car.position
 	_page("")
-	hud.notice("Teste de condução   •   G para sair" if loan else "Silvia S15 • Spec-R")
+	hud.notice("Teste de condução   •   G para sair" if loan else Fleet.label(rig.skin_id))
 
 func _leave()->void:
 	if car.speed>1.1:
@@ -513,7 +535,7 @@ func distance_left()->float:
 
 func destination_label()->String:
 	if transit.assigned and not _passenger:return "Embarque • táxi %02d"%transit.assigned.serial
-	if destination=="vehicle":return "Silvia S15"
+	if destination=="vehicle":return Fleet.label(rig.skin_id)
 	return city.plan.addresses.get(destination,{}).get("label","Toque em um destino")
 
 func fare_label()->String:
@@ -612,7 +634,11 @@ func action(id:String)->void:
 				_spawn()
 				walker.warp(car.position+Vector3(1.6,0,0))
 				_enter()
-		"buy":_buy("buy","s15","Silvia S15",Account.CAR_PRICE)
+		"cycle_model":
+			if hud.page=="dealer" and driver.walking and _available().get("kind")=="dealer":
+				showroom=Fleet.next(showroom)
+				_display(true)
+		"buy":_buy("buy",showroom,Fleet.label(showroom),Account.CAR_PRICE)
 		"sell":_buy("sell",account.active,"Venda ao estabelecimento",Account.RESALE)
 		"selectcar":_order("select",arg)
 		"pin":

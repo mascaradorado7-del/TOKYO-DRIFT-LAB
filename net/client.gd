@@ -99,7 +99,7 @@ func _receive(id:int,p:Array)->void:
 				f.store_buffer(key)
 				f.close()
 			snapshot=p[3]
-			state={"position":p[4],"driving":p[5],"trial":p[6],"seated":p[9],"trip":{},"passenger":false,"race":false}
+			state={"model":p[11],"position":p[4],"driving":p[5],"trial":p[6],"seated":p[9],"trip":{},"passenger":false,"race":false}
 			hour_seconds=p[7]
 			weather=p[8]
 			sky_override=p[10]
@@ -136,7 +136,7 @@ func _receive(id:int,p:Array)->void:
 			last_crowd=p[1]
 			residents=p[2]
 			cabs=p[3]
-		Channel.STYLE:styles[p[1]]=[p[2],p[3]]
+		Channel.STYLE:styles[p[1]]=[p[2],p[3],p[4]]
 		Channel.EVENT:event.emit(p)
 		Channel.CATALOG:catalog=p[1]
 		Channel.SOCIAL:

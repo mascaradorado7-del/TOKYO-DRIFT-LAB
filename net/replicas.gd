@@ -113,6 +113,10 @@ func _avatars()->void:
 			peers[uid].avatar.queue_free()
 			peers.erase(uid)
 
+func _model_id(uid:int)->String:
+	var style:Array=client.styles.get(uid,[])
+	return Rig.Fleet.civilian(style[2]) if style.size()>2 else Rig.Fleet.STOCK
+
 func _vehicle(uid:int,t:Transform3D)->Dictionary:
 	var c:=Car.new()
 	c.freeze=true
@@ -122,6 +126,7 @@ func _vehicle(uid:int,t:Transform3D)->Dictionary:
 	c.collision_layer=0
 	var model:=Rig.new()
 	model.quality=0
+	model.skin_id=_model_id(uid)
 	c.add_child(model)
 	var kit:=Parts.new()
 	c.add_child(kit)
@@ -212,6 +217,9 @@ func _cars()->void:
 	for i in mini(near.size(),[3,6,10][app.hud.budget]):
 		var record:Array=near[i]
 		var uid:int=record[1]
+		if vehicles.has(uid) and vehicles[uid].model.skin_id!=_model_id(uid):
+			vehicles[uid].body.queue_free()
+			vehicles.erase(uid)
 		if not vehicles.has(uid):vehicles[uid]=_vehicle(uid,record[2])
 		var row:Dictionary=vehicles[uid]
 		row.kit.basic=app.hud.quality==app.hud.SMOOTH

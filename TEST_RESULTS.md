@@ -158,3 +158,7 @@ Em Linux x86-64, Godot 4.7.2, simulação Jolt a 120 Hz, a rodada após ajustar 
 [25 verificações com imagem](docs/qa-v08/suave/godot.log) em Godot 4.7.2, Linux x86-64, OpenGL Compatibility por llvmpipe, 1152 × 648. O pneu registrou piso molhado no modo Suave, com chuva invisível. Atuaram os painéis e a deformação dianteira. O teste de alternância devolveu névoa e reflexos ao Alto. O filtro de partículas preservou fragmentos e faíscas. A comparação de chamadas de desenho é específica dessa câmera e não equivale a taxa de quadros.
 
 [Regressão sem janela](docs/qa-v08/suave/headless.log) com as mesmas 68 métricas do S15 e o mesmo plano de colisões. Em execução acelerada simultânea à gravação do porto, o Jolt aguardou espaço na fila de tarefas. As verificações passaram.
+
+## 0.8 • AssenstV1, carrocerias
+
+Godot 4.7.2 em Linux x86-64 na nuvem, simulação 120 Hz, headless. 23 suítes, 564 verificações aprovadas. Inclui 41 verificações do salão e ajuste da carroceria e 11 de autoridade do servidor, troca de modelo e revenda entre dois clientes. Um servidor e dois clientes em três processos locais confirmaram entrada, movimento observado e saída. [Logs e comparação](docs/qa-v08/frota/). A comparação com a física anterior preservou 68 resultados e o plano de 2.699 colisores. As quatro carrocerias novas produziram 22.750 valores idênticos por modelo ao S15 no ensaio com 650 passos. Erro máximo nos pivôs importados abaixo de 0,34 mm no teste estático. [Capturas da loja e da rua](screenshots/v08/frota/). Sem medição de desempenho nos aparelhos de referência.

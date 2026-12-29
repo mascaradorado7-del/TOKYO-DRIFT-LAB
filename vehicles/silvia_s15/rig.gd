@@ -1,6 +1,11 @@
 extends Node3D
 const Car = preload("res://physics/vehicle.gd")
 const S = Car.S
+const Fleet=preload("res://vehicles/fleet.gd")
+var skin_id:=Fleet.STOCK
+var beacons:Array[StandardMaterial3D]=[]
+var pursuing:=false
+var _flash_time:=0.
 const Model = preload("res://vehicles/silvia_s15/silvia.glb")
 var car: Car
 var body: Node3D
@@ -34,6 +39,8 @@ func _ready() -> void:
 	add_child(shadow)
 	shadow.top_level = true
 	body = Model.instantiate()
+	if not Fleet.mount(body,skin_id):skin_id=Fleet.STOCK
+	if skin_id==Fleet.PATROL:_lightbar()
 	body.position = target_offset
 	add_child(body)
 	_rest_engine_y=body.get_node("SR20DET").position.y
@@ -56,6 +63,7 @@ func _ready() -> void:
 		concealed.append(body.get_node(id))
 	for part in ["TailL","TailR","Trunk"]:
 		var light := body.get_node(part+"/"+part+"Mesh") as MeshInstance3D
+		if not light.visible:continue
 		for j in light.mesh.get_surface_count():
 			var mat := light.mesh.surface_get_material(j)
 			if mat.resource_name=="Red":
@@ -65,13 +73,44 @@ func _ready() -> void:
 					light_material.emission = Color("ff260e")
 					light_material.emission_energy_multiplier = .038
 				light.set_surface_override_material(j,light_material)
+	if not light_material:
+		var seat:Vector4=Fleet.LIGHTS[skin_id][3]
+		for s:float in [-1.,1.]:
+			light_material=_lens(Vector3(.156,.044,.026),Vector3(seat.x*s,seat.y,seat.z),Color("ed2215"),light_material,seat.w*s)
 	for child in find_children("*","MeshInstance3D",true,false):
 		child.lod_bias = 0.9
 		if "Glass" in child.name or child.name in ["WindshieldMesh","BacklightMesh"]:
 			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	update_pose(0)
 
+func _lens(dimensions:Vector3,point:Vector3,tint:Color,material:StandardMaterial3D=null,yaw:=0.)->StandardMaterial3D:
+	var lens:=MeshInstance3D.new()
+	var box:=BoxMesh.new()
+	box.size=dimensions
+	lens.mesh=box
+	lens.position=point
+	lens.rotation.y=yaw
+	if not material:
+		material=StandardMaterial3D.new()
+		material.albedo_color=tint.darkened(.44)
+		material.emission=tint
+		material.emission_enabled=true
+		material.emission_energy_multiplier=.035
+	lens.material_override=material
+	lens.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.add_child(lens)
+	return material
+
+func _lightbar()->void:
+	for dir in [-1.,1.]:
+		beacons.append(_lens(Vector3(.35,.095,.294),Vector3(dir*.266,1.445,.356),Color("fb173e" if dir<0. else "1c63fd")))
+
 func update_pose(dt: float) -> void:
+	if not beacons.is_empty():
+		_flash_time=fposmod(_flash_time+dt,.64)
+		for i in 2:
+			var t:=fposmod(_flash_time+i*.32,.64)
+			beacons[i].emission_energy_multiplier=4.8 if pursuing and t<.285 and fmod(t,.16)<.095 else .04
 	if car.wheels.size() != 4:
 		return
 	var c := car.global_position

@@ -29,3 +29,7 @@ Visitas, expositores e provador registrados em docs/qa-v07/lojas. A pasta de áu
 Audio/soundscape.gd liga a oficina à biblioteca modular. Ver docs/audio.md para reproduzir. O ensaio em tests/audio_run.gd tem o mesmo CSV antes e depois. Próximo arquivo de interface em world/catalog.gd para acrescentar Suave. Modelos da publicação GAME DESING seguem em avaliação de origem, escala e adaptação.
 
 Suave integrado na tela de gráficos. A comparação parte do código 84058c8, com capturas e teste em tests/smooth_suite.gd. A próxima integração começa pela conversão das malhas de AssenstV1, com fontes mantidas na publicação de origem.
+
+## 0.8 • carrocerias e salão Tōto
+
+[Guia do salão](docs/frota.md). O documento do proprietário apontou para a entrega AssenstV1, com sete anexos verificados. Três novos visuais civis ficaram disponíveis. O S15 original continua como padrão. O quarto visual importado é a viatura reservada para a IA. O servidor passou ao protocolo 8. Próximo trabalho em tools/import_v1 e characters/avatar.gd, usando HUMAN para pedestres e ocupantes. Depois, integrar condução da patrulha com as ocorrências da cidade. O Alfa e o conjunto de Fortnite estão fora dos builds por escolha do proprietário.

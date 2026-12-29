@@ -2,7 +2,7 @@
 ## loopback-only until encrypted session establishment and moderation ship.
 extends RefCounted
 
-const VERSION:=7
+const VERSION:=8
 const PORT:=28668
 const LIMIT:=100
 const MAX_CLIENT_BYTES:=1200

@@ -129,7 +129,7 @@ func _authenticate(id:int,packet:Array)->void:
 	by_peer[id]=actor
 	guests.erase(id)
 	peak=maxi(peak,by_peer.size())
-	channel.send(id,[Channel.WELCOME,uid,identity[1],actor.account.snapshot(),actor.point(),actor.driving,actor.trial,clock.seconds,clock.wet,actor.seated,clock.override])
+	channel.send(id,[Channel.WELCOME,uid,identity[1],actor.account.snapshot(),actor.point(),actor.driving,actor.trial,clock.seconds,clock.wet,actor.seated,clock.override,actor.model_id])
 	social.sync(uid)
 	for friend in actor.account.contacts:social.sync(friend)
 
@@ -139,7 +139,7 @@ func _state(a:Actor)->Dictionary:
 	if cab>=0:
 		var c:Transit.Cab=traffic.fleet[cab]
 		trip={"serial":cab,"destination":traffic.bookings[a.uid].destination,"status":c.status,"pickup":c.pickup_at,"fare":a.account._fare}
-	return {"driving":a.driving,"trial":a.trial,"seated":a.seated,"position":a.point(),"passenger":a.passenger,"trip":trip,"race":a.race,"spawned":a.car!=null}
+	return {"model":a.model_id,"driving":a.driving,"trial":a.trial,"seated":a.seated,"position":a.point(),"passenger":a.passenger,"trip":trip,"race":a.race,"spawned":a.car!=null}
 
 func _receipt(a:Actor,seq:int,op:String,error:String)->void:
 	if not a.client:return
@@ -302,8 +302,8 @@ func _state_frame(a:Actor)->void:
 				var d:=b.point().distance_squared_to(origin)
 				if d>INTEREST*INTEREST:continue
 				shown[b.uid]=b.inventory_version
-				if a.neighborhood.get(b.uid,-1)!=b.inventory_version and (b.inventory_version>1 or not b.account.equipped.is_empty() or not b.account.vehicle().get("mods",{}).is_empty()):
-					channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{})])
+				if a.neighborhood.get(b.uid,-1)!=b.inventory_version:
+					channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{}),b.model_id])
 				people.append_array(b.net_state)
 	# Match the maximum visual vehicle pool. The local authoritative
 	# state is always included and never quantized. Parked vehicles are
@@ -319,8 +319,8 @@ func _state_frame(a:Actor)->void:
 		var b:Actor=accounts[ranked[i]&1048575]
 		cars.append_array(b.remote_state)
 		if not shown.has(b.uid):
-			if a.neighborhood.get(b.uid,-1)!=b.inventory_version and not b.account.vehicle().get("mods",{}).is_empty():
-				channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{})])
+			if a.neighborhood.get(b.uid,-1)!=b.inventory_version:
+				channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{}),b.model_id])
 			shown[b.uid]=b.inventory_version
 	a.neighborhood=shown
 	channel.send(a.client,[Channel.FRAME,ticks,a.last_input,clock.seconds,clock.wet,people,by_peer.size(),a.score,a.combo,clock.override,city.door_state],1)

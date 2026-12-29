@@ -26,6 +26,7 @@ var parts:Parts
 var driving:=false
 var seated:=false
 var trial:=false
+var model_id:=Account.Fleet.STOCK
 var disconnected:=0.
 var input_age:=0.
 var sequence:=0
@@ -116,7 +117,8 @@ func _place(at:Vector3,yaw:float)->bool:
 	if car:check.exclude=[car.get_rid()]
 	return host.get_world_3d().direct_space_state.intersect_shape(check,1).is_empty()
 
-func spawn_car(loan:bool)->bool:
+func spawn_car(loan:bool,trial_id:=Account.Fleet.STOCK)->bool:
+	if loan and trial_id not in Account.Fleet.CIVIL:return false
 	var item:=account.vehicle()
 	if not loan and (item.is_empty() or item.held or item.listing):return false
 	var start:Vector3=plan.addresses.dealer.pos+Vector3.UP*.54
@@ -134,8 +136,10 @@ func spawn_car(loan:bool)->bool:
 	if not found:return false
 	clear_car()
 	trial=loan
+	model_id=trial_id if loan else Account.Fleet.civilian(item.get("model",Account.Fleet.STOCK))
+	inventory_version+=1
 	car=Car.new()
-	car.name="S15_%d"%uid
+	car.name="%s_%d"%[model_id,uid]
 	car.position=start
 	car.rotation.y=yaw
 	host.add_child(car)
@@ -208,11 +212,12 @@ func retire()->void:
 	clear_car()
 	walker.queue_free()
 
-func try_board(loan:bool)->String:
+func try_board(loan:bool,trial_id:=Account.Fleet.STOCK)->String:
 	if driving or passenger or seated or trip_id>=0:return "Já em deslocamento"
 	if loan:
 		if available().get("kind")!="dealer" or not account.vehicle().is_empty():return "Teste disponível na loja"
-		if not spawn_car(true):return "Vagas de teste ocupadas"
+		if trial_id not in Account.Fleet.CIVIL:return "Modelo indisponível"
+		if not spawn_car(true,trial_id):return "Vagas de teste ocupadas"
 	if not car or car.position.distance_to(walker.position)>5.2 and not loan:return "Aproxime-se do veículo"
 	if car.speed>1.:return "Aguarde a parada"
 	walker.sit(true)
@@ -267,7 +272,7 @@ func command(op:String,item:String,amount:int)->String:
 	var at:=available()
 	var kind:String=at.get("kind","")
 	match op:
-		"test","enter":return try_board(op=="test")
+		"test","enter":return try_board(op=="test",Account.Fleet.STOCK if item=="" else item)
 		"leave":return exit_car()
 		"sit":
 			if not seated and kind!="park":return "Vá até o parque"

@@ -60,6 +60,7 @@ func apply_hit(p: Vector3, inward: Vector3, energy: float, zone: String) -> void
 		if not panel:
 			continue
 		var child := panel.get_node(id+"Mesh") as MeshInstance3D
+		if not child.visible:continue
 		var relative := rig.body.transform * panel.transform * child.transform
 		var bounds := relative * child.get_aabb()
 		if not bounds.grow(radius).has_point(p):
@@ -138,7 +139,7 @@ func _detach(path: String, size: Vector3, hit: Vector3, axis: Vector3) -> void:
 	var center := Vector3.ZERO
 	for obj in piece.get_children():
 		if obj is MeshInstance3D:
-			center = obj.get_aabb().get_center()
+			center = obj.transform * obj.get_aabb().get_center()
 	var target := piece.global_transform.translated_local(center)
 	car.get_parent().add_child(loose)
 	loose.global_transform = target

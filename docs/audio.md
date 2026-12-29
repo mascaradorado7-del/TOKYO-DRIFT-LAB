@@ -28,3 +28,5 @@ godot --fixed-fps 30 --resolution 1280x720 -s tests/audio_run.gd -- /tmp/tokyo-s
 ```
 
 O terceiro comando executa o S15 na cidade, envia comandos a 120 Hz e grava PNG, CSV e WAV. Com `--headless` grava só os dois últimos. O roteiro usa o teste da concessionária e um reposicionamento inicial no terminal. A velocidade inicial é zero. Todo o movimento posterior é físico. Veja [telemetria e medições](qa-v08/audio/).
+
+[Baixe o vídeo com duas faixas de áudio](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/blob/022db951c33e1a76d72cb1c5fbc29274de6b8831/TOKYO-DRIFT-S15-Audio.mp4?raw=true). Acesso privado. As imagens são do S15 de 84058c8 no terminal. O MP4 tem 480 quadros a 30 fps, 1280 × 720, sem música. Alterne as faixas no reprodutor. A primeira usa o banco modular, a segunda usa a síntese de 0f1d83a com os mesmos comandos. É uma comparação da saída do gerador antes da espacialização 3D, sem captura de microfone. [Verificação após baixar o arquivo de Git LFS](qa-v08/audio/video-verificado.log).
