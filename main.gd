@@ -6,6 +6,7 @@ var alias:="default"
 var mp_port:=Play.Channel.PORT
 const City=preload("res://maps/tokyo/city.gd")
 const Plan=City.Plan
+const Boutique=preload("res://world/boutique.gd")
 const Car=preload("res://physics/vehicle.gd")
 const Rig=preload("res://vehicles/silvia_s15/rig.gd")
 const Equipment=preload("res://vehicles/silvia_s15/equipment.gd")
@@ -14,7 +15,7 @@ const Driver=preload("res://controls/driver.gd")
 const View=preload("res://controls/camera.gd")
 const Hud=preload("res://telemetry/hud.gd")
 const Fx=preload("res://vfx/effects.gd")
-const Sfx=preload("res://audio/soundscape.gd")
+const Sfx=preload("res://Audio/soundscape.gd")
 const Crowd=preload("res://world/crowd.gd")
 const Dispatch=preload("res://world/dispatch.gd")
 const Mobility=preload("res://world/mobility.gd")
@@ -243,7 +244,7 @@ func _spawn(force_place:=Vector3.INF)->void:
 	crash.bind(car,rig)
 	crash.level=hud.destruction
 	effects.bind(car,crash)
-	sounds.bind(car)
+	sounds.bind(car,parts)
 	crash.break_glass.connect(sounds.breaking)
 	camera.car=car
 	driver.car=car
@@ -324,6 +325,9 @@ func _page(id:String)->void:
 	hud.message_time=0.
 	if hud.page in ["confirm","outfit"]:
 		parts.cosmetic(parts.options)
+		if hud.page=="outfit":
+			camera.end_fit()
+			walker.avatar.rotation.y=0.
 		camera.showcase=""
 		walker.avatar.dress(maxi(0,account.base),account.equipped)
 	hud.show_page(id)
@@ -348,12 +352,10 @@ func _close()->void:
 func _available()->Dictionary:
 	var p:=city.plan.nearest(location(),[],17)
 	if p.is_empty():return {}
-	var limit:float=p.radius
 	if p.kind in ["garage","fuel","track"] and driver.walking:return {}
 	if p.kind not in ["garage","track","fuel"] and not driver.walking:return {}
 	if p.kind=="clothes" and not clock.open:return {}
-	if p.kind=="track":limit=19
-	if Plan.flat(location()).distance_to(p.pos)>limit:return {}
+	if not Plan.within_service(p,location()):return {}
 	return p
 
 func prompt()->String:
@@ -363,6 +365,8 @@ func prompt()->String:
 	if not driver.walking and car.speed>1:return ""
 	if not _nearby.is_empty():
 		if _nearby.kind=="home" and not _moved:return "Sair de casa • rota para concessionária"
+		var garment:=Boutique.displayed(_nearby,location())
+		if garment!="" and account.work!="fashion":return "Experimentar • "+Account.CLOTHES[garment][0]
 		return _nearby.label
 	if driver.walking and location().distance_to(car.position)<3.6:return "Entrar no Silvia"
 	if not driver.walking and not driver.touch:return "Sair do veículo"
@@ -472,7 +476,10 @@ func _interact()->void:
 	_sync()
 	walker.avatar.gesture=.77
 	hud.amount=mini(1000,Account.TANK-ceili(parts.fuel))
-	_page(place.kind)
+	var garment:=Boutique.displayed(place,location())
+	if garment!="" and account.work!="fashion":
+		action("fit:"+garment)
+	else:_page(place.kind)
 	_cooldown=place.id
 
 func navigate(key:String)->void:
@@ -626,13 +633,14 @@ func action(id:String)->void:
 			_guide_job()
 			hud.notice(msg)
 		"fit":
+			if arg not in Account.CLOTHES or _available().get("kind")!="clothes":return
 			hud.chosen=arg
 			_page("outfit")
 			var style:=account.equipped.duplicate()
 			style[Account.SLOT[arg]]=arg
 			walker.avatar.dress(account.base,style)
 			walker.avatar.fitting=1.
-			camera.yaw=walker.rotation.y+PI
+			camera.start_fit(walker,location()-place.pos)
 		"purchase":_order("clothes",hud.chosen)
 		"equip":_order("equip",arg)
 		"property":_buy("property",place.id,place.label,int(place.price)*100)

@@ -16,3 +16,7 @@ Apenas o táxi pode ser modelado de novo. Modelos de viaturas, bombeiros, guinch
 A cidade de work é construída por tools/bake_city.py. A semente fixa gera dados de MultiMesh, malha viária, endereços e caixas de colisão. O atlas é tipografia original de tools/city_art.py com glifos rasterizados de Noto Sans CJK JP Bold (Google e Adobe, [SIL OFL 1.1](https://github.com/notofonts/noto-cjk)). A fonte CJK não é redistribuída. Nomes de fantasia, sem reprodução cartográfica.
 
 O táxi de vehicles/taxi/cab.gd e as figuras articuladas de characters/avatar.gd usam geometria original gerada em execução. O sistema de personagens usa segmentos rígidos na versão 0.4, sem esqueleto com pesos contínuos.
+
+## Mostruário Yokaze • 0.7
+
+Geometria gerada no projeto em maps/tokyo/retail_display.gd, maps/tokyo/storefront.gd e tools/venue_art.py. As jaquetas usam a paleta de economy/account.gd e uma única malha por instanciamento. Portas e balcões são originais. O letreiro usa o atlas de sinais da cidade. O sombreamento de contato usa um gradiente calculado pelo Godot. Os modelos de personagem existentes foram preservados. Nenhum arquivo da biblioteca externa foi incorporado.

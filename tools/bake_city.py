@@ -18,7 +18,7 @@ lights=[]
 signals=[]
 trees=[]
 # Kind: 0 physical solid, 1 facade, 2 sign, 3 glow, 4 tiles,
-# 5 ribbed siding, 6 shop windows, 7 planks, 8 asphalt marking, 9 signal.
+# 5 ribbed siding, 6 shop windows, 7 planks, 8 asphalt marking, 9 signal, 10 shop floor.
 steel='34455a'; dark='172332'; iron='445162'; concrete='888f9c'; pale='c1c7cf'
 cyan='32eeff'; red='ff2449'; gold='ffb24b'; magenta='ff269e'
 neon=[cyan,red,gold,magenta,'9268ff','22ffbf','ff7037','4fa6ff']
@@ -188,7 +188,10 @@ def venue(key,kind,label,x,z,street,price=0):
     for k in (-5,0,5):
         box(x,h-.48,z+k,w*.57,.15,.31,'dcffff',3,1.75)
     box(x,h*.5,z-8,w,h,.35,'797d8c',4,0,0,True)
-    sign(x,h*.62,z-7.72,w*.42,h*.39,tile)
+    if kind in ['clothes','store']:
+        sign(x,3.13,z-7.62,6.54,1.8,tile)
+    else:
+        sign(x,h*.62,z-7.72,w*.42,h*.39,tile)
     if kind in ['home','house','mansion']:
         for s in (-1,1):
             box(x+s*(r*.5+1.2),h*.5,z+7.9,r-2.4,h,.4,'757b89',4,0,1,True)
@@ -210,23 +213,38 @@ def venue(key,kind,label,x,z,street,price=0):
             for m in (-3,3):
                 xx=x+7*t
                 box(xx,.19,z+m,6,.38,1.32,iron,hit=True)
-                box(xx,2.25,z+m,6,.075,.08,concrete)
-                for s in (-1,1):box(xx+2.8*s,1.2,z+m,.08,2,.08,pale)
+                box(xx,2.12,z+m,6,.045,.06,concrete)
+                for s in (-1,1):box(xx+2.8*s,1.24,z+m,.056,1.75,.062,pale)
                 for j in range(9):
                     a=xx-2.4+j*.6
                     color=pick(neon+[iron,pale,dark])
-                    box(a,1.56,z+m,.26,1.19,.61,color)
-                    box(a,1.86,z+m,.23,.36,.94,color)
-                    box(a,2.18,z+m,.06,.23,.075,concrete)
-                    if kind=='store':box(a,1.15,z+m,.59,.07,1.12,dark)
+                    # Keep the original number of samples for each outlet.
+                    # The actual garments share one mesh in retail_display.gd.
+                    if kind=='clothes':
+                        box(a,2.05,z+m,.018,.16,.018,concrete,lod=2)
+                        box(a,.394,z+m,.54,.026,1.15,dark,lod=2)
+                        box(a,.231,z+m+.672,.31,.054,.027,pale,lod=2)
+                    else:
+                        box(a,1.28,z+m,.46,.24,.84,color,lod=2)
+                        box(a,1.74,z+m,.36,.24,.81,color,lod=2)
+                        box(a,.83,z+m,.42,.24,.81,color,lod=2)
+                        box(a,.54,z+m,.46,.29,.87,dark,lod=2)
     if kind=='dealer':
         for s in (-1,1):
             box(x,s*.0+.05,z+4*s,6,.1,3.5,dark,lod=1)
             ground_mark(x,z+4*s+1.76,6,.07,cyan,.11)
     if kind in ['police','depot','clothes','store']:
-        box(x,.68,z-5,7,1.36,1.17,dark,4,0,1,True)
-        box(x,.92,z-4.4,6.98,.09,.07,tint,3,1)
-        box(x+1,1.66,z-5,.99,.61,.12,iron)
+        # Preserve the original 1.36 m envelope, including the transparent
+        # case above the display tray. Keep the Jolt compound unchanged.
+        solid(x,.68,z-5,7,1.36,1.17)
+        if kind in ['clothes','store']:
+            box(x,.51,z-5,7,1.02,1.17,dark,5)
+            box(x,.79,z-4.4,6.98,.048,.07,tint,3,1)
+            box(x+1,1.61,z-5,.67,.42,.093,iron)
+        else:
+            box(x,.68,z-5,7,1.36,1.17,dark,4)
+            box(x,.92,z-4.4,6.98,.09,.07,tint,3,1)
+            box(x+1,1.66,z-5,.99,.61,.12,iron)
 venues={
  (0,0):('nw','fuel','Posto Nishi'),(7,0):('ne','fuel','Posto Higashi'),
  (0,7):('sw','fuel','Posto Minami'),(7,7):('se','fuel','Posto Kai'),
@@ -404,10 +422,12 @@ for k,(x,z) in enumerate(nodes):
     for xy in ([x+112,z],[x,z+112]):
         if xy in nodes:edges.append([k,nodes.index(xy)])
 # Local fit-outs follow the finished layout and leave its RNG sequence intact.
-from venue_art import showroom
+from venue_art import showroom, retail
 for shop in pois:
     if shop['kind']=='dealer':
         showroom(shop['x'],shop['z'],box,sign)
+    if shop['kind'] in ['clothes','store']:
+        retail(shop['x'],shop['z'],box,sign,shop['kind']=='clothes')
 # Corner address drop-offs and stop lines calculated from this same plan.
 index=[]
 with (out/'blocks.dat').open('wb') as buf:

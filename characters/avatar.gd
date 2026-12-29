@@ -6,6 +6,7 @@ const SOLE=Color("e7ebec")
 const FABRIC=Color("323546")
 static var library:={}
 static var cloth:StandardMaterial3D
+static var contact:PlaneMesh
 var joints:={}
 var hip:=Node3D.new()
 var style:={}
@@ -31,6 +32,35 @@ func _init()->void:
 		cloth.cull_mode=BaseMaterial3D.CULL_DISABLED
 	hip.position.y=.91
 	add_child(hip)
+
+func _ready()->void:
+	if DisplayServer.get_name()=="headless":return
+	# A shared, depth-tested contact shade beneath the soles. Interior lamps
+	# remain shadowless, including on the low graphics preset.
+	if not contact:
+		var gradient:=Gradient.new()
+		gradient.offsets=PackedFloat32Array([0.,.27,.67,1.])
+		gradient.colors=PackedColorArray([Color("050516a8"),Color("06071782"),Color("0b102233"),Color("0b102200")])
+		var texture:=GradientTexture2D.new()
+		texture.fill=GradientTexture2D.FILL_RADIAL
+		texture.fill_from=Vector2(.5,.5)
+		texture.fill_to=Vector2(1.,.5)
+		texture.width=64
+		texture.height=64
+		texture.gradient=gradient
+		var shade:=StandardMaterial3D.new()
+		shade.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		shade.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		shade.albedo_texture=texture
+		contact=PlaneMesh.new()
+		contact.size=Vector2(.94,1.12)
+		contact.material=shade
+	var instance:=MeshInstance3D.new()
+	instance.mesh=contact
+	instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	instance.visibility_range_end=43.
+	instance.position=Vector3(0,.021,-.04)
+	add_child(instance)
 
 func _start(id:String,parent:Node3D,origin:Vector3)->bool:
 	_mesh=MeshInstance3D.new()

@@ -19,6 +19,7 @@ var _blend:=0.
 var _previous:=Vector3.ZERO
 var showcase:=""
 var offset:=0.
+var _fitting_axis:=Vector3.BACK
 
 func _ready()->void:
 	near=.085
@@ -36,6 +37,18 @@ func follow(node:Node3D,on_foot:bool,warp:=false)->void:
 	_previous=global_position
 	_blend=0. if warp else 1.
 	showcase=""
+
+func start_fit(walker,local:Vector3)->void:
+	# Look down the free aisle. Rotate only the preview, leaving movement and
+	# the replicated heading untouched. Keep the right side free for the panel.
+	_fitting_axis=Vector3.RIGHT*-signf(local.x) if absf(local.x)>3.25 else (Vector3.BACK if local.z<3. else Vector3.FORWARD)
+	walker.avatar.rotation.y=atan2(-_fitting_axis.x,-_fitting_axis.z)-walker.rotation.y
+	showcase="outfit"
+
+func end_fit()->void:
+	showcase=""
+	_previous=global_position
+	_blend=1.
 
 func cycle()->void:
 	mode=(mode+1)%NAMES.size()
@@ -74,7 +87,12 @@ func _process(dt:float)->void:
 	var speed:=car.speed if driving else 0.
 	if flat.length_squared()>.8:
 		heading=flat if not _initialized or heading.dot(flat)<-.88 else heading.slerp(flat,1.-exp(-6.7*dt)).normalized()
-	if walking:
+	if walking and showcase=="outfit":
+		var right:=Vector3.UP.cross(_fitting_axis)
+		aim=at+Vector3.UP*.95+right*.83
+		next=at+Vector3.UP*1.16+_fitting_axis*2.96+right*.32
+		goal_fov=43.
+	elif walking:
 		var backward:=Vector3(sin(yaw)*cos(elevation),sin(elevation),cos(yaw)*cos(elevation))
 		aim=at+Vector3.UP*1.14
 		next=aim+backward*(3.55+offset)

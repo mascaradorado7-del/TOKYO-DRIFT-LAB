@@ -4,7 +4,7 @@ extends Node
 const Trading=preload("res://net/trading.gd")
 var desk:Trading
 const Phone=preload("res://net/phone.gd")
-const Voice=preload("res://audio/voice.gd")
+const Voice=preload("res://Audio/voice.gd")
 var voice:=Voice.new()
 var phone:Phone
 const Client=preload("res://net/client.gd")

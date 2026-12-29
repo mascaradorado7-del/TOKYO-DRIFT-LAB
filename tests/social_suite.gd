@@ -1,7 +1,7 @@
 ## Three actual ENet clients share the city. Audio frames below are a synthetic
 ## ramp, never captured from the system microphone or a player's session.
 extends "res://tests/network_suite.gd"
-const Voice=preload("res://audio/voice.gd")
+const Voice=preload("res://Audio/voice.gd")
 
 func packet(c:Client,data:PackedByteArray)->void:
 	# 48 datagrams over 1.6 s. ENet is allowed to discard an individual

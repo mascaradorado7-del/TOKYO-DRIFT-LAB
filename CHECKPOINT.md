@@ -2,7 +2,7 @@
 
 O código da branch [work](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/tree/work) evolui a partir da física de 90ab4d9. A [versão 0.6](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/releases/tag/v0.6.0-city) usa o código 659ea8f. Os três pacotes estão em Git LFS no commit 27b5988 de builds. Uma cópia limpa confirmou os SHA-256 dos downloads. Linux e Windows sob Wine abriram a cidade. A execução de diagnóstico em Android x86-64 chegou à exploração a pé com áudio desativado. [Evidências](screenshots/v06/android/README.md). Ainda falta executar o APK ARM64 em aparelho.
 
-O protocolo 6 integra net/social.gd, net/phone.gd, audio/voice.gd e world/catalog.gd à cidade e à sessão local. [Ensaios](TEST_RESULTS.md) e [instruções](docs/multiplayer.md). Em andamento o acompanhamento de carga prolongada e da inicialização Android por emulação. A validação do caminho de áudio cobre dados sintéticos. O único mapa segue sendo tokyo.tscn.
+O protocolo 6 integra net/social.gd, net/phone.gd, Audio/voice.gd e world/catalog.gd à cidade e à sessão local. [Ensaios](TEST_RESULTS.md) e [instruções](docs/multiplayer.md). Em andamento o acompanhamento de carga prolongada e da inicialização Android por emulação. A validação do caminho de áudio cobre dados sintéticos. O único mapa segue sendo tokyo.tscn.
 
 ## Registro de negociação e colisões
 
@@ -19,3 +19,7 @@ Próximo trabalho em world/crowd.gd e world/dispatch.gd. Tornar o percurso de co
 ### 0.7 • visitas e fechamento
 
 URB-03 foi reproduzido e passou após a alteração em world/shop_visit.gd, world/crowd.gd e maps/tokyo/storefront.gd. As 458 verificações passaram. [Dados](docs/qa-v07/lojas/). O próximo arquivo é tools/venue_art.py, para melhorar balcões e expositores mantendo os percursos testados. Em seguida integrar o atendimento de pedestres de URB-02 ao despacho em world/dispatch.gd.
+
+### 0.7 • expositores e próxima integração
+
+Visitas, expositores e provador registrados em docs/qa-v07/lojas. A pasta de áudio passou a usar Audio em todas as plataformas. O próximo trabalho envolve o catálogo do [manifesto de importação](docs/ASSETS_IMPORT_V1.md), o áudio modular, a opção Suave e a integração dos modelos com a simulação. A nova instrução do proprietário libera a substituição dos personagens e a adição dos veículos enviados. A física do S15 continua como referência de regressão.

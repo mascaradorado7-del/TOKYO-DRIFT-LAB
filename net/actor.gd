@@ -96,7 +96,7 @@ func available()->Dictionary:
 	if p.is_empty():return {}
 	if (p.kind in ["garage","fuel","track"])!=driving:return {}
 	if p.kind=="clothes" and not clock.open:return {}
-	if Plan.flat(point()).distance_to(p.pos)>(19. if p.kind=="track" else p.radius):return {}
+	if not Plan.within_service(p,point()):return {}
 	return p
 
 func clear_car()->void:

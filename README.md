@@ -52,3 +52,7 @@ Veja o [guia da sessão local](docs/multiplayer.md) para iniciar um servidor e d
 Para testar as funções sociais em desenvolvimento, use dois clientes da mesma versão com o servidor local, conforme o [guia de contatos e chamadas](docs/multiplayer.md). O recebimento de convites e o áudio começam desativados. Os controles de comunicação ficam no celular e em Configurações → Privacidade.
 
 No servidor local, a [negociação de veículos e casas](docs/negociacao.md) ocorre nas visitas à concessionária e aos imóveis. O jogo local ainda permite comprar e vender ao próprio estabelecimento. Consulte os [relatos em acompanhamento](BUGS.md).
+
+## Provador • 0.7
+
+Nas lojas Yokaze, chegue perto de uma das quatro araras e pressione **F** ou o botão de interação. A tela mostra a peça do expositor mais próximo, o saldo e o preço em Fury. Confirme para comprar e vestir ou cancele para restaurar o figurino. Para ver o catálogo completo, interaja no corredor central. A roupa comprada fica disponível no guarda-roupa de casa. As lojas recebem compras das 6h até antes das 18h. Se ainda houver alguém dentro, a saída permanece aberta. [Capturas reais no Godot](screenshots/v07/lojas/).

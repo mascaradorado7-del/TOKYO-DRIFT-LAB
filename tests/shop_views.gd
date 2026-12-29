@@ -54,6 +54,17 @@ func run()->void:
 	place=app.city.plan.addresses.clothes.pos
 	focus=place+Vector3(11.58,0,4.)
 	app.walker.warp(focus+Vector3.UP*.1)
+	var displays:=app.city.retail.displays
+	if displays.size()!=2 or displays[0].multimesh.instance_count!=36 or displays[0].multimesh.mesh!=displays[1].multimesh.mesh:failures+=1
+	for quality in 3:
+		app.hud.quality=quality
+		app._quality()
+		app.city.retail.follow(focus)
+		var lit:=app.city.retail.lights.filter(func(value):return value.visible).size()
+		print("BUDGET ",quality," lamps=",lit)
+		if lit!=quality:failures+=1
+		app.city.retail.follow(FAR)
+		if app.city.retail.lights.any(func(value):return value.visible):failures+=1
 	var line:=false
 	var bag:=false
 	var start:=crowd.shops.clothes.purchases as int
@@ -69,7 +80,7 @@ func run()->void:
 			group.append(p)
 		tick()
 		if t==166:
-			await shot("yokaze",Vector3(1.14,2.04,12.8),Vector3(0,1.88,-2),38)
+			await shot("yokaze",Vector3(.18,2.07,7.38),Vector3(0,2.05,-1),54)
 		if t==246:
 			await shot("araras",Vector3(3.,1.74,1.),Vector3(7.,1.26,-.9),56)
 		var waiting:int=crowd.shops.clothes.line.size()
@@ -95,5 +106,22 @@ func run()->void:
 	await shot("vitrine",Vector3(-8.,2.14,22.),Vector3(0,2.79,6.),35.)
 	print("YOKAZE compras=",crowd.shops.clothes.purchases-start," fila=",line," saída=",bag," abertura=",app.city.fronts.clothes.level)
 	if not line or not bag or app.city.fronts.clothes.level>.001:failures+=1
+	app.clock.seconds=15.*150.
+	app.clock.override=1
+	focus=place+Vector3(7.,0,1.47)
+	app.walker.warp(focus+Vector3.UP*.1)
+	for t in 49:tick()
+	app.camera.set_process(true)
+	app.hud.visible=true
+	app.set_physics_process(true)
+	for t in 5:await process_frame
+	app.action("use")
+	for t in 16:await process_frame
+	await RenderingServer.frame_post_draw
+	var img:=root.get_texture().get_image()
+	var result:=img.save_png(folder.path_join("provador.png"))
+	print("FITTING ",app.hud.page," ",app.hud.chosen," ",app.walker.avatar.style," ",app.account.balance)
+	if result!=OK or app.hud.page!="outfit" or app.hud.chosen!="lime" or app.account.balance!=100000:failures+=1
+	app.action("cancel")
 	app.sounds.shutdown()
 	quit(1 if failures else 0)

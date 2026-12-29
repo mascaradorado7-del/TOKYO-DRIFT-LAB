@@ -36,6 +36,13 @@ static func half_width(a: float) -> float:
 static func flat(p: Vector3) -> Vector3:
 	return Vector3(p.x,0,p.z)
 
+static func within_service(place:Dictionary,point:Vector3)->bool:
+	if place.kind in ["clothes","store"]:
+		# The outside window, roof and sidewalk are not sales areas.
+		var p:Vector3=point-place.pos
+		return absf(p.x)<12.65 and absf(p.z)<7.67 and p.y>-.35 and p.y<1.65
+	return flat(point).distance_to(place.pos)<=(19. if place.kind=="track" else place.radius)
+
 static func green(time: float, horizontal: bool) -> bool:
 	var t := fposmod(time+(12.0 if horizontal else 0.0),24.0)
 	return t<10.0

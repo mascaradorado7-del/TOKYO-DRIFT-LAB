@@ -60,7 +60,7 @@ func _ready() -> void:
 	play()
 	playback = get_stream_playback()
 
-func bind(vehicle: Car) -> void:
+func bind(vehicle: Car, _equipment: Node = null) -> void:
 	car = vehicle
 	car.impact.connect(_impact)
 	car.changed_gear.connect(_shift)

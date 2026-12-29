@@ -1,6 +1,6 @@
 ## Offline signal tests use the exact generator called by AudioStreamPlayer.
 extends SceneTree
-const Sfx = preload("res://audio/soundscape.gd")
+const Sfx = preload("res://Audio/soundscape.gd")
 const Car = preload("res://physics/vehicle.gd")
 var checks := 0
 var failed := 0

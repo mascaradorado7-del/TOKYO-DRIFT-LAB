@@ -74,7 +74,7 @@ void fragment(){
 		if(seed>.74){board+=.095*exp(-22.*abs(fract(clock*.33+seed)-UV.y));}
 		base=board*.36;
 		glow=board*(.41+night*.94)*pulse;
-		rough=.23;
+		rough=.54;
 	}else if(kind==3){
 		glow=tint*max(1.0,variant)*(.44+night*1.28);
 	}else if(kind==4){
@@ -101,6 +101,28 @@ void fragment(){
 		base*=.8+.2*sin(uv.y*51.+sin(uv.x*5.));
 	}else if(kind==8){
 		glow=tint*.16;
+	}else if(kind==10){
+		// Polished indoor tiles, independent of exterior rain. Low-cost
+		// tints mirror the fixed rack plinths and strips above each aisle.
+		vec2 p=abs(local.xz);
+		vec2 uv_tile=local.xz*1.04;
+		vec2 cell=abs(fract(uv_tile)-.5);
+		float join=smoothstep(.487,.499,max(cell.x,cell.y));
+		vec2 rack=max(abs(p-vec2(7.,3.))-vec2(3.,.67),vec2(0.));
+		float edge=length(rack);
+		float glow_line=exp(-5.1*edge);
+		float counter=length(max(abs(local.xz-vec2(0.,-5.))-vec2(3.5,.6),vec2(0.)));
+		float distance_to_wall=min(12.8-p.x,7.9-p.y);
+		vec3 pink=variant<.5?vec3(.94,.044,.35):vec3(.08,.74,.41);
+		vec3 blue=variant<.5?vec3(.07,.69,.91):vec3(.86,.53,.13);
+		base*=mix(.95,1.10,hash(floor(uv_tile)))*(1.-.58*join);
+		base*=.46+.54*smoothstep(0.,.76,min(min(distance_to_wall,edge),counter));
+		rough=.39+.073*grit+.09*join;
+		metal=.28;
+		glow=(local.x>0.?pink:blue)*glow_line*.107;
+		glow+=blue*(exp(-6.9*abs(p.x-2.23))*.051+exp(-4.*counter)*.103);
+		glow+=pink*.035*exp(-.79*abs(local.z-7.86));
+		glow*=.65+.27*fresnel+.19*grit;
 	}else if(kind==9){
 		float phase=mod(clock+step(2.5,variant)*12.,24.);
 		float lens=phase<10.?0.:phase<12.?1.:2.;

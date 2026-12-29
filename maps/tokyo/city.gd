@@ -1,10 +1,12 @@
 extends Node3D
 const Plan=preload("res://maps/tokyo/plan.gd")
+const Retail=preload("res://maps/tokyo/retail_display.gd")
 const Storefront=preload("res://maps/tokyo/storefront.gd")
 const BLOCKS="res://maps/tokyo/blocks.dat"
 var plan := Plan.new()
 var render := true
 var quality := 1
+var retail:Retail
 var fronts:={}
 var door_state:=0
 var terrain := StaticBody3D.new()
@@ -57,6 +59,9 @@ func _ready() -> void:
 	_shape_cache.clear()
 	if render:
 		roof_height=ImageTexture.create_from_image(roof)
+		retail=Retail.new()
+		add_child(retail)
+		retail.configure(plan)
 		_visuals()
 	# Obstacles in the terminal, plus two residential speed tables.
 	_ribbon(146,246,10,16,2.5,true)
@@ -195,6 +200,7 @@ func quality_level(q: int) -> void:
 	quality=clampi(q,0,2)
 	if not render:return
 	_last=Vector3.INF
+	retail.level(quality)
 	sun.shadow_enabled=quality>0
 	environment.glow_enabled=quality>0
 	if quality==2 and not mirror and DisplayServer.get_name()!="headless":
@@ -216,6 +222,7 @@ func quality_level(q: int) -> void:
 func follow_camera(cam: Camera3D) -> void:
 	if not render:return
 	stream(cam.global_position)
+	retail.follow(cam.global_position)
 	rain.global_position=cam.global_position
 	if not _roof_sensor.is_finite() or _roof_sensor.distance_squared_to(cam.global_position)>.135:
 		_roof_sensor=cam.global_position
