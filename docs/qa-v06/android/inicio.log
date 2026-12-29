@@ -1,0 +1,6 @@
+12-29 13:11:13.122  3638  3659 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-29 13:11:20.739  3638  3659 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0
+12-29 13:11:50.835  3638  3659 V Godot   : OnGodotSetupCompleted
+12-29 13:11:54.486  3638  3659 I godot   : TOKYO_READY 06 | 1240.0 kg | 120 Hz | Android | 3451 ms
+12-29 13:11:54.488  3638  3659 V Godot   : OnGodotMainLoopStarted
+8881a0fb47b339f2cd4e75142774b01072d501c98a5b861cc4289074b903b086  AndroidX64.apk

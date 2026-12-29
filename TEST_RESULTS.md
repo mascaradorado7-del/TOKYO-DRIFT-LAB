@@ -124,3 +124,9 @@ Dois limites de energia falharam em 371a15f. A estimativa tratava o outro S15 co
 | Traseira a 12 m/s, alvo livre em repouso | 44.640 J | 151.344 J | 33.285 J |
 
 18/18 no ensaio de condutores. A soma dos picos de guinada no primeiro choque ficou em 3,986 rad/s antes e depois. As 68 linhas de resultados do S15 em condução individual, impactos em corpos estáticos e valoração das molas permaneceram idênticas. A rodada total passou em 405 verificações de 15 suítes. Jolt emitiu um aviso de fila de tarefas cheia durante a execução acelerada da suíte física com o emulador em paralelo. Um ensaio inicial também encontrou uma porta indisponível. A seleção de porta das suítes ENet agora consulta o sistema operacional.
+
+## Distribuição 0.6 • 659ea8f
+
+[Pacotes](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/releases/tag/v0.6.0-city) da branch builds em 27b5988. Nova cópia dos arquivos Git LFS conferida por SHA-256 ([lista](docs/qa-v06/SHA256SUMS)). Linux x64 e Windows x64 sob Wine abriram o mundo em modo sem tela durante 90 e 100 quadros. Os APKs universal, ARM64 e x86-64 tiveram assinatura, alinhamento e informações de pacote verificados. Android API mínima 24, alvo 36, versão 0.6.0 código 4. O download padrão é o ARM64 de depuração.
+
+[Execução Android de diagnóstico](screenshots/v06/android/README.md) em API 28 x86-64. O primeiro ensaio com áudio emulou a inicialização do motor e teve interrupções da interface do sistema, sem imagem da cidade. Na execução de diagnóstico com áudio desativado e limite de 15 FPS, o Android exibiu a escolha de personagem, o botão de entrada funcionou e a caminhada respondeu ao toque. A API OpenGL ES 3.1 do emulador precisou recompilar um shader em cache. Não foi testado em hardware ARM.
