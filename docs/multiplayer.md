@@ -34,3 +34,22 @@ Para incluir o cliente gráfico na verificação de uma viagem, use `bash tools/
 net/codec.gd representa um personagem em 12 bytes. Posição horizontal quantizada em 1/64 m, altura em 1/256 m. Velocidade e rotação arredondadas apenas na apresentação remota. A simulação do servidor mantém os valores originais. net/channel.gd separa listas grandes por tick para que datagramas descartáveis fiquem em até 1.300 bytes. Atrasos e perdas injetados nos ensaios não afetam os recibos confiáveis. O cliente reconcilia o pedestre com o último comando confirmado. O carro do condutor usa a previsão da mesma física com correções de estado vindas do servidor. Esses ajustes ainda podem ser visíveis com latência alta.
 
 O relógio dinâmico e o clima forçado pelo servidor para ensaios usam o mesmo protocolo. A cobertura de chuva é amostrada a partir das caixas dos telhados planos da cidade. A máscara tem resolução de um metro e não representa números exatos de goteiras ou escoamento nas bordas.
+
+## Contatos e chamadas em desenvolvimento na 0.6
+
+O protocolo 6 requer a mesma revisão do cliente e do servidor. Abra o celular com N e escolha **Contatos e grupos**. Os convites chegam apenas quando o destinatário ativa **Receber convites**. Aproxime os dois personagens a até 24 m, escolha o UID em **Pessoas por perto** e envie o convite. No segundo cliente, entre em **Convites** para aceitar ou recusar. O vínculo persiste na conta. Um grupo existe durante a sessão e só aceita pessoas que já sejam contatos de todos. Use a página do contato para silenciar, remover, bloquear ou solicitar revisão. A denúncia cria um registro local no diretório do servidor e bloqueia o contato. Não há serviço humano de moderação conectado.
+
+As conversas oferecem 12 frases, remetidas por índice. O histórico mostra as últimas 48 mensagens da sessão. Sem texto livre nem links externos. Convites expiram em 45 s e chamadas em 25 s. Uma ligação só se estabelece depois do aceite. Para habilitar a voz em um computador compatível, os dois contatos precisam ativá-la na sessão. Voltar a entrar requer uma nova autorização. Fora de uma ligação, só contatos com voz habilitada em até 12 m podem receber. A fala é interrompida durante a solicitação de uma chamada. A voz na ligação aceita é exclusiva.
+
+O cliente tenta abrir o microfone ao manter U ou Falar pressionado, com foco no jogo, som ligado e telas de interação fechadas. O formato de teste é PCM mono de 8 bits a 8 kHz, em blocos voláteis de 32 ms. Não há gravação. A permissão Android e a qualidade acústica com microfones reais ainda não foram validadas. A entrada de áudio permanece desativada por padrão. Não se deve publicar este servidor na internet.
+
+### Comandos adicionais de verificação
+
+```sh
+godot --headless --fixed-fps 120 -s tests/social_suite.gd
+godot --headless --fixed-fps 120 -s tests/community_suite.gd
+godot --audio-driver Dummy --fixed-fps 12 --resolution 1280x720 -s tests/community_suite.gd -- --shots=/tmp/celular
+bash tools/load_city.sh /tmp/duas-vias 36 2,70,0.12,70,0.12
+```
+
+A sequência de carga acima recebe quantidade de clientes, atraso de envio em milissegundos, probabilidade de descarte no envio, atraso de retorno e probabilidade de descarte no retorno. Os dois últimos parâmetros são opcionais e só são aplicados no servidor efêmero. O atraso afeta todos os canais. O descarte simulado atinge os canais transitórios. O primeiro estado dos controles, mudanças de acionamento e uma amostra a cada dez seguem no canal confiável. O servidor escolhe a amostra mais recente de cada jogador uma vez por passo de física.

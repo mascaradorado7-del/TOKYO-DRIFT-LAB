@@ -18,6 +18,7 @@ var last_ack:=0
 var snapshot:={}
 var state:={}
 var input_tick:=0
+var _last_buttons:=-1
 var version:=0
 var residents:=PackedFloat32Array()
 var cabs:=PackedFloat32Array()
@@ -42,6 +43,10 @@ signal rejected(reason:String)
 signal response(op:String,error:String,notice:String)
 signal event(body:Array)
 signal social(body:Array)
+signal voice_packet(source:int,data:PackedByteArray,direct:bool)
+var contacts:={}
+var messages:=[]
+var sound_packets:=0
 signal dropped()
 
 func start(port:=Channel.PORT,profile:="")->Error:
@@ -97,13 +102,15 @@ func _receive(id:int,p:Array)->void:
 			sky_override=p[10]
 			ready=true
 			identified.emit()
-		Channel.RECEIPT:
-			if p[1]>=0:waiting=false
+		Channel.RECEIPT,Channel.RESULT:
+			if p[1]==sequence:waiting=false
 			receipts.append([p[1],p[2],p[3]])
 			if receipts.size()>48:receipts.pop_front()
-			snapshot=p[4]
-			state=p[5]
-			response.emit(p[2],p[3],p[6])
+			if p[0]==Channel.RECEIPT:
+				snapshot=p[4]
+				state=p[5]
+				response.emit(p[2],p[3],p[6])
+			else:response.emit(p[2],p[3],p[4])
 		Channel.FRAME:
 			if last_tick>=p[1]:return
 			last_tick=p[1]
@@ -127,13 +134,33 @@ func _receive(id:int,p:Array)->void:
 			cabs=p[3]
 		Channel.STYLE:styles[p[1]]=[p[2],p[3]]
 		Channel.EVENT:event.emit(p)
-		Channel.SOCIAL:social.emit(p)
+		Channel.SOCIAL:
+			if p[1]=="social":
+				contacts=p[2]
+				for field in ["contacts","blocked","muted","privacy"]:snapshot[field]=contacts[field]
+			elif p[1]=="text":
+				messages.append(p[2])
+				if messages.size()>48:messages.pop_front()
+			social.emit(p)
+		Channel.AUDIO:
+			if p.size()==4 and contacts.get("voice",false) and p[1] in contacts.get("contacts",[]) and not p[1] in contacts.get("muted",[]) and not p[1] in contacts.get("blocked",[]):
+				sound_packets+=1
+				voice_packet.emit(p[1],p[2],p[3])
 		Channel.PONG:ping=Time.get_ticks_msec()-p[1]
 
 func move(axes:PackedFloat32Array)->void:
 	if not ready:return
+	if axes.size()!=INITIAL.size():return
 	input_tick+=1
-	link.send(1,[Channel.CONTROL,input_tick,axes],1)
+	# Preserve changes such as release of the throttle. Periodic reliable
+	# snapshots bound idle intervals when ENet throttles the disposable stream.
+	var buttons:=int(absf(axes[0])+absf(axes[1])>.04)
+	for i in [3,5,6,7,8]:
+		buttons|=int(axes[i]>.04)<<i
+	buttons|=(roundi(axes[9])+1)<<9
+	var keyframe:=buttons!=_last_buttons or input_tick%10==0
+	_last_buttons=buttons
+	link.send(1,[Channel.CONTROL,input_tick,axes],0 if keyframe else 1)
 
 func command(op:String,item:="",amount:=0)->bool:
 	if waiting or not ready:return false

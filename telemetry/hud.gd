@@ -164,6 +164,8 @@ func _street()->void:
 		if app.online:
 			rect(size.x*.5-137,29,274,37,PANEL,10)
 			txt(size.x*.5,53,"●    "+app.network_label(),16,MINT,bold,1)
+			if app.online.client.contacts.get("voice",false):
+				_button("voice_hold",size.x*.5-68,74,136,56,"No ar" if app.online.voice.speaking else ("Falar" if driver.touch else "U    Falar"),app.online.voice.speaking)
 		if not app.route.is_empty():_mini_map(x,115)
 		if app.account.work!="":
 			var y:=317 if not app.route.is_empty() else 114

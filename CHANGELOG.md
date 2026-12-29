@@ -5,3 +5,4 @@
 - 0.3 • A cidade passa a ser a única cena principal. Exploração a pé, figurino, perfil local, test-drive, câmbio automático opcional, peças e transações iniciais. Todos os testes atuais usam a cidade. O material de laboratório anterior permanece apenas no histórico.
 - 0.4 • Táxis com viagem, cobrança e cancelamento, pedestres com rotina, atendimentos por prioridade, percursos de guincho e pacotes Android por arquitetura.
 - 0.5 • Servidor local, duas sessões jogáveis, salvamento e retomada de contas, relevância espacial, comandos validados, sincronização de cidade, personagens e veículos. Ajustes na chuva sob coberturas. Ver docs/multiplayer.md e TEST_RESULTS.md.
+- 0.6 • Contatos com consentimento, grupo de sessão, mensagens rápidas, pedidos de ligação, bloqueio, revisão e transmissão de áudio opcional em desenvolvimento. Correção da entrega dos comandos em ensaios de rede acelerados.

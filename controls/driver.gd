@@ -22,7 +22,7 @@ const MENU_PAD := {
 	JOY_BUTTON_A:"select",JOY_BUTTON_B:"menu",JOY_BUTTON_START:"menu",
 	JOY_BUTTON_DPAD_UP:"prev",JOY_BUTTON_DPAD_DOWN:"next",JOY_BUTTON_DPAD_RIGHT:"next",JOY_BUTTON_DPAD_LEFT:"prev"
 }
-const HOLD := ["gas","brake","clutch","left","right","hand"]
+const HOLD := ["voice_hold","gas","brake","clutch","left","right","hand"]
 signal action(id: String)
 signal notice(text: String)
 signal orbit(offset: Vector2)

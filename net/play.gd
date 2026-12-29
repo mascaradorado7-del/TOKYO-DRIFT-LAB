@@ -1,6 +1,10 @@
 ## Client adapter. Account mutations cross the reliable channel, movement
 ## remains predicted locally and is reconciled to the last acknowledged input.
 extends Node
+const Phone=preload("res://net/phone.gd")
+const Voice=preload("res://audio/voice.gd")
+var voice:=Voice.new()
+var phone:Phone
 const Client=preload("res://net/client.gd")
 const Replicas=preload("res://net/replicas.gd")
 const Channel=Client.Channel
@@ -18,6 +22,9 @@ var _closing:=false
 func configure(game,port:int,alias:String)->void:
 	app=game
 	profile=alias
+	phone=Phone.new(app,client)
+	add_child(voice)
+	voice.configure(app,client)
 	add_child(images)
 	images.initialize(game,client)
 	client.identified.connect(_joined)
@@ -118,10 +125,13 @@ func _apply_world(op:String)->void:
 			app._reroute()
 
 func _response(op:String,error:String,message:String)->void:
-	app.account.restore(client.snapshot)
+	if phone.result(op,error):
+		if error or message:app.hud.notice(error if error else message)
+		return
 	if not error.is_empty():
 		app.hud.notice(error)
 		return
+	app.account.restore(client.snapshot)
 	_apply_world(op)
 	match op:
 		"base","clothes","equip":
@@ -157,10 +167,11 @@ func request(op:String,item:="",amount:=0)->bool:
 	_last_op=op
 	return true
 
-func handle(verb:String)->bool:
+func handle(verb:String,arg:String)->bool:
 	if not client.ready:
 		if verb=="retry":app.get_tree().reload_current_scene()
 		return true
+	if phone.handle(verb,arg):return true
 	if verb in ["task","test","sit","compete","privacy","answer","tow","reset","ignition"]:
 		if verb=="test" and not app.loan:request("enter")
 		else:request(verb)

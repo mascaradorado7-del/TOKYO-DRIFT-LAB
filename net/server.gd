@@ -1,6 +1,7 @@
 ## Single owner of the authoritative Jolt scene. No client-selected transforms.
 extends Node3D
 const Channel=preload("res://net/channel.gd")
+const Social=preload("res://net/social.gd")
 const Registry=preload("res://net/registry.gd")
 const Actor=preload("res://net/actor.gd")
 const City=preload("res://maps/tokyo/city.gd")
@@ -12,6 +13,7 @@ const FAR:=Vector3(4000,0,4000)
 const INTEREST:=145.
 const STORE:="user://city-server-v1"
 var channel:=Channel.new()
+var social:Social
 var registry:Registry
 var city:=City.new()
 var clock:=Clock.new()
@@ -20,6 +22,7 @@ var traffic:=Transit.new()
 var dispatch:=Dispatch.new(city.plan)
 var accounts:={}
 var by_peer:={}
+var _controls:={}
 var guests:={}
 var ticks:=0
 var accepted:=0
@@ -39,8 +42,12 @@ var _expiry:=0
 
 func _ready()->void:
 	_port=int(Channel.option("port",str(_port)))
-	if "--ephemeral" in OS.get_cmdline_user_args():_store_path=""
+	if "--ephemeral" in OS.get_cmdline_user_args():
+		_store_path=""
+		channel.latency=clampi(int(Channel.option("server-lag","0")),0,250)
+		channel.loss=clampf(float(Channel.option("server-loss","0")),0.,.5)
 	registry=Registry.new(_store_path)
+	social=Social.new(accounts,channel,_store_path)
 	city.render=false
 	add_child(city)
 	add_child(traffic)
@@ -70,8 +77,10 @@ func _drop(id:int)->void:
 	if not by_peer.has(id):return
 	var a:Actor=by_peer[id]
 	by_peer.erase(id)
+	_controls.erase(id)
 	if a.trip_id>=0:_end_taxi(a,a.passenger)
 	a.drop()
+	social.on_leave(a.uid)
 
 func _error(peer:int,reason:String)->void:
 	refused+=1
@@ -111,6 +120,8 @@ func _authenticate(id:int,packet:Array)->void:
 	guests.erase(id)
 	peak=maxi(peak,by_peer.size())
 	channel.send(id,[Channel.WELCOME,uid,identity[1],actor.account.snapshot(),actor.point(),actor.driving,actor.trial,clock.seconds,clock.wet,actor.seated,clock.override])
+	social.sync(uid)
+	for friend in actor.account.contacts:social.sync(friend)
 
 func _state(a:Actor)->Dictionary:
 	var cab:=a.trip_id
@@ -122,6 +133,10 @@ func _state(a:Actor)->Dictionary:
 
 func _receipt(a:Actor,seq:int,op:String,error:String)->void:
 	if not a.client:return
+	if op in Social.OPS or op=="":
+		channel.send(a.client,[Channel.RESULT,seq,op,error,a.message])
+		a.message=""
+		return
 	a.sync()
 	var profile:=a.account.snapshot()
 	profile.history=profile.history.slice(maxi(0,profile.history.size()-32))
@@ -180,6 +195,7 @@ func _taxi_event(uid:int,event:String)->void:
 	_notification_for(uid,{"arrived":"Chegada • tarifa debitada","timeout":"Tempo de espera esgotado","waiting":"Táxi aguardando • embarque"}[event])
 
 func _execute(a:Actor,op:String,item:String,amount:int)->String:
+	if op in Social.OPS:return social.command(a,op,item,amount)
 	match op:
 		"taxi":return _taxi(a,item)
 		"board":
@@ -203,24 +219,29 @@ func _packet(id:int,p:Array)->void:
 	var a:Actor=by_peer[id]
 	match p[0]:
 		Channel.CONTROL:
-			if p.size()==3 and p[1] is int and p[2] is PackedFloat32Array and a.stamp!=ticks:
-				a.accept_input(p[1],p[2])
-				a.stamp=ticks
+			if p.size()==3 and p[1] is int and p[2] is PackedFloat32Array and p[1]>a.last_input:
+				# Apply the newest available sample once per physics step, even
+				# after a burst that crosses the two delivery modes.
+				if not _controls.has(id) or p[1]>_controls[id][1]:_controls[id]=p
 		Channel.ACTION:
 			if p.size()!=5 or not p[1] is int or not p[2] is String or not p[3] is String or not p[4] is int:return
-			if a.request_allowance<1.:
-				_error(id,"Aguarde antes da próxima ação")
-				return
-			a.request_allowance-=1.
 			if p[1]!=a.sequence+1 or p[2].length()>22 or p[3].length()>52 or p[4]<0 or p[4]>100000000:
 				refused+=1
 				_receipt(a,p[1],"","Operação fora de ordem")
 				return
 			a.sequence=p[1]
+			if a.request_allowance<1.:
+				refused+=1
+				_receipt(a,p[1],"","Aguarde antes da próxima ação")
+				return
+			a.request_allowance-=1.
 			var error:=_execute(a,p[2],p[3],p[4])
+			if p[2]=="base":social.sync(a.uid)
 			if error.is_empty():accepted+=1
 			else:refused+=1
 			_receipt(a,p[1],p[2],error)
+		Channel.AUDIO:
+			if p.size()==2 and p[1] is PackedByteArray:social.relay(a,p[1])
 		Channel.PING:
 			if p.size()==2 and p[1] is int:channel.send(id,[Channel.PONG,p[1]],3)
 		Channel.BYE:_drop(id)
@@ -305,7 +326,12 @@ func _physics_process(dt:float)->void:
 	_run_time+=dt
 	channel.advance()
 	if not _open:return
+	for peer in _controls:
+		var input:Array=_controls[peer]
+		by_peer[peer].accept_input(input[1],input[2])
+	_controls.clear()
 	clock.advance(dt)
+	social.advance(dt)
 	_urban(dt)
 	for id in guests.keys():
 		if _run_time-guests[id]>12.:
@@ -325,7 +351,7 @@ func _physics_process(dt:float)->void:
 			if ticks%24==0:_city_frame(a)
 	if Time.get_ticks_msec()-_last_report>=10000:
 		_last_report=Time.get_ticks_msec()
-		print("CITY_SERVER peers=",by_peer.size()," peak=",peak," tick=",ticks," frames=",snapshot_count," out=",channel.sent," in=",channel.received," receipts=",accepted," refused=",refused," rejoined=",reconnects)
+		print("CITY_SERVER peers=",by_peer.size()," peak=",peak," tick=",ticks," frames=",snapshot_count," out=",channel.sent," in=",channel.received," receipts=",accepted," refused=",refused," rejoined=",reconnects," dropped=",channel.lost," largest=",channel.largest_datagram)
 	if _expiry>0 and _run_time>_expiry:get_tree().quit()
 
 func shutdown()->void:

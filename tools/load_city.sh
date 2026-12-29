@@ -16,12 +16,13 @@ stop_city_server() {
 }
 trap stop_city_server EXIT
 rungs=("${@:3}")
-if [[ ${#rungs[@]} == 0 ]]; then rungs=(2 5 10 20 40 70 100 2,70,0.12); fi
+if [[ ${#rungs[@]} == 0 ]]; then rungs=(2 5 10 20 40 70 100 2,70,0.12 2,70,0.12,70,0.12); fi
 for item in "${rungs[@]}"; do
-  IFS=, read -r peers lag loss <<< "$item"
+  IFS=, read -r peers lag loss down_lag down_loss <<< "$item"
   port=$((29000+peers))
-  log="$dest/city-${peers}-${lag:-0}"
-  godot --headless -- --server --ephemeral --port="$port" >"$log.server" 2>&1 &
+  log="$dest/city-${peers}-${lag:-0}-${down_lag:-0}"
+  echo "LOAD server one_way_ms=${down_lag:-0} simulated_loss=${down_loss:-0}"
+  godot --headless -- --server --ephemeral --port="$port" --server-lag="${down_lag:-0}" --server-loss="${down_loss:-0}" >"$log.server" 2>&1 &
   runner=$!
   godot --headless --script tests/load_city.gd -- --port="$port" --peers="$peers" --seconds="$seconds" --lag="${lag:-0}" --loss="${loss:-0}" 2>&1 | tee "$log.load"
   stop_city_server

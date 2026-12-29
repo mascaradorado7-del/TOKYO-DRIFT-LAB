@@ -1,0 +1,13 @@
+LOAD server one_way_ms=70 simulated_loss=0.12
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LOAD clients=2 duration=36 one_way_ms=70 simulated_loss=0.12
+LOAD ready_ms=1830 server_players=2
+LOAD elapsed_ms=36001 recv_avg_hz=13.42 recv_min_hz=13.39 tick_hz=119.77 down_kBps=9.9 up_kBps=3.7 max_rtt_ms=173 dropped=174 peers=2
+LOAD END OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 29002 version=6 districts=4
+CITY_SERVER peers=2 peak=2 tick=1216 frames=292 out=103332 in=25168 receipts=2 refused=0 rejoined=0 dropped=29 largest=804
+CITY_SERVER peers=2 peak=2 tick=2417 frames=592 out=203308 in=62856 receipts=2 refused=0 rejoined=0 dropped=82 largest=836
+CITY_SERVER peers=2 peak=2 tick=3611 frames=890 out=298676 in=98840 receipts=2 refused=0 rejoined=0 dropped=132 largest=836

@@ -11,6 +11,7 @@ func _init(game)->void:
 	p=app.account
 
 func title()->String:
+	if app.online and h.page in app.online.Phone.TITLES:return app.online.Phone.TITLES[h.page]
 	var titles={"joining":"Entrando em Tóquio","disconnected":"Conexão interrompida","create":"Quem chega a Aoba?","phone":"Celular","balance":"Extrato Fury","assets":"Meus bens","jobs":"Trabalhos","gps":"GPS  /  Tóquio","help":"Controles","settings":"Configurações","wardrobe":"Guarda-roupa","repairs":"Inspeção técnica","parts":"Catálogo • S15","confirm":"Confirmar operação","outfit":"Provador","fuel":"Kaihara • S15 Spec-R","vehicle":"Veículos registrados","exam":"Candidatura • trânsito","hud":"Controles de toque"}
 	return titles.get(h.page,app.place.get("label","Cidade"))
 
@@ -24,13 +25,16 @@ func settings(category:int)->Array:
 		4:return [["sens","Sensibilidade","%.2f"%app.camera.sensitivity],["zoomdist","Distância adicional","%.1f m"%app.camera.offset],["camera","Visão externa",app.camera.NAMES[app.camera.mode]]]
 		5:return [["status","Sessão",app.network_label()]]
 		6:return [["minimal","Menos informações",on(h.minimal)],["assist","Embreagem assistida",on(d.assist)],["tc","Controle de tração",on(d.tc)]]
-		7:return [["privacy","Somente contatos",on(p.privacy)],["status","Voz e mensagens","Desativadas"]]
+		7:
+			if app.online:return [["privacy","Convites próximos",on(not p.privacy)],["social","Contatos e bloqueios","UID"],["voice_info","Voz local","Permissões"]]
+			return [["status","Perfil local","Offline"],["status","Voz e mensagens","Desativadas"]]
 	return []
 
 func on(b:bool)->String:
 	return "Sim" if b else "Não"
 
 func description()->String:
+	if app.online and h.page in app.online.Phone.TITLES:return app.online.phone.description(h.page)
 	var v:=p.vehicle()
 	match h.page:
 		"joining":return "Verificando sua sessão local…"
@@ -64,11 +68,12 @@ func description()->String:
 	return ""
 
 func options()->Array:
+	if app.online and h.page in app.online.Phone.TITLES:return app.online.phone.options(h.page)
 	var rows:=[]
 	match h.page:
 		"disconnected":return [["retry","Reconectar","",true]]
 		"create":return [["male","Homem","Escolher"],["female","Mulher","Escolher"],["start","Entrar na cidade","",true]]
-		"phone":return [["gps","Mapa e rotas","GPS"],["jobs","Trabalhos",app.task_label()],["balance","Saldo Fury",A.money(p.balance)],["assets","Meus bens",""],["taxi","Táxi",app.fare_label()],["tow","Solicitar guincho","Depósito"],["menu","Configurações",""]]
+		"phone":return [["gps","Mapa e rotas","GPS"],["jobs","Trabalhos",app.task_label()],["balance","Saldo Fury",A.money(p.balance)],["assets","Meus bens",""],["taxi","Táxi",app.fare_label()],["tow","Solicitar guincho","Depósito"],["social","Contatos e grupos","UID"] if app.online else ["menu","Configurações",""]]
 		"jobs":
 			for k in A.JOBS:
 				rows.append(["job:"+k,A.JOBS[k][0],"Ativo" if p.work==k else "Iniciar"])

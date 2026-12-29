@@ -1,0 +1,11 @@
+driver.log:NET_TWO_VISIBLE
+driver.log:NET_DRIVING (-32.0, 0.539319, -133.0)
+driver.log:NET_DRIVE_DISTANCE 10.0037088394165 gear=1 rpm=7216.07561236892
+driver.log:NET_EXIT_OK
+observer.log:NET_TWO_VISIBLE
+observer.log:NET_OBSERVER (-34.15625, 0.00887, -129.9062) peers=1
+observer.log:NET_REMOTE_CAR (-32.0, 0.54, -133.0) wheel=0.0
+observer.log:NET_MOVED 3.21022534370422
+observer.log:NET_OBSERVER_OK
+server.log:NET_FIXTURE base=0
+server.log:NET_FIXTURE base=1

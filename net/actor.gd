@@ -39,7 +39,6 @@ var _lap_angle:=0.
 var race:=false
 var combo:=0.
 var score:=0.
-var stamp:=0
 var inventory_version:=0
 var neighborhood:={}
 var message:=""

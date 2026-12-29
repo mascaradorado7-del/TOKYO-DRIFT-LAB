@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CITY_SERVER ready 127.0.0.1 29372 version=6 districts=4
+TOKYO_READY 06 | 1240.0 kg | 120 Hz | Linux | 782 ms
+CITY_JOINED online
+OK Cliente visual conectado à cena do servidor
+OK Celular e preferências iniciais
+OK Convite pelo celular
+CITY_SERVER peers=2 peak=2 tick=110 frames=26 out=16140 in=1720 receipts=5 refused=0 rejoined=0
+OK Aceite atualizado no celular
+OK Captura contatos
+OK Mensagem entregue e visualizada
+OK Resposta aparece na conversa
+CITY_SERVER peers=2 peak=2 tick=240 frames=60 out=30380 in=4688 receipts=7 refused=0 rejoined=0
+OK Captura mensagens
+OK Chamada pelo celular
+OK Ligações preservam a escolha de áudio
+CITY_SERVER peers=2 peak=2 tick=370 frames=92 out=44360 in=7576 receipts=9 refused=0 rejoined=0
+OK Captura ligacao
+OK Voz ligada sem abrir a entrada de áudio
+OK Revisão confirmada na interface
+13 checks / 0 failures

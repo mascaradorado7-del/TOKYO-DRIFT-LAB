@@ -2,13 +2,13 @@
 ## loopback-only until encrypted session establishment and moderation ship.
 extends RefCounted
 
-const VERSION:=5
+const VERSION:=6
 const PORT:=28668
 const LIMIT:=100
 const MAX_CLIENT_BYTES:=1200
 const MAX_SERVER_BYTES:=512*1024
 const MAX_PER_POLL:=512
-enum { HELLO, WELCOME, ERROR, CONTROL, ACTION, RECEIPT, FRAME, VEHICLES, CROWD, TRAFFIC, SOCIAL, EVENT, STYLE, PING, PONG, BYE, SLICE }
+enum { HELLO, WELCOME, ERROR, CONTROL, ACTION, RECEIPT, FRAME, VEHICLES, CROWD, TRAFFIC, SOCIAL, EVENT, STYLE, PING, PONG, BYE, SLICE, AUDIO, RESULT }
 var wire:=ENetMultiplayerPeer.new()
 var sent:=0
 var received:=0

@@ -136,7 +136,7 @@ func _ready()->void:
 		hud.show_page("create")
 	elif account.work!="":_guide_job()
 	else:hud.notice("N  •  Abra o celular para traçar uma rota")
-	print("TOKYO_READY 05 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
+	print("TOKYO_READY 06 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
 
 func _profile()->void:
 	if temporary:
@@ -335,6 +335,9 @@ func _page(id:String)->void:
 
 func _close()->void:
 	if hud.page=="create":return
+	if online and hud.page in Play.Phone.TITLES:
+		_page("phone" if hud.page=="social" else "social")
+		return
 	if hud.page=="confirm":_page(pending.get("back",""))
 	elif hud.page=="outfit":_page("clothes")
 	elif hud.page in ["parts","repairs"]:_page("garage")
@@ -562,7 +565,7 @@ func _order(op:String,item:="",amount:=0)->bool:
 func action(id:String)->void:
 	var verb:=id.get_slice(":",0)
 	var arg:=id.get_slice(":",1)
-	if online and online.handle(verb):return
+	if online and online.handle(verb,arg):return
 	match verb:
 		"prev","next":
 			if hud.items.size():hud.selection=posmod(hud.selection+(1 if verb=="next" else -1),hud.items.size())

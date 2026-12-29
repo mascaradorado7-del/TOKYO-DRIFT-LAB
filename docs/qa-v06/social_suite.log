@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 29372 version=6 districts=4
+OK Proteção padrão sem comunicação
+OK Convite bloqueado no destino
+OK Convite fora de alcance
+OK Convite de pessoa próxima
+OK Intervalo entre convites
+OK Não é possível aceitar contato alheio
+OK Aceite mútuo e preferência
+OK Restrição de texto e intervalo de IDs
+OK Desconhecido não envia mensagens
+OK Mensagem direta só ao contato
+OK Limitação de mensagens
+OK Convite de grupo independente do primeiro contato
+OK Grupo com aceite
+OK Mensagem não vaza do grupo
+OK Contato comum exigido no grupo
+OK PCM sintético, ganho e panorâmica
+OK Sem adesão não há áudio
+OK Sem adesão do destinatário
+OK Pacote de tamanho inválido
+OK Proximidade com aceitação dos dois lados
+OK Áudio restrito à distância de 12 m
+OK Chamada aguardando aceite
+OK Sem vazamento de áudio durante chamada pendente
+OK Ligação atendida
+OK Ligação privada fora da distância local
+OK Canal de retorno
+OK Silenciamento encerra áudio e ligação
+OK Sem texto nem ligações quando silenciado
+OK Recusa limpa os dois telefones
+OK Chamada expirada
+OK Desconexão encerra ligação e grupo
+OK Reconexão mantém contatos sem ativar a voz
+OK Denúncia bloqueia e remove contato
+OK Arquivo de revisão sem áudio
+OK Bloqueio persistente
+OK Desbloqueio após leitura em disco não recria vínculos
+OK Novo convite
+OK Convite expirado
+OK Três jogadores na cidade
+39 checks / 0 failures
