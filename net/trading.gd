@@ -129,7 +129,7 @@ func _display()->void:
 		w.touching=true
 		w.contact_point=Vector3.ZERO
 	var skin:=Rig.new()
-	skin.quality=app.hud.quality
+	skin.quality=app.hud.budget
 	preview.add_child(skin)
 	var parts:=Parts.new()
 	preview.add_child(parts)
@@ -140,6 +140,7 @@ func _display()->void:
 	key.omni_range=8.5
 	key.light_energy=6.
 	key.shadow_enabled=false
+	key.visible=app.hud.quality!=app.hud.SMOOTH
 	key.light_color=Color("e3f5ff")
 	preview.add_child(key)
 	_saved_yaw=app.camera.yaw

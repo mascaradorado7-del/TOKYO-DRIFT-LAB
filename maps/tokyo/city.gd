@@ -6,6 +6,8 @@ const BLOCKS="res://maps/tokyo/blocks.dat"
 var plan := Plan.new()
 var render := true
 var quality := 1
+var basic:=false
+var _clouds:=0.
 var retail:Retail
 var fronts:={}
 var door_state:=0
@@ -76,6 +78,7 @@ func _ready() -> void:
 		front.position=plan.addresses[key].pos
 		add_child(front)
 		front.build(render)
+		front.basic_lighting(basic)
 		fronts[key]=front
 	if render:
 		stream(Vector3(0,0,-112),true)
@@ -197,10 +200,20 @@ func stream(p: Vector3, immediate:=false) -> void:
 		_load_chunk(_pending.pop_back()[1])
 
 func quality_level(q: int) -> void:
-	quality=clampi(q,0,2)
+	basic=q==3
+	quality=0 if basic else clampi(q,0,2)
 	if not render:return
 	_last=Vector3.INF
 	retail.level(quality)
+	for f in fronts.values():f.basic_lighting(basic)
+	for m in [ground,architecture]:m.set_shader_parameter("basic",basic)
+	_roof_sensor=Vector3.INF
+	environment.fog_enabled=not basic
+	environment.tonemap_mode=Environment.TONE_MAPPER_LINEAR if basic else Environment.TONE_MAPPER_FILMIC
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED if basic else Environment.REFLECTION_SOURCE_SKY
+	environment.background_mode=Environment.BG_COLOR if basic else Environment.BG_SKY
+	environment.background_color=Color("b4c4d4")
+	climate(hours,wetness,weather,_clouds,elapsed)
 	sun.shadow_enabled=quality>0
 	environment.glow_enabled=quality>0
 	if quality==2 and not mirror and DisplayServer.get_name()!="headless":
@@ -227,8 +240,8 @@ func follow_camera(cam: Camera3D) -> void:
 	if not _roof_sensor.is_finite() or _roof_sensor.distance_squared_to(cam.global_position)>.135:
 		_roof_sensor=cam.global_position
 		sheltered=under_roof(_roof_sensor)
-		rain.visible=not sheltered
-		rain.emitting=not sheltered and weather>.01
+		rain.visible=not basic and not sheltered
+		rain.emitting=rain.visible and weather>.01
 	if mirror:
 		var on:=quality==2 and cam.position.y<65 and cam.position.y>0
 		ground.set_shader_parameter("reflect",on)
@@ -250,10 +263,25 @@ func climate(hour: float, wet: float, rain_rate: float, clouds: float, seconds: 
 	hours=hour
 	wetness=clampf(wet,0,1)
 	weather=rain_rate
+	_clouds=clouds
 	elapsed=seconds
 	terrain.set_meta("surface","wet" if wetness>=.43 else "dry")
 	daylight=smoothstep(-.14,.26,-cos(hour*PI/12))
 	if not render:return
+	rain.visible=not basic and not sheltered
+	rain.emitting=rain.visible and rain_rate>.01
+	rain.amount_ratio=0. if basic else rain_rate*[.32,.62,1.0][quality]
+	for m in [architecture,ground]:
+		m.set_shader_parameter("day",1. if basic else daylight)
+		m.set_shader_parameter("wet",0. if basic else wetness)
+		m.set_shader_parameter("clock",seconds)
+	if basic:
+		environment.ambient_light_color=Color.WHITE
+		environment.ambient_light_energy=.57
+		sun.rotation_degrees=Vector3(-55.,40.,0.)
+		sun.light_color=Color.WHITE
+		sun.light_energy=.87
+		return
 	var dusk:=(1-absf(2*daylight-1))*(1-clouds*.5)
 	var dark:=Color("11132d")
 	var night:=Color("313866")
@@ -270,12 +298,6 @@ func climate(hour: float, wet: float, rain_rate: float, clouds: float, seconds: 
 	sun.rotation_degrees=Vector3(-19-48*daylight,35+hour*9,0)
 	sun.light_color=Color("a9caff").lerp(Color("fff4d8"),daylight).lerp(Color("ff975c"),dusk)
 	sun.light_energy=.31+daylight*1.19*(1-.62*clouds)
-	for m in [architecture,ground]:
-		m.set_shader_parameter("day",daylight)
-		m.set_shader_parameter("wet",wetness)
-		m.set_shader_parameter("clock",seconds)
-	rain.emitting=not sheltered and rain_rate>.01
-	rain.amount_ratio=rain_rate*[.32,.62,1.0][quality]
 
 func _setup_rain() -> void:
 	rain=GPUParticles3D.new()

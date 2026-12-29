@@ -27,3 +27,5 @@ Visitas, expositores e provador registrados em docs/qa-v07/lojas. A pasta de áu
 ### 0.8 • áudio
 
 Audio/soundscape.gd liga a oficina à biblioteca modular. Ver docs/audio.md para reproduzir. O ensaio em tests/audio_run.gd tem o mesmo CSV antes e depois. Próximo arquivo de interface em world/catalog.gd para acrescentar Suave. Modelos da publicação GAME DESING seguem em avaliação de origem, escala e adaptação.
+
+Suave integrado na tela de gráficos. A comparação parte do código 84058c8, com capturas e teste em tests/smooth_suite.gd. A próxima integração começa pela conversão das malhas de AssenstV1, com fontes mantidas na publicação de origem.

@@ -16,6 +16,7 @@ var finish:={}
 var paint:Array=[]
 var lip:=MeshInstance3D.new()
 var dipped:=true
+var basic:=false
 var consumption:=0.
 var options:={}
 var opening:=0.
@@ -134,11 +135,11 @@ func _physics_process(dt:float)->void:
 		w.integrity=car.damage.rubber
 	if not rig:return
 	var lit:=dipped and engine.running
-	front.visible=lit
+	front.visible=lit and not basic
 	if finish.has("Bulb"):
 		var bulb:StandardMaterial3D=finish.Bulb[1]
 		bulb.emission=front.light_color
-		bulb.emission_energy_multiplier=2.7 if lit else .05
+		bulb.emission_energy_multiplier=(0.36 if basic else 2.7) if lit else .05
 	for j in turn.size():
 		var blink:bool=(indicator==(-1 if j<2 else 1)) and fposmod(elapsed,.79)<.406
 		turn[j].emission_energy_multiplier=4.6 if blink else .016

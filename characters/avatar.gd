@@ -57,6 +57,7 @@ func _ready()->void:
 		contact.material=shade
 	var instance:=MeshInstance3D.new()
 	instance.mesh=contact
+	instance.layers=1<<18
 	instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.visibility_range_end=43.
 	instance.position=Vector3(0,.021,-.04)

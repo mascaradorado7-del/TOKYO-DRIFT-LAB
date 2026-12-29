@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+TOKYO_READY 07 | 1240.0 kg | 120 Hz | Linux | 101 ms
+OK alto 1311
+OK Quarto perfil do menu
+OK Custo gráfico
+OK Remove resíduos antigos
+OK Contato e feixe desligados
+OK Mesma inércia, motor e chuva física
+OK Preferências de destruição e som preservadas
+OK Sem pós-processamento
+OK Chuva e espelho desativados
+OK Luz neutra
+OK Superfícies simplificadas
+OK suave 319
+OK Efeitos permanecem desativados
+OK menu 348
+OK O pneu ainda registra piso molhado
+OK Suspensão e animação dos painéis
+OK Fragmentos e faíscas sem poeira
+OK Lataria deformada 18130
+OK colisao 337
+OK Restaurar Baixo
+OK Restaurar Médio
+OK Restaurar Alto
+OK retorno 1310
+OK Retorno ao Alto com chuva e reflexão
+OK Lê preferência salva
+25 checks / 0 failures

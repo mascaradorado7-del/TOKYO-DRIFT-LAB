@@ -1,0 +1,11 @@
+smooth 0
+14 checks / 0 failures
+integration 0
+46 checks / 0 failures
+city 0
+16 checks / 0 failures
+replica 0
+14 checks / 0 failures
+physics 0
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+68 checks / 0 failures / 10172 ticks / average 103.96 us vehicle / max 17872 us

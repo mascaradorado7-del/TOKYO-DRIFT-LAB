@@ -16,3 +16,4 @@
 ### 0.8 em desenvolvimento
 
 - Áudio 3D do S15 com sete componentes, transições por rotação e carga, amostras sintéticas originais e captura reproduzível no porto.
+- Suave como quarta opção persistente de qualidade, com iluminação neutra e impactos preservados.

@@ -47,6 +47,9 @@ func _part(parent:Node3D,dims:Vector3,point:Vector3,m:StandardMaterial3D)->void:
 	instance.visibility_range_end=110.
 	parent.add_child(instance)
 
+func basic_lighting(enabled:bool)->void:
+	if _strip:_strip.emission_enabled=not enabled
+
 func build(draw:bool)->void:
 	var outer:=StaticBody3D.new()
 	outer.name="Vitrine"

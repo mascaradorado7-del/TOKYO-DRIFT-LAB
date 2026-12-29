@@ -10,6 +10,16 @@ var stripes: MultiMesh
 var particles: Array[Particle] = []
 var cursor := 0
 var marks := 0
+var collisions_only:=false:
+	set(value):
+		collisions_only=value
+		if value:
+			clear_trails()
+			marks=0
+			if stripes:stripes.visible_instance_count=0
+			if cloud:cloud.visible_instance_count=0
+			for i in range(particles.size()-1,-1,-1):
+				if not particles[i].solid:particles.remove_at(i)
 var live := 0
 var limit := 160:
 	set(value):
@@ -126,6 +136,7 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(car):
 		return
 	for w in car.wheels:
+		if collisions_only:break
 		var i := w.id
 		var heat := clampf((w.slip_work-900)/12500,0.0,1.0)
 		var dust := w.surface=="gravel"
@@ -147,7 +158,7 @@ func _physics_process(dt: float) -> void:
 		scrape_timer=.075
 		_scatter(car.global_position-Vector3.UP*.23,4,Color("ffbb55"),.012)
 	damage_timer -= dt
-	if damage_timer<0 and car.damage.radiator<.72:
+	if not collisions_only and damage_timer<0 and car.damage.radiator<.72:
 		var failure := 1.0-car.damage.radiator
 		damage_timer = .083/maxf(.28,failure)
 		var col := Color(.91,.943,.978,.57) if car.damage.engine>.46 else Color(.19,.22,.24,.63)

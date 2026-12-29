@@ -209,11 +209,12 @@ func _cars()->void:
 			_display=false
 		else:near.append([pos.distance_squared_to(app.location()),uid,t,speed,k])
 	near.sort_custom(func(a,b):return a[0]<b[0])
-	for i in mini(near.size(),[3,6,10][app.hud.quality]):
+	for i in mini(near.size(),[3,6,10][app.hud.budget]):
 		var record:Array=near[i]
 		var uid:int=record[1]
 		if not vehicles.has(uid):vehicles[uid]=_vehicle(uid,record[2])
 		var row:Dictionary=vehicles[uid]
+		row.kit.basic=app.hud.quality==app.hud.SMOOTH
 		row.target=record[2]
 		row.velocity=record[3]
 		row.last=timer

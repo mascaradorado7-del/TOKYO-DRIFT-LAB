@@ -46,7 +46,12 @@ var camera: View
 var telemetry:=false
 var full_help := false
 var detail := false
-var quality := 2
+const QUALITY_NAMES:=["Baixo","Médio","Alto","Suave"]
+const SMOOTH:=3
+var quality:=2:
+	set(value):quality=clampi(value,0,QUALITY_NAMES.size()-1)
+var budget:int:
+	get:return 0 if quality==SMOOTH else quality
 var destruction := 2
 var sound := true
 var cutaway := false

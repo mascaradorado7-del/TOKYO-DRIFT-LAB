@@ -26,6 +26,7 @@ var shadow := MeshInstance3D.new()
 func _ready() -> void:
 	car = get_parent()
 	shadow.mesh = PlaneMesh.new()
+	shadow.layers = 1<<18
 	shadow.mesh.size = Vector2(3.6,6.4)
 	shadow.material_override = ShaderMaterial.new()
 	shadow.material_override.shader = load("res://vehicles/silvia_s15/contact.gdshader")

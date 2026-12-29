@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 uniform float day;
+uniform bool basic=false;
 uniform sampler2D roof_height : filter_nearest, repeat_disable;
 uniform float wet;
 uniform float clock;
@@ -62,28 +63,37 @@ void fragment(){
 	if(x<w && abs(x-2.3)<1.1){asphalt*=.87;}
 	marks=max(yellow,white)*(.82+.18*grain);
 	asphalt=mix(asphalt,mix(vec3(.81,.82,.84),vec3(1.,.49,.072),yellow),marks);
-	float fres=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
-	vec3 col=vec3(.0);
-	vec2 wobble=vec2(noise(pos*vec2(6.,22.)),noise(pos*vec2(4.,42.)))-.5;
-	float strength=.045+moisture*.17+water*.24+fres*.21;
-	if(reflect){
-		vec2 uv=vec2(1.-SCREEN_UV.x,SCREEN_UV.y);
-		vec2 drift=wobble*vec2(.013,.046)*(.35+.65*(1.-water));
-		col=texture(mirror,uv+drift).rgb;
-		col+=texture(mirror,uv+drift*.64+vec2(0.,.004)).rgb;
-		col+=texture(mirror,uv+drift*1.12-vec2(0.,.007)).rgb;
-		col*=.333;
+	if(basic){
+		ALBEDO=asphalt;
+		ROUGHNESS=1.;
+		METALLIC=0.;
+		SPECULAR=0.;
+		EMISSION=vec3(0.);
 	}else{
-		float a=vert?pos.x:pos.y;
-		float b=vert?pos.y:pos.x;
-		float h=hash(vec2(floor((a+wobble.x*.44)*.69),floor(b/25.)));
-		col=mix(vec3(.065,.45,.97),vec3(.99,.04,.32),h);
-		col*=pow(h,3.)*(.35+.65*noise(pos*.29))*(1.-day);
+		SPECULAR=.5;
+		float fres=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+		vec3 col=vec3(.0);
+		vec2 wobble=vec2(noise(pos*vec2(6.,22.)),noise(pos*vec2(4.,42.)))-.5;
+		float strength=.045+moisture*.17+water*.24+fres*.21;
+		if(reflect){
+			vec2 uv=vec2(1.-SCREEN_UV.x,SCREEN_UV.y);
+			vec2 drift=wobble*vec2(.013,.046)*(.35+.65*(1.-water));
+			col=texture(mirror,uv+drift).rgb;
+			col+=texture(mirror,uv+drift*.64+vec2(0.,.004)).rgb;
+			col+=texture(mirror,uv+drift*1.12-vec2(0.,.007)).rgb;
+			col*=.333;
+		}else{
+			float a=vert?pos.x:pos.y;
+			float b=vert?pos.y:pos.x;
+			float h=hash(vec2(floor((a+wobble.x*.44)*.69),floor(b/25.)));
+			col=mix(vec3(.065,.45,.97),vec3(.99,.04,.32),h);
+			col*=pow(h,3.)*(.35+.65*noise(pos*.29))*(1.-day);
+		}
+		float edge=exp(-abs(x-w)*.31);
+		vec3 spill=mix(vec3(.011,.058,.17),vec3(.151,.021,.101),noise(pos*.104))*edge*(1.-day);
+		ALBEDO=asphalt*(1.-.39*water);
+		ROUGHNESS=.84-.33*moisture-.275*water;
+		METALLIC=.035;
+		EMISSION=(col*strength*(.9-.35*marks)*(.88+grain*.22)+spill)*(.98-.55*day)+asphalt*marks*.105;
 	}
-	float edge=exp(-abs(x-w)*.31);
-	vec3 spill=mix(vec3(.011,.058,.17),vec3(.151,.021,.101),noise(pos*.104))*edge*(1.-day);
-	ALBEDO=asphalt*(1.-.39*water);
-	ROUGHNESS=.84-.33*moisture-.275*water;
-	METALLIC=.035;
-	EMISSION=(col*strength*(.9-.35*marks)*(.88+grain*.22)+spill)*(.98-.55*day)+asphalt*marks*.105;
 }

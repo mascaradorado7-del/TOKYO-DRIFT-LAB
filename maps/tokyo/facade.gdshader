@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float day;
+uniform bool basic=false;
 uniform float wet;
 uniform float clock;
 varying vec3 wp;
@@ -33,7 +34,7 @@ void fragment(){
 	float rough=.66;
 	float metal=.07;
 	float dist=length(VERTEX);
-	float fresnel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+	float fresnel=basic?0.:pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 	float grit=hash(floor(uv*36.));
 	if(kind==1 && side.y<.5){
 		// Recessed openings are indexed in metres, independent of the LOD.
@@ -71,8 +72,8 @@ void fragment(){
 		vec2 cell=vec2(mod(variant,8.),floor(variant/8.));
 		vec3 board=texture(atlas,(cell+clamp(fract(UV*vec2(3.,2.)),.018,.982))/8.).rgb;
 		float pulse=.92+.08*sin(clock*2.8+seed*432.);
-		if(seed>.74){board+=.095*exp(-22.*abs(fract(clock*.33+seed)-UV.y));}
-		base=board*.36;
+		if(!basic && seed>.74){board+=.095*exp(-22.*abs(fract(clock*.33+seed)-UV.y));}
+		base=basic?board:board*.36;
 		glow=board*(.41+night*.94)*pulse;
 		rough=.54;
 	}else if(kind==3){
@@ -128,10 +129,11 @@ void fragment(){
 		float lens=phase<10.?0.:phase<12.?1.:2.;
 		vec3 lamp=lens==0.?vec3(.015,1.,.57):lens==1.?vec3(1.,.58,.03):vec3(1.,.013,.028);
 		glow=(abs(lens-mod(variant,3.))<.4)?lamp*3.5:vec3(.012,.012,.014);
-		base=vec3(.01);
+		base=basic?clamp(glow,vec3(.008),vec3(1.)):vec3(.01);
 	}
 	ALBEDO=base*(.94+grit*.09);
-	METALLIC=metal;
-	ROUGHNESS=rough;
-	EMISSION=glow;
+	METALLIC=basic?0.:metal;
+	SPECULAR=basic?0.:.5;
+	ROUGHNESS=basic?1.:rough;
+	EMISSION=basic?vec3(0.):glow;
 }

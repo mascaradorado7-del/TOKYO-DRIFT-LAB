@@ -152,3 +152,9 @@ Em Linux x86-64, Godot 4.7.2, simulação Jolt a 120 Hz, a rodada após ajustar 
 ## 0.8 • áudio do S15
 
 [Ensaio do porto](docs/qa-v08/audio/) em Godot 4.7.2, Linux x86-64, Jolt 120 Hz, áudio a 22.050 Hz. Nos mesmos 480 pontos do percurso, a versão 0f1d83a e a integração modular produziram CSV idêntico. A marcha lenta estabilizou a 850 rpm. A segunda marcha entrou no passo 621. Houve desaceleração com torque negativo e 8,48 s com ângulo de deriva acima de 10° e velocidade maior que 4 m/s. Pico digital de 0,706 sem recorte nas 352.800 amostras. O ensaio de cena com Mesa llvmpipe encontrou sete bancos carregados e três emissores ativos. O modo de duas fontes foi exercitado na máquina Linux. Faltam medições acústicas no carro real e de desempenho dos alto-falantes em Android físico.
+
+## 0.8 • Suave
+
+[25 verificações com imagem](docs/qa-v08/suave/godot.log) em Godot 4.7.2, Linux x86-64, OpenGL Compatibility por llvmpipe, 1152 × 648. O pneu registrou piso molhado no modo Suave, com chuva invisível. Atuaram os painéis e a deformação dianteira. O teste de alternância devolveu névoa e reflexos ao Alto. O filtro de partículas preservou fragmentos e faíscas. A comparação de chamadas de desenho é específica dessa câmera e não equivale a taxa de quadros.
+
+[Regressão sem janela](docs/qa-v08/suave/headless.log) com as mesmas 68 métricas do S15 e o mesmo plano de colisões. Em execução acelerada simultânea à gravação do porto, o Jolt aguardou espaço na fila de tarefas. As verificações passaram.

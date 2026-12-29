@@ -19,7 +19,12 @@ func title()->String:
 func settings(category:int)->Array:
 	var d=app.driver
 	match category:
-		0:return [["quality","Qualidade",["Baixo","Médio","Alto"][h.quality]],["damage","Destruição visual",["Mecânica","Deformação","Completa"][h.destruction]],["shadow","Sombras",on(app.city.sun and app.city.sun.shadow_enabled)],["glow","Brilho neon",on(app.city.environment.glow_enabled)]]
+		0:
+			var rows:=[["quality","Qualidade",h.QUALITY_NAMES[h.quality]],["damage","Destruição visual",["Mecânica","Deformação","Completa"][h.destruction]]]
+			if h.quality!=h.SMOOTH:
+				rows.append(["shadow","Sombras",on(app.city.sun and app.city.sun.shadow_enabled)])
+				rows.append(["glow","Brilho neon",on(app.city.environment.glow_enabled)])
+			return rows
 		1:return [["mute","Som",on(h.sound)],["louder","Volume +","%d%%"%roundi(app.volume*100)],["quieter","Volume −",""],["maxvol","Restaurar","100%"]]
 		2:return [["auto","Troca automática",on(d.automatic)],["assist","Embreagem assistida",on(d.assist)],["abs","ABS",on(app.car.abs_enabled)],["tc","Controle de tração",on(d.tc)],["touch","Botões de toque",on(d.touch)],["layout_edit","Editar botões","Toque"],["help","Comandos","Teclado e gamepad"]]
 		3:return [["telemetry","Telemetria veicular",on(h.telemetry)],["detail","Página", "Tração" if h.detail else "Suspensão"],["minimal","HUD mínimo",on(h.minimal)]]

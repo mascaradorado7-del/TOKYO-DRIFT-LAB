@@ -60,3 +60,7 @@ Nas lojas Yokaze, chegue perto de uma das quatro araras e pressione **F** ou o b
 ### Som automotivo
 
 O perfil [SR20DET](docs/audio.md) usa efeitos sintéticos próprios. A carga, o giro, a marcha, a pressão de turbo simulada e os pneus mudam o som em tempo real. A troca de componentes na oficina atualiza os perfis.
+
+### Gráficos • Suave
+
+Em Configurações → Gráficos → Qualidade, avance após Alto para ativar **Suave**. A cidade usa luz neutra, sem névoa, chuva visível, reflexos no asfalto, brilho, sombras, fumaça ou marcas de pneu. A chuva ainda afeta a pista e o carro. Sinais, portas, suspensão, danos e fragmentos permanecem ativos. A opção de destruição é independente. [Veja o mesmo local nos dois modos](screenshots/v08/suave/).

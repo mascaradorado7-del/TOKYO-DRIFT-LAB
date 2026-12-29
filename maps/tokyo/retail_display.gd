@@ -132,6 +132,8 @@ func configure(plan)->void:
 
 func level(value:int)->void:
 	quality=value
+	if value==0:
+		for lamp in lights:lamp.visible=false
 	_last=Vector3.INF
 	for node in displays:node.visibility_range_end=[38.,56.,74.][value]
 

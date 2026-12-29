@@ -165,7 +165,7 @@ func _preferences()->void:
 	driver.assist=c.get("assist",driver.assist)
 	driver.automatic=c.get("auto",driver.automatic)
 	driver.tc=c.get("tc",false)
-	hud.quality=c.get("quality",hud.quality)
+	hud.quality=int(c.get("quality",hud.quality))
 	hud.destruction=c.get("damage",hud.destruction)
 	hud.minimal=c.get("minimal",false)
 	hud.custom=c.get("buttons",{})
@@ -226,11 +226,12 @@ func _spawn(force_place:=Vector3.INF)->void:
 	car.power.rpm=0
 	rig=Rig.new()
 	rig.name="Nissan_Silvia_S15"
-	rig.quality=hud.quality
+	rig.quality=1 if hud.quality==Hud.SMOOTH else hud.quality
 	car.add_child(rig)
 	parts=Equipment.new()
 	car.add_child(parts)
 	parts.attach(car,rig)
+	parts.basic=hud.quality==Hud.SMOOTH
 	if not loan:
 		parts.fuel=entry.fuel
 		parts.install(entry.mods)
@@ -296,13 +297,17 @@ func _service(stage:String,_id:int,event:Dictionary)->void:
 		hud.notice("Guincho chegou ao depósito")
 
 func _quality()->void:
-	var q:=hud.quality
-	rig.quality=q
+	var q:=hud.budget
+	var basic:=hud.quality==Hud.SMOOTH
+	rig.quality=1 if basic else q
+	parts.basic=basic
+	camera.set_cull_mask_value(19,not basic)
+	effects.collisions_only=basic
 	var view:=get_viewport()
 	view.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][q]
-	view.scaling_3d_scale=[.74,.87,1.0][q]
+	view.scaling_3d_scale=(.87 if OS.has_feature("mobile") else 1.) if basic else [.74,.87,1.0][q]
 	view.mesh_lod_threshold=[4.,2.,1.][q]
-	city.quality_level(q)
+	city.quality_level(hud.quality)
 	crowd.cap=[8,15,23][q]
 	effects.limit=[48,96,160][q]
 
@@ -708,14 +713,15 @@ func action(id:String)->void:
 			rig.show_cutaway(not rig.cutaway)
 			hud.cutaway=rig.cutaway
 		"quality":
-			hud.quality=(hud.quality+1)%3
+			hud.quality=(hud.quality+1)%Hud.QUALITY_NAMES.size()
 			_quality()
 		"damage":
 			hud.destruction=(hud.destruction+1)%3
 			crash.level=hud.destruction
 		"shadow":
-			if city.sun:city.sun.shadow_enabled=not city.sun.shadow_enabled
-		"glow":city.environment.glow_enabled=not city.environment.glow_enabled
+			if city.sun and hud.quality!=Hud.SMOOTH:city.sun.shadow_enabled=not city.sun.shadow_enabled
+		"glow":
+			if hud.quality!=Hud.SMOOTH:city.environment.glow_enabled=not city.environment.glow_enabled
 		"mute","louder","quieter","maxvol":
 			if verb=="mute":hud.sound=not hud.sound
 			elif verb=="maxvol":volume=1.
