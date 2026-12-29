@@ -5,7 +5,17 @@ const Server=preload("res://net/server.gd")
 const Client=preload("res://net/client.gd")
 const Channel=Server.Channel
 const Actor=Server.Actor
-var suite_port:=30500+OS.get_process_id()%24400
+var suite_port:=_local_port()
+
+# Ask the OS for an unused UDP port. PID-based choices sometimes conflict
+# with outgoing connections on the same runner.
+func _local_port()->int:
+	var probe:=PacketPeerUDP.new()
+	if probe.bind(0,"127.0.0.1")!=OK:return -1
+	var selected:=probe.get_local_port()
+	probe.close()
+	return selected
+
 var server:=Server.new()
 var clients:=[]
 var checks:=0

@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 51343 version=6 districts=4
+OK Dois clientes de condução
+OK Dois test-drives simultâneos
+OK Saída da loja em vagas separadas 3.09999847412109
+OK Cada condutor recebe ambos os carros na loja
+OK Os dois corpos permanecem separados no terminal 4.216796875
+OK Impulso angular e avarias após contato deslocado [3.98615300655365, 0.0, 0.0]
+OK Eventos físicos de ambos entregues aos dois clientes [[327313.40147144, 327313.216652322], [327313.40147144, 327313.216652322]]
+FAIL Energia distribuída dentro do orçamento cinético em joules [654626.618123762, 178560.0]
+OK Nenhuma infração urbana na pista
+OK Lataria, suspensão e alinhamento sincronizados
+OK Frenagem de ambos após contato [0.00124092365149, 0.00093888066476]
+OK Primeiro condutor usa a vaga de reposição
+OK Segundo condutor não pode sobrepor o veículo
+OK Saída segura, freio de estacionamento e dano mantido
+OK Reentrada no mesmo veículo
+OK Reconexão recupera os dois carros e os danos
+OK Veículo em repouso recebe impulso real 6.49755048751831
+FAIL Choque traseiro respeita a massa reduzida e replica os danos [151343.656369014, 44640.0]
+18 checks / 2 failures

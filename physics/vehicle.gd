@@ -94,6 +94,17 @@ func _contacts(state: PhysicsDirectBodyState3D) -> void:
 		# Jolt handles the actual impulse and restitution. Estimate absorbed work once per zone.
 		var impulse := state.get_contact_impulse(i).length()
 		var energy := 0.5 * closing * maxf(impulse, closing / inv_mass)
+		# Another dynamic body can move and rotate too. Estimate the
+		# normal work of the pair, then allocate this body's share only.
+		# Do not reapply an impulse. Jolt already solved the contact.
+		var other := state.get_contact_collider_object(i) as RigidBody3D
+		if other and not other.freeze:
+			var center := other.global_transform * other.center_of_mass
+			var lever := state.get_contact_collider_position(i) - center
+			var other_axis := lever.cross(normal)
+			var other_inv := 1.0 / other.mass + other_axis.dot(other.get_inverse_inertia_tensor() * other_axis)
+			var pair_work := 0.5 * closing * closing / (inv_mass + other_inv)
+			energy = pair_work * other.mass / (mass + other.mass)
 		if energy > best:
 			best = energy
 			where = pose.affine_inverse() * p

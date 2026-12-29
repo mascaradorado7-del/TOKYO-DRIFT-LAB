@@ -111,3 +111,16 @@ Na revisão social 48d0ab1, os três APKs gerados passaram em apksigner com v2 e
 Os 68 registros de resultados físicos coincidiram linha por linha antes e depois da separação de colisores, inclusive os 25.800 valores com e sem malha. Um primeiro arranjo com as formas no corpo do piso alterava dígitos de ponto flutuante na aterrissagem e foi descartado. A execução final de `bash tools/test.sh` passou em 387 verificações de 14 suítes. O tempo por passo inclui a concorrência com um emulador e não caracteriza um telefone.
 
 Três asserções sociais dependiam da chegada de um único pacote de voz em canal com perda permitida. A prova passou a enviar sequências de amostras sintéticas e verifica o descarte de um pacote atrasado após a mudança da chamada também no receptor. Três repetições adicionais de 40 verificações passaram. Houve aviso de esgotamento de tarefas Jolt em uma execução acelerada anterior e nenhum aviso equivalente na rodada final. Nenhum microfone ou voz real foi usado.
+
+## Cidade 0.6 • dois condutores em Jolt
+
+[Antes e depois](docs/qa-v06/condutores). Linux x86-64, Godot 4.7.2 sem tela, Jolt a 120 Hz. A suíte `godot --headless --fixed-fps 120 -s tests/motoring_suite.gd` inicia o servidor e dois pares ENet em Tōto Motors. Os pedidos de teste saem juntos. A autoridade posiciona os dois veículos no terminal para ensaiar impactos reprodutíveis. Os clientes controlam os pedais e recebem os estados de cada carro. Verificamos vagas separadas, rotação após contato deslocado, carro parado recebendo impulso, dano e alinhamento remotos, frenagem, ausência de infrações na pista, bloqueio de reposição em espaço ocupado, saída, reentrada e retomada da sessão.
+
+Dois limites de energia falharam em 371a15f. A estimativa tratava o outro S15 como uma parede para cada participante. Para o choque entre corpos dinâmicos, o custo de deformação agora usa a massa efetiva normal do par, inclui os dois braços de alavanca e reparte o trabalho estimado em proporção à massa do outro corpo. O impulso continua a cargo do Jolt. O limite é a energia cinética inicial no referencial do centro de massa, sem energia rotacional inicial. A deformação é uma aproximação por zona e não uma calibração experimental de rigidez estrutural.
+
+| Encontro no terminal | Orçamento do par | Estimativa anterior | Estimativa corrigida |
+|---|---:|---:|---:|
+| Frente deslocada 46 cm, 12 m/s por carro | 178.560 J | 654.627 J | 141.031 J |
+| Traseira a 12 m/s, alvo livre em repouso | 44.640 J | 151.344 J | 33.285 J |
+
+18/18 no ensaio de condutores. A soma dos picos de guinada no primeiro choque ficou em 3,986 rad/s antes e depois. As 68 linhas de resultados do S15 em condução individual, impactos em corpos estáticos e valoração das molas permaneceram idênticas. A rodada total passou em 405 verificações de 15 suítes. Jolt emitiu um aviso de fila de tarefas cheia durante a execução acelerada da suíte física com o emulador em paralelo. Um ensaio inicial também encontrou uma porta indisponível. A seleção de porta das suítes ENet agora consulta o sistema operacional.
