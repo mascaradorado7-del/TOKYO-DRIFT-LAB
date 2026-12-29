@@ -1,5 +1,6 @@
 ## Authoritative state of an occupant in the shared city.
 extends RefCounted
+const VehicleCodec=preload("res://net/vehicle_codec.gd")
 const Codec=preload("res://net/codec.gd")
 const Account=preload("res://economy/account.gd")
 const Plan=preload("res://maps/tokyo/plan.gd")
@@ -49,6 +50,8 @@ var passenger:=false
 var taxi_pos:=Vector3.ZERO
 var net_state:=PackedByteArray()
 var veh_state:=PackedFloat32Array()
+var remote_state:=PackedByteArray()
+var sent_cars:=false
 var status:=""
 signal notify(who:int,reason:String)
 signal collision(who:int,point:Vector3,normal:Vector3,energy:float)
@@ -417,6 +420,7 @@ func capture()->void:
 	var speed:=car.speed if driving else walker.velocity.length()
 	net_state=Codec.encode(uid,p,car.rotation.y if driving else walker.rotation.y,speed,account.base,int(driving)+2*int(seated)+4*int(passenger),inventory_version)
 	veh_state.clear()
+	remote_state.clear()
 	if not car:return
 	var t:=car.global_transform
 	var q:=t.basis.get_rotation_quaternion()
@@ -427,3 +431,4 @@ func capture()->void:
 	veh_state=PackedFloat32Array([uid,t.origin.x,t.origin.y,t.origin.z,q.x,q.y,q.z,q.w,v.x,v.y,v.z,w.x,w.y,w.z,e.gear,e.rpm,e.torque,e.boost,int(e.running),car.rack,parts.fuel,parts.indicator,car.brake,car.hand,d.engine,d.body,d.radiator,d.glass,d.gearbox,d.brakes,d.rubber,car.drift_angle])
 	for tire in car.wheels:
 		veh_state.append_array(PackedFloat32Array([tire.compression,tire.spin,tire.angle,tire.steer,tire.slip,tire.alpha,d.suspension[tire.id],d.alignment[tire.id]]))
+	remote_state=VehicleCodec.encode(veh_state)

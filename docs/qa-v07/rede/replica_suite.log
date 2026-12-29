@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 49880 version=7 districts=4
+OK Quatorze condutores ativos no terminal 14
+OK Estado próprio e dez carros mais próximos 11
+OK Seleção por distância também no extremo oposto
+OK Pacote de veículos inteiro abaixo do limite 1296
+OK Dados do condutor intactos e vizinho em 100 bytes
+OK Ré, seta, operação, giro, torque e tanque
+OK Lataria, vidro, suspensão e alinhamento
+OK Rotação, posição e deslizamento do pneu
+OK Recusa de vetor incompleto
+OK Recusa de excesso de réplicas
+OK Desembarque para o ensaio de interesse espacial
+OK Veículo estacionado permanece perto do observador
+OK Observador volta a pé
+OK Sem estados de carro residuais na outra ponta da cidade
+14 checks / 0 failures

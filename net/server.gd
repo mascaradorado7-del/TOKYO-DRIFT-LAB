@@ -294,7 +294,7 @@ func _state_frame(a:Actor)->void:
 	var people:=PackedByteArray()
 	var shown:={}
 	var cell:=_bin(origin)
-	var cars:=PackedFloat32Array()
+	var cars:=PackedByteArray()
 	for x in range(-1,2):
 		for y in range(-1,2):
 			var group:Array=_districts.get(cell+Vector2i(x,y),[])
@@ -305,13 +305,31 @@ func _state_frame(a:Actor)->void:
 				if a.neighborhood.get(b.uid,-1)!=b.inventory_version and (b.inventory_version>1 or not b.account.equipped.is_empty() or not b.account.vehicle().get("mods",{}).is_empty()):
 					channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{})])
 				people.append_array(b.net_state)
-	a.neighborhood=shown
-	# Parked vehicles have a different area of interest from their owners.
+	# Match the maximum visual vehicle pool. The local authoritative
+	# state is always included and never quantized. Parked vehicles are
+	# relevant by their own position, independent of the owner.
+	var ranked:=PackedInt64Array()
 	for b:Actor in accounts.values():
-		if b.car and (a==b or b.car.position.distance_squared_to(origin)<INTEREST*INTEREST):
-			cars.append_array(b.veh_state)
+		if not b.car or a==b:continue
+		var distance:=b.car.position.distance_squared_to(origin)
+		if distance<INTEREST*INTEREST:
+			ranked.append((roundi(distance*1000.)<<20)|b.uid)
+	ranked.sort()
+	for i in mini(Actor.VehicleCodec.REMOTE_LIMIT,ranked.size()):
+		var b:Actor=accounts[ranked[i]&1048575]
+		cars.append_array(b.remote_state)
+		if not shown.has(b.uid):
+			if a.neighborhood.get(b.uid,-1)!=b.inventory_version and not b.account.vehicle().get("mods",{}).is_empty():
+				channel.send(a.client,[Channel.STYLE,b.uid,b.account.equipped,b.account.vehicle().get("mods",{})])
+			shown[b.uid]=b.inventory_version
+	a.neighborhood=shown
 	channel.send(a.client,[Channel.FRAME,ticks,a.last_input,clock.seconds,clock.wet,people,by_peer.size(),a.score,a.combo,clock.override],1)
-	if not cars.is_empty():channel.send(a.client,[Channel.VEHICLES,ticks,cars],2)
+	if not cars.is_empty() or not a.veh_state.is_empty():
+		channel.send(a.client,[Channel.VEHICLES,ticks,a.veh_state,cars],2)
+		a.sent_cars=true
+	elif a.sent_cars:
+		channel.send(a.client,[Channel.VEHICLES,ticks,a.veh_state,cars])
+		a.sent_cars=false
 	snapshot_count+=1
 
 func _city_frame(a:Actor)->void:

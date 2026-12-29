@@ -9,3 +9,4 @@
 - 0.6 • Registro de imóveis e de exposição por estabelecimento, propostas locais, liquidação recuperável no servidor, baia de inspeção do S15 e isolamento das portas dos ensaios ENet.
 - 0.6 • Colisores para 844 suportes do mobiliário urbano, comparação de física antes e depois e filtro de áudio atrasado no receptor.
 - 0.6 • Corrige a dupla contabilização de energia em colisões entre veículos. Ensaia dois condutores com danos e reconexão no mesmo terminal.
+- 0.7 • Protocolo local 7, ordem de relevância dos carros, compressão das réplicas, ensaio de largada simultânea e verificação de carga com condutores na cidade.

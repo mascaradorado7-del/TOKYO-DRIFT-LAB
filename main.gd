@@ -136,7 +136,7 @@ func _ready()->void:
 		hud.show_page("create")
 	elif account.work!="":_guide_job()
 	else:hud.notice("N  •  Abra o celular para traçar uma rota")
-	print("TOKYO_READY 06 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
+	print("TOKYO_READY 07 | ",Car.S.MASS," kg | ",Engine.physics_ticks_per_second," Hz | ",OS.get_name()," | ",Time.get_ticks_msec()-start," ms")
 
 func _profile()->void:
 	if temporary:

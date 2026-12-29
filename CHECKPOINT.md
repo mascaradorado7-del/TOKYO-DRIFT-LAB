@@ -9,3 +9,9 @@ O protocolo 6 integra net/social.gd, net/phone.gd, audio/voice.gd e world/catalo
 A negociação foi integrada e testada na cidade. Ver [procedimento](docs/negociacao.md), [ensaios](TEST_RESULTS.md) e [relatos](BUGS.md). A carga de 300 s com 100 conexões a pé terminou. A regressão de postes foi reproduzida em bed2afa e corrigida. A última rodada passou em 387 verificações, incluindo os três tipos de suporte. Nenhum parâmetro do S15 mudou.
 
 O ensaio em tests/motoring_suite.gd passou com dois condutores no mesmo terminal. Os dados de energia evidenciaram dupla contagem de danos, corrigida sem alterar a resolução dos impulsos. A nova rodada passou em 405 verificações. Após a exportação de 0.6, medir a carga progressiva com motoristas em tests/load_city.gd, revisar assistência a pedestres e completar as visitas às lojas. Manter as malhas atuais dos personagens, o servidor em 127.0.0.1, o táxi como único modelo novo de veículo e a abertura comercial adiada.
+
+## 0.7 • rede e próximos sistemas
+
+Os testes de condução em grupo em tests/driver_city.gd e tests/port_driver.gd usam os quatro setores. 419 verificações e o teste com três processos passaram. Servidor de teste sem emulador sustentou o patamar de 40 carros na rodada curta. O de 70 precisa de otimização. Usar os [procedimentos de reprodução](docs/multiplayer.md). Essa versão de rede exige protocolo 7 de ambos os lados.
+
+Próximo trabalho em world/crowd.gd e world/dispatch.gd. Tornar o percurso de compra observável até a saída, acompanhar o atendimento de pedestres, manter compatibilidade com os clientes remotos e preservar os resultados de condução do S15. O [vídeo de drift em qualidade alta](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/blob/e345919/TOKYO-DRIFT-S15-Alto.mp4?raw=true) foi gravado com a versão de trabalho do protocolo 7, antes dessas alterações urbanas.

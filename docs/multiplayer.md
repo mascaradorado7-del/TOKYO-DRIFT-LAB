@@ -53,3 +53,21 @@ bash tools/load_city.sh /tmp/duas-vias 36 2,70,0.12,70,0.12
 ```
 
 A sequência de carga acima recebe quantidade de clientes, atraso de envio em milissegundos, probabilidade de descarte no envio, atraso de retorno e probabilidade de descarte no retorno. Os dois últimos parâmetros são opcionais e só são aplicados no servidor efêmero. O atraso afeta todos os canais. O descarte simulado atinge os canais transitórios. O primeiro estado dos controles, mudanças de acionamento e uma amostra a cada dez seguem no canal confiável. O servidor escolhe a amostra mais recente de cada jogador uma vez por passo de física.
+
+## Protocolo 7 • veículos
+
+Os dois lados da sessão precisam da mesma versão. O primeiro bloco é o carro do destinatário com 64 números de ponto flutuante de 32 bits, sem perda adicional. Em seguida vêm até dez vizinhos em ordem de distância, com desempate por UID. O limite acompanha o maior número de réplicas detalhadas exibidas pelo cliente. O servidor considera a posição do veículo mesmo quando o proprietário estiver longe. O novo vetor vazio sai pelo canal confiável quando o último veículo deixa a região.
+
+Cada réplica visual usa 100 bytes em net/vehicle_codec.gd. A posição tem os mesmos passos da codificação de pedestres e o curso das rodas usa milímetros. A orientação tem quatro componentes de 16 bits e cada roda ocupa 12 bytes. A simulação de forças continua usando os dados completos do servidor. Em áreas muito densas, os carros além dos dez primeiros podem sumir da imagem mesmo continuando no servidor. Os modos gráficos inferiores desenham menos carros. Esta limitação ainda exige tratamento antes de uma competição pública.
+
+### Ensaio com condutores
+
+```sh
+bash tools/load_city.sh /tmp/pista 15 --drivers 2 5 10 20 40 70 100
+bash tools/export_driver_server.sh /tmp/autoridade.x86_64
+TOKYO_DRIVER_SERVER=/tmp/autoridade.x86_64 bash tools/load_city.sh /tmp/pista-release 15 --drivers 2 20 40 70 100
+```
+
+A entrada de teste tests/driver_city.tscn monta o servidor real da cidade com registro efêmero. O servidor coloca os test-drives sobre círculos concêntricos dentro do Terminal 06. Os condutores em outro processo usam os estados que receberam por ENet para calcular esterço, embreagem, acelerador e freio. Os controles são liberados depois da primeira atualização de todos. Não existe uma rota de teleporte exposta ao cliente. O executável de teste deve permanecer separado dos pacotes de jogo.
+
+Usar pelo menos dez segundos por patamar. Além dos critérios de caminhada, cada cliente precisa receber pelo menos oito amostras do veículo por segundo. Todos os condutores têm de atingir 1 m/s e permanecer em movimento em pelo menos 85 de cada 100 amostras depois de 420 passos. O ensaio falha se a lataria sofrer dano ou se o erro de raio ultrapassar 1,4 m. A largura de banda é a soma dos dados de aplicação dos clientes, sem cabeçalhos do transporte.

@@ -1,5 +1,6 @@
 ## Visual clients and load clients use precisely this link and protocol.
 extends RefCounted
+const VehicleCodec=preload("res://net/vehicle_codec.gd")
 const Codec=preload("res://net/codec.gd")
 const Channel=preload("res://net/channel.gd")
 static var INITIAL:=PackedFloat32Array([0,0,0,0,0,0,0,0,1,0,0,1])
@@ -127,7 +128,7 @@ func _receive(id:int,p:Array)->void:
 		Channel.VEHICLES:
 			if last_cars>=p[1]:return
 			last_cars=p[1]
-			vehicles=p[2]
+			vehicles=VehicleCodec.decode(p[2],p[3])
 		Channel.CROWD:
 			if last_crowd>=p[1]:return
 			last_crowd=p[1]

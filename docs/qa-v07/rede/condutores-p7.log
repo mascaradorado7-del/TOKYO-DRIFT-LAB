@@ -1,0 +1,24 @@
+LOAD server one_way_ms=0 simulated_loss=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LOAD clients=20 duration=15 one_way_ms=0 simulated_loss=0.0
+LOAD ready_ms=748 server_players=20
+LOAD elapsed_ms=15003 recv_avg_hz=14.70 recv_min_hz=14.26 tick_hz=117.84 down_kBps=490.4 up_kBps=42.4 max_rtt_ms=25 dropped=0 peers=20
+LOAD vehicles=20 min_vehicle_hz=14.00 drivers_moving=20 min_motion=1.000 max_lane_error_m=0.24 damaged=0
+LOAD END OK
+LOAD server one_way_ms=0 simulated_loss=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LOAD clients=40 duration=15 one_way_ms=0 simulated_loss=0.0
+LOAD ready_ms=1665 server_players=40
+LOAD elapsed_ms=15007 recv_avg_hz=14.25 recv_min_hz=14.06 tick_hz=114.08 down_kBps=1090.7 up_kBps=84.1 max_rtt_ms=180 dropped=0 peers=40
+LOAD vehicles=40 min_vehicle_hz=13.99 drivers_moving=40 min_motion=1.000 max_lane_error_m=0.24 damaged=0
+LOAD END OK
+LOAD server one_way_ms=0 simulated_loss=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LOAD clients=70 duration=15 one_way_ms=0 simulated_loss=0.0
+LOAD ready_ms=2763 server_players=70
+LOAD elapsed_ms=15006 recv_avg_hz=6.71 recv_min_hz=5.93 tick_hz=53.85 down_kBps=1067.6 up_kBps=151.2 max_rtt_ms=379 dropped=0 peers=70
+LOAD vehicles=70 min_vehicle_hz=5.80 drivers_moving=70 min_motion=1.000 max_lane_error_m=0.26 damaged=0
+LOAD END FAIL
