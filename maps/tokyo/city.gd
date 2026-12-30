@@ -25,6 +25,9 @@ const CELL:=112.
 var _cells:={}
 var _resident:={}
 var _pending := []
+const LOAD_PER_FRAME:=2
+const CACHE_LIMIT:=8
+var _recent:={}
 var architecture := ShaderMaterial.new()
 var ground := ShaderMaterial.new()
 var sun: DirectionalLight3D
@@ -188,7 +191,11 @@ static func _bounds(data:PackedFloat32Array)->AABB:
 		high=high.max(center+half)
 	return AABB(low,high-low).grow(.01)
 
-func _load_chunk(c: Array) -> void:
+func _read_mesh(c:Array)->MultiMesh:
+	if _recent.has(c[3]):
+		var cached:MultiMesh=_recent[c[3]]
+		_recent.erase(c[3])
+		return cached
 	var model:=MultiMesh.new()
 	model.transform_format=MultiMesh.TRANSFORM_3D
 	model.use_colors=true
@@ -199,6 +206,10 @@ func _load_chunk(c: Array) -> void:
 	var data:=_blocks.get_buffer(int(c[4])*STRIDE*4).to_float32_array()
 	model.custom_aabb=_bounds(data)
 	model.buffer=data
+	return model
+
+func _load_chunk(c: Array) -> void:
+	var model:=_read_mesh(c)
 	var batch:=MultiMeshInstance3D.new()
 	batch.multimesh=model
 	batch.name="Quadra_%d_%d_%d"%[c[0],c[1],c[2]]
@@ -237,13 +248,16 @@ func stream(p: Vector3, immediate:=false) -> void:
 				var node:MultiMeshInstance3D=active[c[3]]
 				node.visible=dist<=radius+(DRAW_MARGIN if node.visible else 0.)
 			if dist>radius+KEEP_MARGIN and active.has(c[3]):
+				if CACHE_LIMIT>0:
+					if _recent.size()>=CACHE_LIMIT:_recent.erase(_recent.keys()[0])
+					_recent[c[3]]=active[c[3]].multimesh
 				active[c[3]].queue_free()
 				active.erase(c[3])
 				_resident.erase(c[3])
 			if dist<=radius and not active.has(c[3]):
 				_pending.append([dist,c])
 		_pending.sort_custom(func(a,b):return a[0]>b[0])
-	for i in (_pending.size() if immediate else mini(_pending.size(),2)):
+	for i in (_pending.size() if immediate else mini(_pending.size(),LOAD_PER_FRAME)):
 		_load_chunk(_pending.pop_back()[1])
 
 func quality_level(q: int) -> void:
