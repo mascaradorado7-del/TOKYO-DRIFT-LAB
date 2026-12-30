@@ -163,6 +163,22 @@ func _visuals() -> void:
 	_setup_rain()
 	quality_level(quality)
 
+# Unit boxes, row-major Transform3D + color + shader data.
+# Keep the bounds in batch space so all cameras can cull independently.
+const STRIDE:=20
+static func _bounds(data:PackedFloat32Array)->AABB:
+	var low:=Vector3.INF
+	var high:=-Vector3.INF
+	for i in range(0,data.size(),STRIDE):
+		var center:=Vector3(data[i+3],data[i+7],data[i+11])
+		var half:=Vector3(
+			absf(data[i])+absf(data[i+1])+absf(data[i+2]),
+			absf(data[i+4])+absf(data[i+5])+absf(data[i+6]),
+			absf(data[i+8])+absf(data[i+9])+absf(data[i+10]))*.5
+		low=low.min(center-half)
+		high=high.max(center+half)
+	return AABB(low,high-low).grow(.01)
+
 func _load_chunk(c: Array) -> void:
 	var model:=MultiMesh.new()
 	model.transform_format=MultiMesh.TRANSFORM_3D
@@ -171,7 +187,9 @@ func _load_chunk(c: Array) -> void:
 	model.mesh=_box
 	model.instance_count=int(c[4])
 	_blocks.seek(int(c[3]))
-	model.buffer=_blocks.get_buffer(int(c[4])*80).to_float32_array()
+	var data:=_blocks.get_buffer(int(c[4])*STRIDE*4).to_float32_array()
+	model.custom_aabb=_bounds(data)
+	model.buffer=data
 	var batch:=MultiMeshInstance3D.new()
 	batch.multimesh=model
 	batch.name="Quadra_%d_%d_%d"%[c[0],c[1],c[2]]
