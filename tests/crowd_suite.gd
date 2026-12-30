@@ -70,7 +70,11 @@ func run()->void:
 	c.advance(.1,5.,11.,0.,at,at,6.,[],false)
 	check(c.residents[0].sick>0 and not c.residents[0].visible and c.residents[1].state=="assist","Registro sem exposição e reação de testemunha")
 	check(app.account.fines>0 and app.services.records.size()==1 and app.services.records[0].kind=="rescue","Ocorrência gera socorro e débito")
-	for i in 330:c.advance(.1,6.+i*.1,11.,0.,at,far,0.,[],true)
+	for i in 1550:
+		c.advance(.1,6.+i*.1,11.,0.,at,far,0.,[],true)
+		app.services.advance(.1)
+		if i==60:check(c.residents[0].visible and c.residents[0].sick>0. and c.residents[1].state=="assist","Atendimento e testemunha aguardam a equipe")
+		if app.services.records[0].state=="done":break
 	check(c.residents[0].sick<=0 and c.residents[0].state=="home","Recuperação em residência")
 	var d:=app.services
 	d.service.connect(func(stage:String,id:int,_data:Dictionary):events.append([stage,id]))

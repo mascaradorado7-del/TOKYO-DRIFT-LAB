@@ -178,3 +178,9 @@ Em Linux com Godot 4.7.2, [47 verificações de frota](docs/qa-v08/frota/reto.lo
 ### 0.8 • HUMAN
 
 Em Linux, Godot 4.7.2, 120 Hz, [653 verificações em 27 suítes](docs/qa-v08/human/regressao.log) passaram. [Personagens e balcão](docs/qa-v08/human/wardrobe_suite.log) e [11 verificações de rede](docs/qa-v08/human/wardrobe_net_suite.log) incluíram as duas bases, preços, recusa por saldo insuficiente, persistência da roupa em viagem e comunicação do visual. O ensaio separado com [três processos locais](docs/qa-v08/human/tres-processos.log) passou. [Comparação com b5fad65](docs/qa-v08/human/physics-match.log) sem diferença nos 68 resultados do S15 e na planta da cidade. [Capturas em Alto](docs/human.md) em Mesa llvmpipe com o jogo executando. Android físico pendente.
+
+## 0.8 • assistência e circulação
+
+Em 684217c, no cruzamento de (65, −112), o morador ficou invisível até o fim do atendimento e a testemunha saiu em 4,59 s. Repetindo a mesma aproximação, o contato ficou coerente com a frente do carro, a 2,266 m do centro. Houve uma pausa de 0,65 s e o morador reapareceu em segurança na calçada. A testemunha permaneceu até o fim do chamado aos 24,5 s. Houve um único débito de F$ 28. A equipe continua sendo representada por um estado e uma rota. A [captura do jogo](screenshots/v08/urb02/apoio.png) mostra a espera.
+
+Rodar `godot --headless --fixed-fps 120 -s tests/assistance_probe.gd` em Linux com Godot 4.7.2. Com janela, passar `-- /tmp/apoio` para capturar a cena. O teste com dois clientes simulou indisponibilidade prolongada de atendimento e o encerramento de outro chamado. Em duas direções, obstáculos nos passeios incluíram três tipos de suportes e um carro parado. Houve espera e retomada na travessia. Isso não garante toda combinação de obstáculos ou pedestres. [Registros](docs/qa-v08/urb02) de 677 verificações em 29 suítes, rede em três processos e igualdade de 68 resultados do S15 e da planta com 684217c.

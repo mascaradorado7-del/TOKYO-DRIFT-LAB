@@ -24,6 +24,24 @@ var driving:=false
 var steering:=0.
 var carrying:=false
 var chatting:=false
+var _aid_label:Label3D
+var receiving_help:=false:
+	set(v):
+		receiving_help=v
+		if v and not _aid_label:
+			_aid_label=Label3D.new()
+			_aid_label.font=preload("res://ui/InterVariable.ttf")
+			_aid_label.font_size=32
+			_aid_label.text="+  Atendimento"
+			_aid_label.modulate=Color("83ffe2")
+			_aid_label.outline_size=9
+			_aid_label.outline_modulate=Color("141428")
+			_aid_label.position.y=2.035
+			_aid_label.pixel_size=.0043
+			_aid_label.visibility_range_end=30.
+			_aid_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			add_child(_aid_label)
+		if _aid_label:_aid_label.visible=v
 var build:=0
 var _variation:=-1
 var _head:BoneAttachment3D

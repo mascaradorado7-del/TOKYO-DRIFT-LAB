@@ -295,11 +295,18 @@ func _impact(_p:Vector3,_direction:Vector3,energy:float,_zone:String)->void:
 
 func _contact(person:int,speed:float)->void:
 	if _passenger or driver.walking:return
-	if services.request("rescue",car.position,account.uid,3,str(person))<0:return
+	if _on_track():return
+	var ticket:=services.request("rescue",car.position,account.uid,3,str(person))
+	if not crowd.aid.begin(crowd.residents[person],ticket):return
 	account.fine(clampi(int(speed*510),2800,26000),"Ocorrência com pedestre")
 	hud.notice("Socorro solicitado • consulte as ocorrências")
 
 func _service(stage:String,_id:int,event:Dictionary)->void:
+	if event.kind=="rescue":
+		crowd.aid.service(stage,_id,event)
+		if stage=="treat":hud.notice("Equipe de socorro no local")
+		if stage=="done":hud.notice("Atendimento concluído")
+		return
 	if event.kind=="tow" and stage=="done":
 		if account.cars.has(event.subject):
 			account.cars[event.subject].transit=false
@@ -864,7 +871,7 @@ func _physics_process(dt:float)->void:
 	_age+=dt
 	_accident_delay=maxf(0.,_accident_delay-dt)
 	hud.opened=rig.open_panels
-	crowd.advance(dt,clock.seconds,clock.hour,clock.rain,location(),car.position,car.speed,transit.fleet,driver.walking or _passenger)
+	crowd.advance(dt,clock.seconds,clock.hour,clock.rain,location(),car.position,car.speed,transit.fleet,driver.walking or _passenger,car)
 	city.entrances(dt,clock.open,crowd.shops)
 	transit.pedestrians=crowd.contacts
 	transit.dispatch_tick(dt,clock.seconds,clock.rain,clock.traffic,location(),car.position)

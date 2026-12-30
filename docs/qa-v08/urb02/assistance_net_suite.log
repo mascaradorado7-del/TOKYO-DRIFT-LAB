@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 52041 version=8 districts=4
+OK Servidor registrou e chamou uma testemunha
+OK Chamado associado ao condutor e morador corretos
+OK Sem segundo chamado
+OK Um encerramento alheio não libera o morador
+OK Espera em área fora da faixa de circulação 8.48999786376953
+OK Dois clientes observam atendimento
+OK Uma única cobrança ao condutor
+OK Equipe da cidade em deslocamento
+OK Testemunha aguarda até a chegada 20.0999999999995
+OK Atraso não antecipa a recuperação
+OK Retorno à residência somente após conclusão
+OK Testemunha retoma a rotina
+OK Retirada nas duas réplicas
+13 checks / 0 failures

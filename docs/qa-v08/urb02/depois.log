@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 21 ms
+DISTANCE 2.266
+OBSERVATION 0.39 ["queued", false, "aid", "assist", 1]
+OBSERVATION 0.4 ["travel", false, "aid", "assist", 1]
+OBSERVATION 1.04 ["travel", true, "aid", "assist", 1]
+OBSERVATION 19.5 ["treat", true, "aid", "assist", 1]
+OBSERVATION 19.54 ["treat", true, "care", "assist", 1]
+OBSERVATION 24.5 ["done", false, "home", "walking", 1]
+EVENT true fines=2800 tickets=1

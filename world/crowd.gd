@@ -3,6 +3,10 @@
 extends Node3D
 const Plan=preload("res://maps/tokyo/plan.gd")
 const Visit=preload("res://world/shop_visit.gd")
+const Paths=preload("res://world/footpaths.gd")
+const Aid=preload("res://world/assistance.gd")
+var paths:=Paths.new()
+var aid:=Aid.new(self)
 const Avatar=preload("res://characters/avatar.gd")
 const ORIGINS=["home","apt1","apt2","apt3","villa"]
 const VISITS=["clothes","market","dealer","plaza","w1","north","cafe","industry","garden","waste","park"]
@@ -64,6 +68,8 @@ class Resident:
 	var last_visible:=false
 	var visible:=true
 	var journey:=0.
+	var side:=1.
+	var lock_time:=0.
 
 func configure(blueprint:Plan,draw:=true)->void:
 	plan=blueprint
@@ -195,14 +201,7 @@ func _next(p:Resident)->void:
 	_assign(p,key)
 
 func _travel(p:Resident,h:float,time:float,player:Vector3,car:Vector3,cars:Array,near:bool)->void:
-	if p.sick>0:
-		p.sick-=h
-		if p.sick<=0:
-			p.pos=plan.addresses[p.home].pos
-			p.last_segment=_sidewalk(plan.addresses[p.home])
-			p.goal=p.home
-			_arrive(p)
-		return
+	if aid.advance(p,h):return
 	p.gesture=maxf(0.,p.gesture-h)
 	if p.workplace:
 		p.workplace.work(p,h,time,_hour)
@@ -261,7 +260,13 @@ func _travel(p:Resident,h:float,time:float,player:Vector3,car:Vector3,cars:Array
 	p.speed=speed
 	p.journey+=h
 	p.heading=lerp_angle(p.heading,atan2(-dir.x,-dir.z),minf(1.,h*8.))
-	p.pos=p.pos.move_toward(target,speed*h)+nudge*h
+	var step:=p.pos.move_toward(target,speed*h)-p.pos+nudge*h
+	if near and is_inside_tree():
+		step=paths.step(get_world_3d().direct_space_state,p,step,target,h,crossing)
+		p.speed=step.length()/h
+		if step.length_squared()>.00001:
+			p.heading=lerp_angle(p.heading,atan2(-step.x,-step.z),minf(1.,h*9.))
+	p.pos+=step
 	if p.pos.distance_to(target)<.34:
 		if crossing:crossings+=1
 		p.next+=1
@@ -299,7 +304,7 @@ func _release(p:Resident)->void:
 		_pool.append(p.avatar)
 		p.avatar=null
 
-func advance(dt:float,time:float,hour:float,rain:float,focus:Vector3,car:Vector3,velocity:float,cars:Array,walking:bool)->void:
+func advance(dt:float,time:float,hour:float,rain:float,focus:Vector3,car:Vector3,velocity:float,cars:Array,walking:bool,body:RigidBody3D=null)->void:
 	_elapsed+=dt
 	if _elapsed<.05-.00001:return
 	var h:=_elapsed
@@ -327,16 +332,9 @@ func advance(dt:float,time:float,hour:float,rain:float,focus:Vector3,car:Vector3
 		p.bump=maxf(0,p.bump-delta)
 		_travel(p,delta,time,focus if walking else Vector3(5000,0,5000),car,cars,near)
 		if near and p.visible:
-			contacts.append(p.pos)
-			if not walking and velocity>2.6 and p.pos.distance_squared_to(car)<2.15:
-				p.sick=30.
-				p.visible=false
+			if not walking and velocity>2.6 and Aid.touches(p,car,body):
 				pedestrian_event.emit(p.id,velocity)
-				for j in _near:
-					var witness:Resident=residents[j]
-					if witness!=p and witness.pos.distance_to(p.pos)<7 and witness.visible:
-						witness.state="assist"
-						witness.timer=4.
+			if p.visible:contacts.append(p.pos)
 		if p.avatar:
 			if not p.visible:
 				_release(p)
@@ -350,5 +348,6 @@ func advance(dt:float,time:float,hour:float,rain:float,focus:Vector3,car:Vector3
 			p.avatar.gesture=p.gesture
 			p.avatar.seated=p.state=="seated"
 			p.avatar.carrying=p.bag
-			p.avatar.chatting=p.state in ["talk","assist"]
+			p.avatar.chatting=p.state in ["talk","assist","aid"]
+			p.avatar.receiving_help=p.sick>0.
 			p.avatar.pose(delta,p.speed)

@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Desvio de lamp 0 [true, true, 0.4920089840889, 0.56716632843018, 152, (9.570676, 0.0, -146.5153)]
+OK Desvio de lamp 1 [true, true, 0.50258475542068, 0.57736301422119, 149, (9.569283, 0.0, -137.4919)]
+OK Desvio de utility 0 [true, true, 0.4674080312252, 0.53792285919189, 151, (-10.13297, 0.0, -139.463)]
+OK Desvio de utility 1 [true, true, 0.44749847054482, 0.51808452606201, 148, (-10.13143, 0.0, -130.5359)]
+OK Desvio de signal 0 [true, true, 0.43820494413376, 0.5088062286377, 151, (-9.909985, 0.0, -123.3727)]
+OK Desvio de signal 1 [true, true, 0.4475345313549, 0.51809406280518, 148, (-9.911336, 0.0, -114.4349)]
+OK Desvio de carro parado 0 [true, true, 1.48180711269379, 1.57974243164062, 163, (-1.924876, 0.0, -89.50345)]
+OK Desvio de carro parado 1 [true, true, 1.48503446578979, 1.62495803833008, 161, (-1.921802, 0.0, -80.46011)]
+OK Na faixa aguarda em vez de sair para a pista (-1.8, 0.0, -82.10696)
+OK Retomada quando a faixa fica livre
+Sondagens 1343 desvios 243 esperas 80
+10 checks / 0 failures

@@ -166,6 +166,11 @@ func _collision(uid:int,pos:Vector3,normal:Vector3,energy:float)->void:
 			channel.send(other.client,[Channel.EVENT,uid,pos,normal,energy])
 
 func _service(stage:String,_id:int,event:Dictionary)->void:
+	if event.kind=="rescue":
+		crowd.aid.service(stage,_id,event)
+		if stage in ["treat","done"] and accounts.has(event.owner):
+			_notification_for(event.owner,"Atendimento concluído" if stage=="done" else "Equipe de socorro no local")
+		return
 	if stage!="done" or event.kind!="tow" or not accounts.has(event.owner):return
 	var a:Actor=accounts[event.owner]
 	if a.account.cars.has(event.subject):
@@ -338,7 +343,7 @@ func _city_frame(a:Actor)->void:
 	var cabs:=PackedFloat32Array()
 	for p:Crowd.Resident in crowd.residents:
 		if not p.visible or p.pos.distance_squared_to(here)>94.*94.:continue
-		var flag:=int(p.bag)+2*int(p.state=="seated")+4*int(p.state in ["talk","assist"])+8*int(p.gesture>.1)
+		var flag:=int(p.bag)+2*int(p.state=="seated")+4*int(p.state in ["talk","assist","aid"])+8*int(p.gesture>.1)+16*int(p.sick>0.)
 		riders.append_array(PackedFloat32Array([p.id,p.pos.x,p.pos.z,p.heading,p.speed,flag,p.bump]))
 	for cab:Transit.Cab in traffic.fleet:
 		if cab.serial!=a.trip_id and cab.position.distance_squared_to(here)>195.*195.:continue
@@ -362,10 +367,9 @@ func _urban(dt:float)->void:
 			if a.car:traffic.obstacles.append(a.car)
 			if a.driving and a.car.speed>2.6 and not a.on_course():
 				for person:Crowd.Resident in crowd.residents:
-					if person.visible and person.pos.distance_squared_to(a.point())<2.15:
-						person.sick=30.
-						person.visible=false
-						if dispatch.request("rescue",a.point(),a.uid,3,str(person.id))>=0:
+					if Crowd.Aid.touches(person,a.point(),a.car):
+						var ticket:=dispatch.request("rescue",a.point(),a.uid,3,str(person.id))
+						if crowd.aid.begin(person,ticket):
 							a.account.fine(clampi(int(a.car.speed*510),2800,26000),"Ocorrência com pedestre")
 							_notification_for(a.uid,"Socorro acionado")
 	traffic.dispatch_tick(dt,clock.seconds,clock.rain,clock.traffic,FAR,FAR)
