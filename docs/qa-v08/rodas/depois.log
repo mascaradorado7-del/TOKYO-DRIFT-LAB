@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Borda real do passeio em x = −9 m
+OK s15 • raio em 720 ângulos [0.31643676757812, 0.31749248504639, 4036]
+CONTACT s15 rubber_mm=2.09 metal_mm=0.0 rigid_envelope_mm=0.0 frames=30
+OK s15 • penetração adicional sob a roda inferior a 7 mm
+OK s15 • restaura material em superfície plana
+OK s15 • centro e rotação seguem a física [0.0, 0.00000023796654]
+OK s15 • trajetória e cargas iguais ao S15 na guia 2390
+OK e30 • raio em 720 ângulos [0.31529533863068, 0.31640893220901, 1253]
+CONTACT e30 rubber_mm=1.12 metal_mm=0.0 rigid_envelope_mm=0.0 frames=30
+OK e30 • penetração adicional sob a roda inferior a 7 mm
+OK e30 • restaura material em superfície plana
+OK e30 • centro e rotação seguem a física [0.0, 0.00000023796654]
+OK e30 • trajetória e cargas iguais ao S15 na guia 2390
+OK stingray • raio em 720 ângulos [0.31514835357666, 0.31703525781631, 1178]
+CONTACT stingray rubber_mm=34.15 metal_mm=28.24 rigid_envelope_mm=31.3 frames=30
+OK stingray • penetração adicional sob a roda inferior a 7 mm
+OK stingray • restaura material em superfície plana
+OK stingray • centro e rotação seguem a física [0.0, 0.00000023796654]
+OK stingray • trajetória e cargas iguais ao S15 na guia 2390
+OK s15_v1 • raio em 720 ângulos [0.31501513719559, 0.31601050496101, 640]
+CONTACT s15_v1 rubber_mm=0.69 metal_mm=2.99 rigid_envelope_mm=4.32 frames=30
+OK s15_v1 • penetração adicional sob a roda inferior a 7 mm
+OK s15_v1 • restaura material em superfície plana
+OK s15_v1 • centro e rotação seguem a física [0.0, 0.00000023796654]
+OK s15_v1 • trajetória e cargas iguais ao S15 na guia 2390
+OK reto • raio em 720 ângulos [0.31643676757812, 0.31749248504639, 4036]
+CONTACT reto rubber_mm=13.82 metal_mm=8.92 rigid_envelope_mm=10.43 frames=30
+OK reto • penetração adicional sob a roda inferior a 7 mm
+OK reto • restaura material em superfície plana
+OK reto • centro e rotação seguem a física [0.0, 0.00000023796654]
+OK reto • trajetória e cargas iguais ao S15 na guia 2390
+OK interceptor • raio em 720 ângulos [0.31381875276566, 0.3162827193737, 830]
+CONTACT interceptor rubber_mm=24.4 metal_mm=combined rigid_envelope_mm=25.93 frames=30
+OK interceptor • penetração adicional sob a roda inferior a 7 mm
+OK interceptor • restaura material em superfície plana
+OK interceptor • centro e rotação seguem a física [0.0, 0.00000023796654]
+OK interceptor • trajetória e cargas iguais ao S15 na guia 2390
+OK Sombra acompanha os quatro contatos na rampa [392, 0.00000875854492]
+OK Sem sombra de contato no salto 0
+OK Amortecedores, molas e curso por eixo [0.185, 0.185, 0.00000003743172]
+OK Sem deformação durante o voo [690, 0]
+OK Curso máximo e penetração no pouso [0.185, 0.00302851200104]
+36 checks / 0 failures

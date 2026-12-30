@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Mola encurta em repouso [0.43338078260422, 0.32878497242928]
+OK Centro da roda sobre o piso
+OK Entre-eixos do modelo
+OK Discos e pinças
+OK Luzes de freio
+OK Ocultação de componentes internos no modo leve
+OK Abertura de inspeção
+OK Vista mecânica
+OK Resposta elástica
+OK Recuperação elástica
+OK Deformação permanente 18026
+OK Para-brisa trincado
+OK Desgaste mecânico
+OK Quebra localizada traseira
+OK Quebra localizada lateral
+OK Impacto integrado altera vértices 20438
+OK Para-choque desprendido ["Windshield", "FrontBumper", "Hood"]
+OK Quebra de vidro
+OK Queda de desempenho e dano à suspensão
+OK Remoção de detritos ao reiniciar
+OK Modo leve preserva dano mecânico
+21 checks / 0 failures

@@ -13,6 +13,9 @@ const Model = preload("res://vehicles/silvia_s15/silvia.glb")
 var car: Car
 var body: Node3D
 var hubs: Array[Node3D] = []
+const Tread=preload("res://vehicles/silvia_s15/tread.gd")
+var treads:Array[Tread]=[]
+var _probe:=Tread.sensor()
 var springs: Array[Node3D] = []
 var dampers: Array[Node3D] = []
 var pistons: Array[Node3D] = []
@@ -60,6 +63,7 @@ func _ready() -> void:
 				"Damper": dampers.append(node)
 				"Piston": pistons.append(node)
 		template.free()
+	for hub in hubs:treads.append(Tread.new(hub))
 	for id in ["Turbo","Radiator","SR20DET","Subframes","Transmission","Differential"]:
 		under_hood.append(body.get_node(id))
 	for id in ["GearLever","ClutchPedal","BrakePedal","ThrottlePedal","Handbrake","Speedometer","Tacho","Fuel","RearviewMirror"]:
@@ -132,6 +136,52 @@ func seat_driver(base:int,style:Dictionary={},variation:=0)->void:
 	occupant.visible=not cutaway
 	occupant.reset_physics_interpolation()
 
+## Fit the contact decal to the actual support polygon. A horizontal
+## plane at mean wheel height used to slice the rear wheel on the ramp.
+const SHADOW_GAP:=.009
+var _support:=PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO])
+func _contact_shadow()->void:
+	var total:=0
+	var center:=Vector3.ZERO
+	var mean:=Vector3.ZERO
+	for wheel in car.wheels:
+		if not wheel.touching:continue
+		_support[total]=wheel.contact_point
+		center+=wheel.contact_point
+		mean+=wheel.normal
+		total+=1
+	shadow.visible=total>0
+	if total==0:
+		shadow.material_override.set_shader_parameter("strength",0.)
+		return
+	center/=total
+	mean=mean.normalized()
+	var up:=mean
+	if total>=3:
+		var along:=_support[2]-_support[0]
+		var across:=_support[1]-_support[0]
+		if total==4:
+			along+=_support[3]-_support[1]
+			across+=_support[3]-_support[2]
+		up=along.cross(across).normalized()
+		if up.dot(mean)<0.:up=-up
+	elif total==2:
+		up=mean.slide(_support[0].direction_to(_support[1])).normalized()
+	if up.dot(mean)<.84:up=mean
+	var side:=car.global_basis.x.slide(up).normalized()
+	if side.is_zero_approx() or up.is_zero_approx():
+		shadow.visible=false
+		return
+	var rear:=side.cross(up)
+	var strength:=(1.-smoothstep(.55,1.55,(car.global_position-center).dot(up)))*total*.25
+	# When the pavement has a discontinuity, reduce the decal rather than
+	# drawing a hard line across an unsupported wheel.
+	var mismatch:=0.
+	for i in total:mismatch=maxf(mismatch,absf((_support[i]-center).dot(up)))
+	strength*=1.-smoothstep(.012,.05,mismatch)
+	shadow.global_transform=Transform3D(Basis(side,up,rear),center+up*SHADOW_GAP)
+	shadow.material_override.set_shader_parameter("strength",strength)
+
 func update_pose(dt: float) -> void:
 	if occupant and occupant.visible:
 		occupant.steering=clampf(car.rack/.55,-1.,1.)
@@ -143,17 +193,8 @@ func update_pose(dt: float) -> void:
 			beacons[i].emission_energy_multiplier=4.8 if pursuing and t<.285 and fmod(t,.16)<.095 else .04
 	if car.wheels.size() != 4:
 		return
-	var c := car.global_position
-	var ground:=0.
-	var loaded:=0
-	for wheel in car.wheels:
-		if wheel.touching:
-			ground+=wheel.contact_point.y
-			loaded+=1
-	if loaded>0:ground/=loaded
-	shadow.global_position = Vector3(c.x,ground+.009,c.z)
-	shadow.rotation.y = car.rotation.y
-	shadow.material_override.set_shader_parameter("strength",(1.0-smoothstep(0.55,1.55,c.y-ground)) if loaded>0 else 0.)
+	var space:=get_world_3d().direct_space_state
+	_contact_shadow()
 	for i in 4:
 		var w := car.wheels[i]
 		var h := hubs[i]
@@ -162,6 +203,7 @@ func update_pose(dt: float) -> void:
 		h.rotation.y = -w.steer + (PI if flip else 0.0)
 		for object in [&"Tyre",&"Rim",&"Disc"]:
 			h.get_node(NodePath(object)).rotation.x = w.angle if flip else -w.angle
+		treads[i].update(space,_probe,w.touching)
 		var x := signf(h.position.x)
 		var lower := h.position - Vector3(x*0.156,0.047,0)
 		var upper := Vector3(w.mount.x - x*0.231,0.183,w.mount.z)

@@ -39,3 +39,4 @@
 - 86fb45e preserva a reação de pedestres, o atendimento vinculado à ocorrência e o desvio de obstáculos.
 - Corrige o enquadramento junto a postes e no túnel. [Comparação com 86fb45e](docs/qa-v08/camera).
 - Expansão suspensa. O piloto artístico exige aprovação antes de qualquer adoção ampla.
+- Reduz a interseção visual de pneus na guia e no pouso. Alinha a sombra aos apoios da suspensão. [Resultados e limites nos aros maiores](docs/qa-v08/rodas).

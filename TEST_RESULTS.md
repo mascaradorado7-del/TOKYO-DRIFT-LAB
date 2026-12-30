@@ -188,3 +188,7 @@ Rodar `godot --headless --fixed-fps 120 -s tests/assistance_probe.gd` em Linux c
 ## 0.8 • câmera na cidade
 
 [CAM-01, método e registros](docs/qa-v08/camera). Os dois caminhos de execução reproduziram 13 falhas em 86fb45e e passaram nas 25 verificações depois. O teste projeta a envolvente sobre a tela, mede a distância ao foco e testa a lente nos colisores da cidade. [Comparação visual do poste e do túnel](screenshots/v08/camera).
+
+## 0.8 • rodas, colisões e suspensão
+
+[Diagnóstico de contato](docs/qa-v08/rodas) e [capturas no meio-fio e na rampa](screenshots/v08/rodas). Passaram 738 verificações em 31 suítes e o ensaio com servidor e dois clientes em três processos. Os 68 resultados do S15 e a planta coincidiram com 86fb45e. Inclui 844 suportes consultados e impactos dinâmicos em três modelos de suporte. A revisão é parcial para contato entre aros grandes e guias. A rede não envia a geometria de contato aos observadores.
