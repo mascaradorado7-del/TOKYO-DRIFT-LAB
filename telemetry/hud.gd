@@ -160,6 +160,12 @@ func _street()->void:
 	var x:=_margin
 	var b:=size.y-31
 	if not minimal:
+		if OS.is_debug_build():
+			var view:=get_viewport()
+			var calls:=view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+			var objects:=view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+			rect(x,2,319,22,PANEL,6)
+			txt(x+159,18,"%d FPS    %d draws    %d visíveis"%[Engine.get_frames_per_second(),calls,objects],15,MINT,bold,1)
 		rect(x,26,319,77,PANEL,12)
 		rect(x+14,41,42,45,ACCENT,7)
 		txt(x+35,72,"0%d"%(id+1),22,PAPER,heavy,1)
