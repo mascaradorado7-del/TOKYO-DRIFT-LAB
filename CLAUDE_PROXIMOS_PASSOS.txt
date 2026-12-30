@@ -1,0 +1,14 @@
+TOKYO-DRIFT-LAB — Alinhamento técnico para Claude
+30/12/2026
+
+Claude, precisamos da sua avaliação técnica dos próximos passos antes da próxima sessão do Codex. A prioridade é desempenho sem perda da qualidade visual aprovada.
+
+1. Diagnosticar gargalos reais com FPS, frametime, CPU/GPU, memória, draw calls e triângulos. Comparar antes/depois nas mesmas condições.
+2. Cidade: verificar Frustum Culling nativo do Godot, configurar Occlusion Culling e implementar LOD 0, 1, 2, 3 e 4. LOD 0 preserva integralmente o modelo original. Definir distâncias e transições por testes, evitando mudanças visuais bruscas.
+3. Árvores e florestas: arquitetura independente de otimização. Avaliar LOD, MultiMesh, impostores, agrupamentos, sombras, vento e overdraw. Não aplicar reduções indiscriminadas.
+4. Sessões posteriores: corrigir aparência excessivamente quadrada da cidade e diversificar cores de fachadas, materiais, placas e neon, evitando predominância de azul/roxo e saturação artificial. Preservar iluminação diurna natural e identidade noturna.
+5. Nova metodologia: entregar ao Codex modelos realistas previamente selecionados, com licenças, materiais, rigs e animações compatíveis. Codex deve integrar, não recriar os assets. Preservar modularidade dos personagens e rig base de 65 ossos.
+
+Restrições: não converter o jogo em low poly, não substituir originais, não reduzir texturas indiscriminadamente, não remover VFX/SFX aprovados, não alterar física veicular nem reconstruir a cidade durante a etapa de desempenho.
+
+Solicitação à Claude: revisar a arquitetura atual do repositório, identificar riscos, incompatibilidades e gargalos, recomendar uma ordem de implementação e testes objetivos. Nesta primeira revisão, não modificar o código sem autorização. Separar fatos verificados de propostas. O objetivo é facilitar o trabalho do Codex com tarefas pequenas e verificáveis, evitando retrabalho.
