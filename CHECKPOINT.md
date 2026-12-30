@@ -55,3 +55,7 @@ URB-02 e os desvios já em desenvolvimento foram preservados com [ensaios locais
 [CAM-01](docs/qa-v08/camera) reproduzido e corrigido em controls/camera.gd e controls/view_clearance.gd. Próximo diagnóstico em vehicles/silvia_s15/rig.gd e vehicles/fleet.gd. Medir os pontos reais da banda dos pneus e o sincronismo entre pose e suspensão durante as irregularidades da cidade. Preservar a dinâmica aprovada.
 
 ROD-01 e ROD-02 em vehicles/silvia_s15/rig.gd, tread.gd, tread.gdshader e contact.gdshader. [Medições em seis carrocerias](docs/qa-v08/rodas) e 738 verificações passaram. Aros maiores ainda entram parcialmente na quina extrema. Verificar a continuidade e o custo das partículas de derrapagem em vfx/effects.gd e a mixagem V7 sem alterar o motor. Manter o bloqueio de expansão da issue 4.
+
+## 0.8 • recuperação antes da integração de personagens
+
+Preservados os [resultados da fumaça](docs/qa-v08/derrapagem) que já estavam na área de trabalho, incluindo o controle de áudio V7. O ensaio de desempenho com relógio real está em tests/frame_review.gd. A solicitação seguinte autoriza os personagens jogáveis, a locomoção, a interação com carros e o ajuste exclusivo do som de pneus. Manter o restante da expansão suspensa.

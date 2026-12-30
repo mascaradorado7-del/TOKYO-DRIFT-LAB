@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 32 ms
+OK Sem fumaça em marcha lenta 0
+OK Percurso real de alta derrapagem [83.6486320495605, 1019, 1878]
+OK Cobertura da origem nos pneus traseiros [0, 1878, 0.37716736042273]
+OK Asfalto seco, fumaça e marcas [141, 3971]
+OK População limitada [160, 160]
+OK Borracha sob a fumaça
+OK Fragmentos preservados em deriva prolongada 8
+OK Dissipação
+OK Rastro permanece ao dissipar
+OK Limpeza de marcas antigas 0
+OK Limites originais
+OK Contato air 0
+OK Contato wet 17
+OK Contato gravel 17
+14 checks / 0 failures

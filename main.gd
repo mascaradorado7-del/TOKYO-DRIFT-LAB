@@ -917,4 +917,5 @@ func _physics_process(dt:float)->void:
 	if car.position.y < -5:car.reposition(city.plan.addresses.dealer.pos+Vector3.UP*.54)
 
 func _process(_dt:float)->void:
+	effects.daylight=city.daylight
 	city.follow_camera(camera)

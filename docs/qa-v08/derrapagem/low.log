@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 76 ms
+CAPTURE 286 0 1147 (216.8067, 0.499632, 212.801) 68.3438049316406 48
+CAPTURE 407 0 1631 (286.247, 0.499698, 250.692) 82.2444625854492 48
+OK Sem fumaça em marcha lenta 0
+OK Percurso real de alta derrapagem [83.6486320495605, 1022, 1878]
+OK Cobertura da origem nos pneus traseiros [0, 1878, 0.73939339819225]
+OK Asfalto seco, fumaça e marcas [48, 3980]
+OK População limitada [48, 48]
+OK Borracha sob a fumaça
+OK Fragmentos preservados em deriva prolongada 8
+OK Dissipação
+OK Rastro permanece ao dissipar
+OK Desaparecimento gradual [0.41552734375, 0.2119140625]
+OK Limpeza de marcas antigas 0
+OK Limites originais
+OK Contato air 0
+OK Contato wet 8
+OK Contato gravel 8
+15 checks / 0 failures
