@@ -69,8 +69,10 @@ func _ready() -> void:
 	_ribbon(146,246,10,16,2.5,true)
 	for i in 8:
 		_ribbon(175+(.78 if i%2 else -.78),263-4*i,1.18,1.25,.048+.006*i,false)
+	if render:_flush_bumps()
 	for z in [-182,-156]:
 		_ribbon(224,z,11.7,2.6,.086,false)
+	if render:_flush_bumps()
 	for key in plan.addresses:
 		if plan.addresses[key].kind!="clothes":continue
 		var front:=Storefront.new()
@@ -388,15 +390,24 @@ func _ribbon(x: float, z: float, width: float, length_m: float, height: float, r
 	body.add_child(collider)
 	add_child(body)
 	if render:
-		var mesh := MeshInstance3D.new()
-		var builder := SurfaceTool.new()
-		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for pt in vertices:
-			builder.add_vertex(pt)
-		builder.generate_normals()
-		mesh.mesh = builder.commit()
-		var rubber:=StandardMaterial3D.new()
-		rubber.albedo_color=Color("606674") if ramp else Color("ffae30")
-		rubber.cull_mode=BaseMaterial3D.CULL_DISABLED
-		mesh.material_override=rubber
-		body.add_child(mesh)
+		if ramp:_draw_profile(vertices,true)
+		else:_bumps.append_array(vertices)
+
+var _bumps:=PackedVector3Array()
+func _flush_bumps()->void:
+	_draw_profile(_bumps,false)
+	_bumps.clear()
+
+func _draw_profile(vertices:PackedVector3Array,ramp:bool)->void:
+	var mesh := MeshInstance3D.new()
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for pt in vertices:
+		builder.add_vertex(pt)
+	builder.generate_normals()
+	mesh.mesh = builder.commit()
+	var rubber:=StandardMaterial3D.new()
+	rubber.albedo_color=Color("606674") if ramp else Color("ffae30")
+	rubber.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mesh.material_override=rubber
+	add_child(mesh)
