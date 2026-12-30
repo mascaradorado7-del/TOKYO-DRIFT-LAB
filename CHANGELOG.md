@@ -22,3 +22,8 @@
 
 - Salão físico de Tōto Motors com seleção de carrocerias, teste gratuito, compra e transferência entre jogadores. Protocolo 8.
 - Perfis de carroceria e conjuntos de rodas para E30, Stingray, S15 V1 e viatura. Chassi, áudio e controles do S15 preservados.
+
+### 0.8 em desenvolvimento • V7
+
+- A derrapagem usa o trecho adaptado da mistura enviada, com controle independente de volume e ganho por composto.
+- As transições da câmera seguem o movimento do carro em arco. A distância automática e o campo de visão respondem à velocidade medida.

@@ -3,11 +3,16 @@
 [ext_resource type="Script" path="res://Audio/Runtime/component.gd" id="source"]
 [ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Tires/synth_sport.wav" id="wav_00"]
 
+[ext_resource type="AudioStreamWAV" path="res://Audio/Vehicles/Tires/slide_v7.wav" id="skid"]
+
 [resource]
 script = ExtResource("source")
 slot = "tires"
 label = "Pneus • Esportivo"
-source_note = "Síntese original do projeto. Parâmetros de design, sem gravações de fábrica. Ver tools/synthesize_vehicle.py."
+source_note = "Rolagem sintética do projeto. Derrapagem extraída da referência V7 fornecida pelo proprietário, ver tools/extract_slide.py."
 gain_db = 0.6
 color_ratio = 1.11
 loops = Array[AudioStreamWAV]([ExtResource("wav_00")])
+skid_loop = ExtResource("skid")
+skid_db = -3.15
+skid_pitch = 1.03

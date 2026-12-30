@@ -11,6 +11,7 @@ const OFFSETS:=[Vector3(0,.06,-1.13),Vector3(-.46,-.32,2.01),Vector3(0,-.35,0)]
 
 var library:=Library.new()
 var mixer:=Mixer.new(library)
+var skid_volume:=1.
 var car:Car
 var parts:Equipment
 var sources:Array[AudioStreamPlayer3D]=[]
@@ -90,6 +91,7 @@ func _land(_wheel:int,v:float)->void:
 func update_targets()->void:
 	if is_instance_valid(car):mixer.capture(car)
 	mixer.enabled=enabled
+	mixer.skid_volume=skid_volume
 
 func _refresh(blocking:bool)->bool:
 	library.poll()

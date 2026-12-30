@@ -14,7 +14,17 @@ var heading:=Vector3.FORWARD
 var mobile:=OS.has_feature("mobile")
 var _initialized:=false
 var _target:=Vector3.ZERO
-var _boom:=6.
+var _boom:=5.75
+var _motion:=0.
+var _slide:=0.
+var _arm:=Vector3.ZERO
+var _aim_offset:=Vector3.ZERO
+var _start_arm:=Vector3.ZERO
+var _start_aim:=Vector3.ZERO
+var _lens_start:=51.
+var _swap:=0.
+var _clearance:=INF
+var obstructed:=false
 var _blend:=0.
 var _previous:=Vector3.ZERO
 var showcase:=""
@@ -33,9 +43,21 @@ func follow(node:Node3D,on_foot:bool,warp:=false)->void:
 	if on_foot:yaw=node.rotation.y
 	mode=1
 	elevation=.24
+	var transition:=not warp and _initialized and not on_foot and node==car
 	_initialized=false
+	_swap=0.
+	_slide=0.
+	_clearance=INF
 	_previous=global_position
 	_blend=0. if warp else 1.
+	if transition:
+		_blend=0.
+		var relative:=global_position-node.global_position
+		if relative.length_squared()>.1 and relative.length_squared()<144.:
+			_start_arm=relative.normalized()*clampf(relative.length(),5.7,9.)
+			_start_aim=Vector3.UP*.28
+			_lens_start=fov
+			_swap=1.
 	showcase=""
 
 func start_fit(walker,local:Vector3)->void:
@@ -50,10 +72,31 @@ func end_fit()->void:
 	_previous=global_position
 	_blend=1.
 
+func _transition()->void:
+	if not walking and _initialized and _arm.length_squared()>.01:
+		_start_arm=_arm
+		_start_aim=_aim_offset
+		_lens_start=fov
+		_swap=1.
+		_blend=0.
+	else:
+		_previous=global_position
+		_blend=1.
+
 func cycle()->void:
+	_transition()
 	mode=(mode+1)%NAMES.size()
-	_previous=global_position
-	_blend=1.
+	if mode==0 and _arm.length_squared()>.01:
+		yaw=atan2(_arm.x,_arm.z)
+		elevation=.26
+
+# Interpolate angle, pitch and radius around the *current* subject. A straight
+# world-space chord can cross the car when switching views in a fast corner.
+static func blend_arm(a:Vector3,b:Vector3,t:float)->Vector3:
+	var azimuth:=lerp_angle(atan2(a.x,a.z),atan2(b.x,b.z),t)
+	var pitch:=lerpf(asin(clampf(a.normalized().y,-1.,1.)),asin(clampf(b.normalized().y,-1.,1.)),t)
+	var r:=lerpf(a.length(),b.length(),t)
+	return Vector3(sin(azimuth)*cos(pitch),sin(pitch),cos(azimuth)*cos(pitch))*r
 
 func reset()->void:
 	if car:
@@ -65,13 +108,14 @@ func reset()->void:
 
 func orbit(delta:Vector2)->void:
 	if not walking and mode!=0:
-		yaw=subject.rotation.y
+		_transition()
+		yaw=atan2(_arm.x,_arm.z) if _arm.length_squared()>.01 else subject.rotation.y
 		mode=0
 	yaw-=.005*delta.x*sensitivity
 	elevation=clampf(elevation+delta.y*.004*sensitivity,.035,1.29)
 
 func zoom(amount:float)->void:
-	distance=clampf(distance+amount,3.75,10.5)
+	distance=clampf(distance+amount,5.65,10.5)
 
 func _process(dt:float)->void:
 	if not is_instance_valid(subject):return
@@ -85,8 +129,20 @@ func _process(dt:float)->void:
 	var goal_fov:=60.
 	var driving:=subject==car and not walking
 	var speed:=car.speed if driving else 0.
+	var following:=not walking and showcase==""
 	if flat.length_squared()>.8:
-		heading=flat if not _initialized or heading.dot(flat)<-.88 else heading.slerp(flat,1.-exp(-6.7*dt)).normalized()
+		if not _initialized:heading=flat
+		else:
+			var turn:=heading.signed_angle_to(flat,Vector3.UP)*(1.-exp(-6.7*dt))
+			heading=heading.rotated(Vector3.UP,clampf(turn,-4.7*dt,4.7*dt)).normalized()
+	if following:
+		# All three modes use a single speed signal. Braking is reflected in
+		# actual speed, so simultaneous throttle and brake cannot flip the zoom.
+		var q:=smoothstep(0.,43.,speed)
+		var gain:=1. if not _initialized else 1.-exp(-4.6*dt)
+		_motion=lerpf(_motion,q,gain)
+		_slide=lerpf(_slide,clampf(car.drift_angle,-.83,.83) if driving else 0.,1.-exp(-7.4*dt))
+		_boom=5.77+2.84*_motion+offset
 	if walking and showcase=="outfit":
 		var right:=Vector3.UP.cross(_fitting_axis)
 		aim=at+Vector3.UP*.95+right*.83
@@ -111,21 +167,27 @@ func _process(dt:float)->void:
 			goal_fov=40.
 	elif mode==0:
 		aim=at+Vector3.UP*.07
-		next=at+Vector3(sin(yaw)*cos(elevation),sin(elevation),cos(yaw)*cos(elevation))*distance
-		goal_fov=36
+		# Preserve manual zoom with enough room for a full broadside.
+		var orbit_range:=maxf(5.65+1.81*_motion,distance)+.19*_motion+offset
+		next=at+Vector3(sin(yaw)*cos(elevation),sin(elevation),cos(yaw)*cos(elevation))*orbit_range
+		goal_fov=48.+7.*_motion
 	elif mode==2:
-		next=at-heading*6.7+Vector3.UP*5.18
+		next=at-heading*(6.7+1.72*_motion+offset)+Vector3.UP*(5.18+.77*_motion)
+		goal_fov=55.+4.*_motion
 		aim=at+heading*1.88
 	else:
-		var brake:=car.brake if driving else 0.
-		var slide:=clampf(car.drift_angle,-.83,.83) if driving else 0.
-		var q:=smoothstep(0,49,speed)
-		_boom=lerpf(_boom,5.58+1.97*q-.57*brake+offset,1.-exp(-4.8*dt))
 		var right:=heading.cross(Vector3.UP)
-		var lead:=heading*(2.62+1.12*q)+right*slide*1.22
-		aim=at+lead+Vector3.UP*.31
-		next=at-heading*_boom+Vector3.UP*(1.82+.41*q)-right*slide*2.64
-		goal_fov=51.+10.*q-1.37*brake
+		var chase:=(-heading-right*_slide*.44).normalized()
+		aim=at+heading*(1.46+1.10*_motion)+right*_slide*.57+Vector3.UP*.28
+		next=at+chase*_boom+Vector3.UP*(1.78+.45*_motion)
+		goal_fov=51.+8.*_motion
+	if following and _swap>0.:
+		_swap=maxf(0.,_swap-dt/0.78)
+		var turn:=smoothstep(0.,1.,1.-_swap)
+		next=at+blend_arm(_start_arm,next-at,turn)
+		aim=at+_start_aim.lerp(aim-at,turn)
+		aim=aim.lerp(at+Vector3.UP*.16,.89*sin(PI*turn))
+		goal_fov=lerpf(_lens_start,goal_fov,turn)
 	if not _initialized:
 		fov=goal_fov
 		_target=aim
@@ -142,8 +204,20 @@ func _process(dt:float)->void:
 	next.y=maxf(.29,next.y)
 	var ray:=PhysicsRayQueryParameters3D.create(focus,next,1)
 	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
-	if not hit.is_empty():
-		next=hit.position+hit.normal*.24
+	obstructed=not hit.is_empty()
+	if following:
+		var span:=focus.distance_to(next)
+		# Contract immediately at a real obstruction. Relax progressively as
+		# it clears, without damping a clear road twice.
+		if obstructed:
+			_clearance=minf(_clearance,maxf(.16,focus.distance_to(hit.position)-.23))
+		elif is_finite(_clearance):
+			_clearance=move_toward(_clearance,span,dt*6.4)
+			if _clearance>=span-.001:_clearance=INF
+		if _clearance<span:next=focus+focus.direction_to(next)*_clearance
+	elif obstructed:next=hit.position+hit.normal*.24
+	_arm=next-at
+	_aim_offset=_target-at
 	global_position=next
 	if next.distance_squared_to(_target)>.005 and absf(next.direction_to(_target).y)<.999:
 		look_at(_target)

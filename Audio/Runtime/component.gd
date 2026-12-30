@@ -13,6 +13,10 @@ const SLOTS:=["engine","transmission","turbo","exhaust","tires","brakes","impact
 @export var loops:Array[AudioStreamWAV]=[]
 @export var on_load:Array[AudioStreamWAV]=[]
 @export var events:Dictionary={}
+@export_group("Tire slip")
+@export var skid_loop:AudioStreamWAV
+@export_range(-60.,3.,.1) var skid_db:=0.
+@export_range(.75,1.25,.01) var skid_pitch:=1.
 
 func _usable(clip:AudioStreamWAV)->bool:
 	return clip!=null and clip.format==AudioStreamWAV.FORMAT_16_BITS and not clip.stereo \
@@ -37,6 +41,9 @@ func validate(expected:String)->String:
 			if bands:
 				var cycles:=clip.get_length()*anchors_rpm[i]/120.
 				if cycles<.99 or absf(cycles-roundf(cycles))>.009:return "Corte a amostra em ciclos completos de 720 graus"
+	if slot=="tires":
+		if not _usable(skid_loop):return "Derrapagem exige loop PCM16 mono"
+		if not (skid_db>=-60. and skid_db<=3. and skid_pitch>=.75 and skid_pitch<=1.25):return "Derrapagem fora da faixa"
 	var required:Dictionary={"transmission":["shift"],"turbo":["release"],"impacts":["steel","glass","bump"]}
 	for name in required.get(slot,[]):
 		if not events.has(name):return "Falta evento "+str(name)

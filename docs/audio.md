@@ -30,3 +30,23 @@ godot --fixed-fps 30 --resolution 1280x720 -s tests/audio_run.gd -- /tmp/tokyo-s
 O terceiro comando executa o S15 na cidade, envia comandos a 120 Hz e grava PNG, CSV e WAV. Com `--headless` grava só os dois últimos. O roteiro usa o teste da concessionária e um reposicionamento inicial no terminal. A velocidade inicial é zero. Todo o movimento posterior é físico. Veja [telemetria e medições](qa-v08/audio/).
 
 [Baixe o vídeo com duas faixas de áudio](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/blob/022db951c33e1a76d72cb1c5fbc29274de6b8831/TOKYO-DRIFT-S15-Audio.mp4?raw=true). Acesso privado. As imagens são do S15 de 84058c8 no terminal. O MP4 tem 480 quadros a 30 fps, 1280 × 720, sem música. Alterne as faixas no reprodutor. A primeira usa o banco modular, a segunda usa a síntese de 0f1d83a com os mesmos comandos. É uma comparação da saída do gerador antes da espacialização 3D, sem captura de microfone. [Verificação após baixar o arquivo de Git LFS](qa-v08/audio/video-verificado.log).
+
+## Derrapagem V7 e comparação com 0cc79d1
+
+Em Configurações → Áudio, **Derrapagem** alterna entre 100, 75, 50, 25 e 0% do ganho do perfil. A opção local é independente do volume geral. O motor, o escapamento, o sopro do turbo, as marchas, a rolagem, as colisões e os freios continuam com seus próprios ajustes. O uso da opção não toca nos parâmetros físicos.
+
+A referência entregue já trazia a volta de 16 s com o motor. O arquivo original não é tocado como efeito. O conversor usa o intervalo de 7,5 a 14 s com atrito sustentado. Ele estima quanto da tomada sem derrapagem sobrevive em cada banda, subtrai a parte coerente, reduz os resíduos de linhas harmônicas e faz uma união de 1/3 de segundo com ganhos de potência complementar. É uma separação aproximada. Não é possível recuperar perfeitamente cada fonte a partir de uma mistura.
+
+O PCM obtido tem 135.975 amostras. Os perfis de rua, esportivo e de chuva compartilham esse recurso e definem seus próprios skid_db e skid_pitch. A energia de deslizamento medida nas rodas governa o ganho. A velocidade e o atrito controlam uma pequena variação de leitura, com fase contínua entre derrapagens. A antiga senoide aguda e a contribuição adicional de rolamento por deslizamento foram removidas. A rolagem normal continua usando os bancos originais. Não foram acrescentados emissores 3D. A importação do WAV usa compress/mode=0.
+
+Para reproduzir com Godot 4.7.2, NumPy e SciPy, use o WAV original fora do repositório. O primeiro comando usa o recurso já adaptado e silencia apenas a derrapagem. O segundo recusa um original diferente, uma referência fora de sincronia ou silenciosa.
+
+```sh
+godot --headless --fixed-fps 30 --script tests/audio_run.gd -- /tmp/sem-atrito --no-skid
+python3 tools/extract_slide.py /dados/original-v7.wav /tmp/sem-atrito/sr20.wav
+godot --headless --import
+godot --headless --fixed-fps 30 --script tests/audio_run.gd -- /tmp/atual
+python3 tools/compare_v7.py /tmp/anterior /tmp/atual /tmp/sem-atrito
+```
+
+Para obter /tmp/anterior, use um checkout separado de 0cc79d1, acrescente tests/camera_meter.gd desta revisão e instancie o observador como no início de tests/audio_run.gd. Execute a mesma tomada de 30 fps. O ensaio anterior conserva a trilha original do vídeo de áudio em amostras idênticas. [Sinais, telemetria, controles e enquadramento](qa-v08/v7/).

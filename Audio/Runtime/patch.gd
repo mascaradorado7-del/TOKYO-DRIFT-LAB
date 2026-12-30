@@ -9,6 +9,8 @@ var loaded:Array[Sample]=[]
 var lengths:=PackedFloat64Array()
 var load_lengths:=PackedFloat64Array()
 var events:Dictionary={}
+var skid:Sample
+var skid_gain:=0.
 var gain:float
 var color:float
 
@@ -16,6 +18,9 @@ func _init(asset:Component,library)->void:
 	profile=asset
 	gain=db_to_linear(profile.gain_db)
 	color=profile.color_ratio
+	if asset.skid_loop:
+		skid=library.intern(asset.skid_loop)
+		skid_gain=db_to_linear(asset.skid_db)
 	for i in asset.loops.size():
 		var clip:Sample=library.intern(asset.loops[i])
 		loops.append(clip)
@@ -46,3 +51,6 @@ func tone(cycle:float,rpm:float,load_mix:float)->float:
 func surface(seconds:float)->float:
 	var clip:=loops[0]
 	return clip.loop(seconds*clip.rate*color)*gain
+
+func slide(seconds:float)->float:
+	return skid.loop(seconds*skid.rate*profile.skid_pitch)*skid_gain

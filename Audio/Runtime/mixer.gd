@@ -36,14 +36,15 @@ var _clank:=0.
 var _shaft:=0.
 var _gear_mesh:=0.
 var _gear_phase:=0.
-var _squeal_phase:=0.
+var _slide_clock:=0.
+var skid_volume:=1.
+var _skid_trim:=1.
 var _turbo_phase:=0.
 var _grind_phase:=0.
 var _wheel_clock:=0.
 var _cycle:=0.
 var _noise:=0.
 var _air:=0.
-var _scatter:=0.
 var _irregular:=0.
 var _pipe:=0.
 var _open:=false
@@ -140,11 +141,15 @@ func _transmission(gear_hz:float,engagement:float)->float:
 
 func _contact(hiss:float)->float:
 	_wheel_clock+=H*(.56+clampf(speed*.026,0.,1.42))
-	_squeal_phase=fposmod(_squeal_phase+TAU*H*(593.+slip*270.+_air*224.+_scatter*96.)*rack.tires.color,TAU)
-	var rubber:=slip*(.108*sin(_squeal_phase+.85*sin(_squeal_phase*2.))+.29*(_noise-_air)+.054*hiss)
-	rubber*=rack.tires.gain*(1.-.32*_road_wet-.56*_gravel)
+	# Slip work controls the envelope. Run an independent clock, even between
+	# slides, so neither a lift nor a new corner restarts the clip.
+	_slide_clock+=H*(.888+.081*slip+.083*clampf(speed/38.,0.,1.))
+	_skid_trim+=(skid_volume-_skid_trim)*.0014
+	var rubber:=0.
+	if slip>.0001:
+		rubber=rack.tires.slide(_slide_clock)*slip*_skid_trim*(1.-.32*_road_wet-.56*_gravel)
 	if speed>.01 or slip>.001:
-		rubber+=rack.tires.surface(_wheel_clock)*(.108*_road*minf(speed/28.,1.)+.18*slip+.162*_gravel+.121*_road_wet)
+		rubber+=rack.tires.surface(_wheel_clock)*(.108*_road*minf(speed/28.,1.)+.162*_gravel+.121*_road_wet)
 	if brakes>.0001:
 		rubber+=rack.brakes.surface(_wheel_clock)*brakes*(.16+.06*_abs_pulse)
 	var wind:=(_air*.32+_noise*.051)*clampf(speed/48.,0.,1.34)
@@ -169,7 +174,6 @@ func render(count:int,channels:=0)->PackedVector2Array:
 		var white:=rng.randf_range(-1.,1.)
 		_air+=(white-_air)*.061
 		_noise+=(white-_noise)*.256
-		_scatter+=(white-_scatter)*.009
 		var hiss:=white-_noise
 		var nose:=_motor(hiss)+_induction(hiss)+_transmission(mesh_hz,engaged)
 		var tail:=_pipe

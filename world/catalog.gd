@@ -26,7 +26,7 @@ func settings(category:int)->Array:
 				rows.append(["shadow","Sombras",on(app.city.sun and app.city.sun.shadow_enabled)])
 				rows.append(["glow","Brilho neon",on(app.city.environment.glow_enabled)])
 			return rows
-		1:return [["mute","Som",on(h.sound)],["louder","Volume +","%d%%"%roundi(app.volume*100)],["quieter","Volume −",""],["maxvol","Restaurar","100%"]]
+		1:return [["mute","Som",on(h.sound)],["louder","Volume +","%d%%"%roundi(app.volume*100)],["quieter","Volume −",""],["maxvol","Restaurar","100%"],["skid_level","Derrapagem","%d%%"%roundi(app.sounds.skid_volume*100)]]
 		2:return [["auto","Troca automática",on(d.automatic)],["assist","Embreagem assistida",on(d.assist)],["abs","ABS",on(app.car.abs_enabled)],["tc","Controle de tração",on(d.tc)],["touch","Botões de toque",on(d.touch)],["layout_edit","Editar botões","Toque"],["help","Comandos","Teclado e gamepad"]]
 		3:return [["telemetry","Telemetria veicular",on(h.telemetry)],["detail","Página", "Tração" if h.detail else "Suspensão"],["minimal","HUD mínimo",on(h.minimal)]]
 		4:return [["sens","Sensibilidade","%.2f"%app.camera.sensitivity],["zoomdist","Distância adicional","%.1f m"%app.camera.offset],["camera","Visão externa",app.camera.NAMES[app.camera.mode]]]

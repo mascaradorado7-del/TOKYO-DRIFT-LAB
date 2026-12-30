@@ -33,3 +33,7 @@ Suave integrado na tela de gráficos. A comparação parte do código 84058c8, c
 ## 0.8 • carrocerias e salão Tōto
 
 [Guia do salão](docs/frota.md). O documento do proprietário apontou para a entrega AssenstV1, com sete anexos verificados. Três novos visuais civis ficaram disponíveis. O S15 original continua como padrão. O quarto visual importado é a viatura reservada para a IA. O servidor passou ao protocolo 8. Próximo trabalho em tools/import_v1 e characters/avatar.gd, usando HUMAN para pedestres e ocupantes. Depois, integrar condução da patrulha com as ocorrências da cidade. O Alfa e o conjunto de Fortnite estão fora dos builds por escolha do proprietário.
+
+## 0.8 • correções de áudio e câmera
+
+A partir de 0cc79d1, as [issues 2 e 3](TEST_RESULTS.md) foram reproduzidas. O recurso slide_v7.wav é uma adaptação da gravação enviada. O motor aprovado e a simulação não mudaram. Próximos arquivos em tools/import_v1 e characters. Na inspeção real, reto_tokio.glb mostrou um automóvel vermelho em uma malha única, apesar da classificação inicial entre máscaras. Separar e testar o conjunto de rodagem antes de adicionar ao catálogo. Manter as duas exclusões indicadas.

@@ -40,10 +40,13 @@ func run()->void:
 	app.sounds.stop()
 	app.sounds.set_process(false)
 	app.sounds.rng.seed=1599
+	if "--no-skid" in OS.get_cmdline_user_args():app.sounds.skid_volume=0.
 	app.effects.rng.seed=1999
 	var pcm:=PackedByteArray()
 	var csv:=FileAccess.open(dir+"/trace.csv",FileAccess.WRITE)
 	csv.store_line("frame,tick,x,z,kph,rpm,gear,beta,load,throttle,boost,slip_W,body")
+	var meter:=preload("res://tests/camera_meter.gd").new()
+	meter.begin(app,dir)
 	tick=0
 	for frame in FRAMES:
 		await process_frame

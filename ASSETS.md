@@ -30,3 +30,7 @@ Os 31 arquivos WAV em Audio/Vehicles foram gerados por tools/synthesize_vehicle.
 O anexo da [entrega do proprietário](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/releases/tag/AssenstV1) chegou com licenças declaradas nos próprios arquivos. [Créditos, links e adaptações incluídos nos pacotes](ui/AssenstV1-license.txt). [Registro de origem, SHA-256 e contagem das malhas](docs/AssenstV1.json). O registro contém também os metadados dos dois modelos recusados para permitir a conferência dos arquivos originais. O Alfa 155 e o conjunto identificado como Fortnite ficam fora das versões por decisão do proprietário. As armas não fazem parte da integração.
 
 Os GLBs originais permanecem fora da árvore do jogo. O conversor valida as somas de verificação da entrega, CRC dos ZIPs, metadados e referências internas. A licença indicada pelos criadores cobre os direitos que eles podem conceder. Esta verificação não comprova por si só autorização comercial de todas as marcas ou personagens. [Reprodução e limitações](docs/frota.md).
+
+## Derrapagem V7
+
+O proprietário forneceu o WAV estéreo de 16 s com o motor e o atrito já misturados. SHA-256 do original be076e9126596b4138e9a5713fdc5574f7c66e969ac022c650ecb3cd91f51397. O projeto inclui apenas a adaptação de 6,167 s em Audio/Vehicles/Tires/slide_v7.wav. Separação espectral com referência sincronizada, corte, união com fades e conversão para mono PCM16 de 22.050 Hz. [Método](docs/audio.md). Procedência declarada pelo fornecimento do arquivo para o jogo. Sem declaração de gravação de fábrica.

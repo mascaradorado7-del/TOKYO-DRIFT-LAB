@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 35 ms
+OK Concessionária sem amostras antecipadas
+OK Sete perfis assíncronos
+OK Bancos instalados juntos
+OK Reuso entre veículos
+OK Rejeita rotação e categoria incompatíveis
+OK Oficina atualiza motor, composto e freios
+OK Fusão em curso 0.00218100105052
+OK PCM compartilhado entre calibrações
+OK Recusa combinação inválida
+OK Troca turbo
+OK Troca exhaust
+OK Troca transmission
+OK Trocas durante transição
+OK Leitura sem alterar a carroceria
+OK Falha de leitura preserva o último conjunto
+OK Outro veículo pode usar o mesmo identificador
+OK Limite de bancos 12
+OK Eventos simultâneos limitados 6
+OK Sinais distintos na frente, traseira e piso
+OK Fontes 3D • PC 3
+OK Fontes 3D • mobile 2
+OK Remove conexões ao trocar de carro
+22 checks / 0 failures

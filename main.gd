@@ -178,13 +178,14 @@ func _preferences()->void:
 	camera.offset=c.get("offset",0.)
 	camera.sensitivity=c.get("sens",1.)
 	volume=c.get("volume",volume)
+	sounds.skid_volume=clampf(c.get("skid",1.),0.,1.)
 
 func _checkpoint()->void:
 	if online:return
 	if not account or account.base<0:return
 	if driver.walking and not _passenger and walker.position.y>=-.02:account.position=walker.position
 	_sync()
-	account.controls={"assist":driver.assist,"auto":driver.automatic,"tc":driver.tc,"quality":hud.quality,"damage":hud.destruction,"minimal":hud.minimal,"buttons":hud.custom,"sound":hud.sound,"offset":camera.offset,"sens":camera.sensitivity,"volume":volume}
+	account.controls={"assist":driver.assist,"auto":driver.automatic,"tc":driver.tc,"quality":hud.quality,"damage":hud.destruction,"minimal":hud.minimal,"buttons":hud.custom,"sound":hud.sound,"offset":camera.offset,"sens":camera.sensitivity,"volume":volume,"skid":sounds.skid_volume}
 	if not account.save():hud.notice("Falha ao salvar • confira o armazenamento")
 
 func _notification(what:int)->void:
@@ -748,6 +749,8 @@ func action(id:String)->void:
 			if city.sun and hud.quality!=Hud.SMOOTH:city.sun.shadow_enabled=not city.sun.shadow_enabled
 		"glow":
 			if hud.quality!=Hud.SMOOTH:city.environment.glow_enabled=not city.environment.glow_enabled
+		"skid_level":
+			sounds.skid_volume=1. if sounds.skid_volume<=0. else maxf(0.,sounds.skid_volume-.25)
 		"mute","louder","quieter","maxvol":
 			if verb=="mute":hud.sound=not hud.sound
 			elif verb=="maxvol":volume=1.

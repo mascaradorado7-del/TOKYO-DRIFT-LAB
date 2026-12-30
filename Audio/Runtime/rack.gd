@@ -44,6 +44,11 @@ class Voice:
 		if previous:y=lerpf(previous.surface(seconds),y,blend)
 		return y
 
+	func slide(seconds:float)->float:
+		var y:=current.slide(seconds)
+		if previous:y=lerpf(previous.slide(seconds),y,blend)
+		return y
+
 var library:Library
 var preset:Loadout=STOCK
 var engine:=Voice.new()

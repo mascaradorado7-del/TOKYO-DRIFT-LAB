@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 34 ms
+OK Drift e desaceleração reais 83.6486320495605
+OK Câmera próxima a 10 km/h 6.08295583724976
+OK Troca de ângulo em alta sem mergulho [7.78815460205078, 7.41938781738281]
+OK Retorno progressivo na frenagem 7.180251121521
+OK Maior salto entre quadros (m) 0.00789070129395
+OK Carro inteiro durante a tomada 0.07527726888657
+OK Arco de 180 graus conserva o raio
+7 checks / 0 failures
