@@ -184,3 +184,7 @@ Em Linux, Godot 4.7.2, 120 Hz, [653 verificações em 27 suítes](docs/qa-v08/hu
 Em 684217c, no cruzamento de (65, −112), o morador ficou invisível até o fim do atendimento e a testemunha saiu em 4,59 s. Repetindo a mesma aproximação, o contato ficou coerente com a frente do carro, a 2,266 m do centro. Houve uma pausa de 0,65 s e o morador reapareceu em segurança na calçada. A testemunha permaneceu até o fim do chamado aos 24,5 s. Houve um único débito de F$ 28. A equipe continua sendo representada por um estado e uma rota. A [captura do jogo](screenshots/v08/urb02/apoio.png) mostra a espera.
 
 Rodar `godot --headless --fixed-fps 120 -s tests/assistance_probe.gd` em Linux com Godot 4.7.2. Com janela, passar `-- /tmp/apoio` para capturar a cena. O teste com dois clientes simulou indisponibilidade prolongada de atendimento e o encerramento de outro chamado. Em duas direções, obstáculos nos passeios incluíram três tipos de suportes e um carro parado. Houve espera e retomada na travessia. Isso não garante toda combinação de obstáculos ou pedestres. [Registros](docs/qa-v08/urb02) de 677 verificações em 29 suítes, rede em três processos e igualdade de 68 resultados do S15 e da planta com 684217c.
+
+## 0.8 • câmera na cidade
+
+[CAM-01, método e registros](docs/qa-v08/camera). Os dois caminhos de execução reproduziram 13 falhas em 86fb45e e passaram nas 25 verificações depois. O teste projeta a envolvente sobre a tela, mede a distância ao foco e testa a lente nos colisores da cidade. [Comparação visual do poste e do túnel](screenshots/v08/camera).

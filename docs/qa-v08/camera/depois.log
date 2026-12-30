@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VIEW Saída junto ao poste frames=205 cropped=0 blocked=0 min_margin=0.055 nearest_m=6.098 step_m=0.071
+OK Saída junto ao poste • contorno dentro da imagem
+OK Saída junto ao poste • centro visível e câmera fora das paredes
+OK Trajeto sem impacto (0.661505, 0.500024, -142.0)
+OK Retorno amortecido (5.829828, 1.78948, 0.0)
+VIEW Parede sob o teto frames=20 cropped=0 blocked=0 min_margin=0.055 nearest_m=5.111 step_m=0.0
+OK Parede sob o teto • contorno dentro da imagem
+OK Parede sob o teto • centro visível e câmera fora das paredes
+OK Abaixo da laje (-280.0, 5.253242, -274.387)
+VIEW Órbita a 30 Hz frames=120 cropped=0 blocked=0 min_margin=0.156 nearest_m=5.813 step_m=0.431
+OK Órbita a 30 Hz • contorno dentro da imagem
+OK Órbita a 30 Hz • centro visível e câmera fora das paredes
+OK Sem salto durante a órbita 0.43122360110283
+VIEW Órbita a 60 Hz frames=240 cropped=0 blocked=0 min_margin=0.156 nearest_m=5.813 step_m=0.245
+OK Órbita a 60 Hz • contorno dentro da imagem
+OK Órbita a 60 Hz • centro visível e câmera fora das paredes
+OK Sem salto durante a órbita 0.24472334980965
+OK Sem elevação lateral (5.769989, 1.78, 0.0)
+VIEW Vista elevada (-280.0, 0.5, -275.45) frames=73 cropped=0 blocked=0 min_margin=0.081 nearest_m=6.038 step_m=0.115
+OK Vista elevada (-280.0, 0.5, -275.45) • contorno dentro da imagem
+OK Vista elevada (-280.0, 0.5, -275.45) • centro visível e câmera fora das paredes
+OK Teto limita apenas a altura (6.700012, 4.649999, 0.0)
+OK Sem elevação lateral (5.77, 1.78, 0.0)
+VIEW Vista elevada (0.0, 0.5, 56.0) frames=73 cropped=0 blocked=0 min_margin=0.081 nearest_m=6.038 step_m=0.115
+OK Vista elevada (0.0, 0.5, 56.0) • contorno dentro da imagem
+OK Vista elevada (0.0, 0.5, 56.0) • centro visível e câmera fora das paredes
+OK Teto limita apenas a altura (6.7, 5.18, 0.0)
+VIEW Órbita rasante no túnel frames=500 cropped=0 blocked=0 min_margin=0.055 nearest_m=4.896 step_m=0.346
+OK Órbita rasante no túnel • contorno dentro da imagem
+OK Órbita rasante no túnel • centro visível e câmera fora das paredes
+OK Travessia contínua junto ao teto 0.346415579319
+OK Retorno ao raio original no porto (0.0, 1.78, 5.769989)
+25 checks / 0 failures

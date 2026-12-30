@@ -51,3 +51,5 @@ As duas bases, as roupas, as máscaras e a ocupação visual do carro são repro
 ## 0.8 • manutenção prioritária, issue 4
 
 URB-02 e os desvios já em desenvolvimento foram preservados com [ensaios locais e de rede](docs/qa-v08/urb02). A ordem do responsável na [issue 4](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/issues/4) suspende a expansão, inclusive a patrulha indicada acima. Preservar o motor e os sistemas existentes. Reproduzir falhas dos carros na cidade, medir colisões, suspensão, rodas, câmera, fumaça, som e custo de renderização. Registrar correções, vídeo e APK de teste. Comparar a direção visual em uma cena piloto isolada e esperar aprovação explícita antes de estender a revisão artística.
+
+[CAM-01](docs/qa-v08/camera) reproduzido e corrigido em controls/camera.gd e controls/view_clearance.gd. Próximo diagnóstico em vehicles/silvia_s15/rig.gd e vehicles/fleet.gd. Medir os pontos reais da banda dos pneus e o sincronismo entre pose e suspensão durante as irregularidades da cidade. Preservar a dinâmica aprovada.

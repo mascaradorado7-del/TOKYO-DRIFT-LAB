@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+IMAGE poste 0 eye=(9.290625, 1.522351, -142.0) target=(6.95, 0.515, -142.0)
+VIEW Saída junto ao poste frames=205 cropped=160 blocked=0 min_margin=-4.949 nearest_m=2.548 step_m=0.053
+FAIL Saída junto ao poste • contorno dentro da imagem
+OK Saída junto ao poste • centro visível e câmera fora das paredes
+OK Trajeto sem impacto (0.661505, 0.500024, -142.0)
+OK Retorno amortecido (5.829828, 1.78948, 0.0)
+IMAGE tunel 0 eye=(-280.0, 1.533004, -273.8244) target=(-280.0, 0.502, -276.27)
+VIEW Parede sob o teto frames=20 cropped=20 blocked=0 min_margin=-3.309 nearest_m=2.654 step_m=0.0
+FAIL Parede sob o teto • contorno dentro da imagem
+OK Parede sob o teto • centro visível e câmera fora das paredes
+OK Abaixo da laje (-280.0, 1.533004, -273.8244)
+VIEW Órbita a 30 Hz frames=120 cropped=9 blocked=2 min_margin=-0.202 nearest_m=3.238 step_m=2.532
+FAIL Órbita a 30 Hz • contorno dentro da imagem
+FAIL Órbita a 30 Hz • centro visível e câmera fora das paredes
+FAIL Sem salto durante a órbita 2.53159523010254
+VIEW Órbita a 60 Hz frames=240 cropped=20 blocked=2 min_margin=-0.21 nearest_m=3.238 step_m=2.528
+FAIL Órbita a 60 Hz • contorno dentro da imagem
+FAIL Órbita a 60 Hz • centro visível e câmera fora das paredes
+FAIL Sem salto durante a órbita 2.52777075767517
+OK Sem elevação lateral (5.769989, 1.78, 0.0)
+VIEW Vista elevada (-280.0, 0.5, -275.45) frames=73 cropped=0 blocked=2 min_margin=0.081 nearest_m=6.038 step_m=0.247
+OK Vista elevada (-280.0, 0.5, -275.45) • contorno dentro da imagem
+FAIL Vista elevada (-280.0, 0.5, -275.45) • centro visível e câmera fora das paredes
+FAIL Teto limita apenas a altura (6.240875, 4.857919, 0.0)
+OK Sem elevação lateral (5.77, 1.78, 0.0)
+VIEW Vista elevada (0.0, 0.5, 56.0) frames=73 cropped=0 blocked=0 min_margin=0.081 nearest_m=6.038 step_m=0.115
+OK Vista elevada (0.0, 0.5, 56.0) • contorno dentro da imagem
+OK Vista elevada (0.0, 0.5, 56.0) • centro visível e câmera fora das paredes
+OK Teto limita apenas a altura (6.7, 5.18, 0.0)
+VIEW Órbita rasante no túnel frames=500 cropped=209 blocked=15 min_margin=-14.045 nearest_m=1.675 step_m=0.42
+FAIL Órbita rasante no túnel • contorno dentro da imagem
+FAIL Órbita rasante no túnel • centro visível e câmera fora das paredes
+FAIL Travessia contínua junto ao teto 0.42010271549225
+OK Retorno ao raio original no porto (0.0, 1.78, 5.769989)
+25 checks / 13 failures

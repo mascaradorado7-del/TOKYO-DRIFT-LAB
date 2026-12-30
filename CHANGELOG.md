@@ -33,3 +33,9 @@
 - Integra duas bases HUMAN, conjuntos Gala e Metrô, máscaras Oni e Sorriso, manequins e expositores em duas lojas.
 - Compartilha a mesma pose entre peças, jogadores e pedestres, com ajuste da altura das passadas.
 - Conserva o traje no banco do motorista em sessão local e nos dados replicados.
+
+### 0.8 em revisão • issue 4
+
+- 86fb45e preserva a reação de pedestres, o atendimento vinculado à ocorrência e o desvio de obstáculos.
+- Corrige o enquadramento junto a postes e no túnel. [Comparação com 86fb45e](docs/qa-v08/camera).
+- Expansão suspensa. O piloto artístico exige aprovação antes de qualquer adoção ampla.

@@ -23,7 +23,7 @@ var _start_arm:=Vector3.ZERO
 var _start_aim:=Vector3.ZERO
 var _lens_start:=51.
 var _swap:=0.
-var _clearance:=INF
+var _clearance:=preload("res://controls/view_clearance.gd").new()
 var obstructed:=false
 var _blend:=0.
 var _previous:=Vector3.ZERO
@@ -47,7 +47,7 @@ func follow(node:Node3D,on_foot:bool,warp:=false)->void:
 	_initialized=false
 	_swap=0.
 	_slide=0.
-	_clearance=INF
+	_clearance.reset()
 	_previous=global_position
 	_blend=0. if warp else 1.
 	if transition:
@@ -73,7 +73,8 @@ func end_fit()->void:
 	_blend=1.
 
 func _transition()->void:
-	if not walking and _initialized and _arm.length_squared()>.01:
+	if not walking and not _initialized:return
+	if not walking and _arm.length_squared()>.01:
 		_start_arm=_arm
 		_start_aim=_aim_offset
 		_lens_start=fov
@@ -202,22 +203,25 @@ func _process(dt:float)->void:
 		_blend=maxf(0.,_blend-dt*2.35)
 		next=next.lerp(_previous,smoothstep(0.,1.,_blend))
 	next.y=maxf(.29,next.y)
-	var ray:=PhysicsRayQueryParameters3D.create(focus,next,1)
-	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
-	obstructed=not hit.is_empty()
-	if following:
-		var span:=focus.distance_to(next)
-		# Contract immediately at a real obstruction. Relax progressively as
-		# it clears, without damping a clear road twice.
-		if obstructed:
-			_clearance=minf(_clearance,maxf(.16,focus.distance_to(hit.position)-.23))
-		elif is_finite(_clearance):
-			_clearance=move_toward(_clearance,span,dt*6.4)
-			if _clearance>=span-.001:_clearance=INF
-		if _clearance<span:next=focus+focus.direction_to(next)*_clearance
-	elif obstructed:next=hit.position+hit.normal*.24
+	# Blend from the requested boom, before obstruction correction. Starting
+	# from the corrected arm would apply the same lift twice on a view change.
 	_arm=next-at
 	_aim_offset=_target-at
+	var space:=get_world_3d().direct_space_state
+	var look:=_target
+	if following:
+		next=_clearance.solve(space,focus,next,dt,mode==0)
+		obstructed=_clearance.active
+		look=look.lerp(at+Vector3.UP*.21,_clearance.centering)
+		if _clearance.centering>0.:
+			var wide:=lerpf(goal_fov,61.,_clearance.centering)
+			var aspect:=get_viewport().get_visible_rect().size.aspect()
+			fov=maxf(fov,maxf(wide,_clearance.fit(pose,next,look,aspect)))
+	else:
+		var ray:=PhysicsRayQueryParameters3D.create(focus,next,1)
+		var hit:=space.intersect_ray(ray)
+		obstructed=not hit.is_empty()
+		if obstructed:next=hit.position+hit.normal*.24
 	global_position=next
-	if next.distance_squared_to(_target)>.005 and absf(next.direction_to(_target).y)<.999:
-		look_at(_target)
+	if next.distance_squared_to(look)>.005 and absf(next.direction_to(look).y)<.999:
+		look_at(look)
