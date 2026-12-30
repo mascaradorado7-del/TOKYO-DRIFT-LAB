@@ -3,13 +3,14 @@
 extends RefCounted
 const STOCK:="s15"
 const PATROL:="interceptor"
-const CIVIL:=[STOCK,"e30","stingray","s15_v1"]
-const NAMES:={STOCK:"Silvia S15 Spec-R","e30":"BMW M3 E30","stingray":"Corvette Stingray","s15_v1":"Silvia S15 • V1",PATROL:"Thunderbolt ’96"}
+const CIVIL:=[STOCK,"e30","stingray","s15_v1","reto"]
+const NAMES:={STOCK:"Silvia S15 Spec-R","e30":"BMW M3 E30","stingray":"Corvette Stingray","s15_v1":"Silvia S15 • V1","reto":"Reto Tokio",PATROL:"Thunderbolt ’96"}
 const DIRECTORY:="res://vehicles/assets/imported/"
 const KEEP:=["Chassis","CabinFloor","SR20DET","Turbo","Radiator","Transmission","Differential","Subframes","Exhaust","Dashboard","Tacho","Speedometer","Fuel","GearLever","Handbrake","SteeringWheel","ClutchPedal","BrakePedal","ThrottlePedal","FrontSeatL","RearSeatL","FrontSeatR","RearSeatR","RearviewMirror","Wheel","Spring","Damper","Piston"]
 # Per-body lens centres in metres, measured on the right-hand side.
 # X, Y, Z, Y rotation in radians. Mirrors use symmetric yaw.
 const LIGHTS:={
+	"reto":[Vector4(.60,.595,-1.935,-.51),Vector4(.64,.67,2.058,.47),Vector4(.39,.705,2.123,.18),Vector4(.51,.69,2.097,.24)],
 	"interceptor":[Vector4(.6,.595,-1.958,-.56),Vector4(.64,.67,2.087,.38),Vector4(.39,.705,2.128,.09),Vector4(.51,.69,2.114,.15)],
 	"stingray":[Vector4(.6,.595,-1.878,-.61),Vector4(.64,.67,2.091,.48),Vector4(.39,.705,2.151,.32),Vector4(.51,.69,2.13,.22)],
 	"e30":[Vector4(.66,.566,-1.953,-.53),Vector4(.64,.67,2.121,.1),Vector4(.39,.705,2.133,.04),Vector4(.51,.69,2.129,.05)],
@@ -41,6 +42,8 @@ static func mount(body:Node3D,id:String)->bool:
 		var rolled:=source.get_node_or_null(part) as MeshInstance3D
 		var item:=wheel.get_node(part+"/"+part+"Mesh") as MeshInstance3D
 		# The supplied interceptor already combines rubber and rim.
+		# Reto is a scan. Preserve the rolling S15 tread behind its wheel face.
+		if id=="reto" and part=="Tyre":continue
 		if rolled:item.mesh=rolled.mesh
 		else:item.visible=false
 	for node in body.get_children():

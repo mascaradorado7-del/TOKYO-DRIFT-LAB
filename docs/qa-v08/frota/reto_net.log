@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 36139 version=8 districts=4
+OK Sem ensaio de modelo indevido interceptor
+OK Sem ensaio de modelo indevido ../cars
+OK Sem ensaio de modelo indevido tipo155
+OK Teste registrado pelo servidor
+OK Estilo remoto da carroceria
+OK Sem compra de viatura
+OK Compra muda o registro e o modelo
+OK Estilo atualizado sem troca de conta
+OK Anúncio do modelo importado
+OK Metadados do mostruário
+OK Transferência entre jogadores conserva a carroceria
+11 checks / 0 failures

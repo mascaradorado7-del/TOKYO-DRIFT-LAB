@@ -37,3 +37,7 @@ Suave integrado na tela de gráficos. A comparação parte do código 84058c8, c
 ## 0.8 • correções de áudio e câmera
 
 A partir de 0cc79d1, as [issues 2 e 3](TEST_RESULTS.md) foram reproduzidas. O recurso slide_v7.wav é uma adaptação da gravação enviada. O motor aprovado e a simulação não mudaram. Próximos arquivos em tools/import_v1 e characters. Na inspeção real, reto_tokio.glb mostrou um automóvel vermelho em uma malha única, apesar da classificação inicial entre máscaras. Separar e testar o conjunto de rodagem antes de adicionar ao catálogo. Manter as duas exclusões indicadas.
+
+### 0.8 • Reto Tokio
+
+A quinta opção civil do salão passou pela mesma comparação de 650 passos do S15. As rodas da digitalização foram separadas. [Conversão e limitações](docs/frota.md). Próxima integração em tools/import_v1/people.py e characters/avatar.gd para os modelos HUMAN, vestuário e máscaras.

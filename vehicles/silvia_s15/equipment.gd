@@ -94,6 +94,7 @@ func cosmetic(mods:Dictionary)->void:
 		mat.metallic=src.metallic
 		match key:
 			"body":
+				if rig.skin_id=="reto":mat.albedo_texture=null if mods.has("paint") else src.albedo_texture
 				match mods.get("paint",""):
 					"white":mat.albedo_color=Color("f0f2f6") if rig.skin_id!=Rig.Fleet.STOCK else src.albedo_color
 					"paint":

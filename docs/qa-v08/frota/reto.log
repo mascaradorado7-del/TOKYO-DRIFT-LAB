@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 58 ms
+OK Recusa de modelo civil inválido ../s15
+OK Recusa de modelo civil inválido interceptor
+OK Recusa de modelo civil inválido tipo155
+OK Recusa de modelo civil inválido
+OK Exposição sem colisão na loja
+OK Seleção do E30
+OK Teste sem transferência ou cópia no salão
+OK Cancelar preserva o saldo e a escolha
+OK Modelo comprado aplicado à simulação
+OK Modelo persiste no inventário
+OK Garagem de versão anterior usa o S15 original
+OK s15 • chassi, massa, cubos e colisores
+OK s15 • erro máximo dos pivôs (m) 0.00154296188354
+OK s15 • velocidade, rolagem, mergulho, giro e freio [11.2935905456543, 0.04539373889565, 0.03091115131974]
+OK s15 • amostras iguais às do S15 (650 passos) 22750
+OK s15 • deformação localizada, malha própria 18928
+OK s15 • prévia da pintura
+OK e30 • chassi, massa, cubos e colisores
+OK e30 • erro máximo dos pivôs (m) 0.00033735604286
+OK e30 • velocidade, rolagem, mergulho, giro e freio [11.2935905456543, 0.04539373889565, 0.03091115131974]
+OK e30 • amostras iguais às do S15 (650 passos) 22750
+OK e30 • deformação localizada, malha própria 11194
+OK e30 • prévia da pintura
+OK stingray • chassi, massa, cubos e colisores
+OK stingray • erro máximo dos pivôs (m) 0.00006548194885
+OK stingray • velocidade, rolagem, mergulho, giro e freio [11.2935905456543, 0.04539373889565, 0.03091115131974]
+OK stingray • amostras iguais às do S15 (650 passos) 22750
+OK stingray • deformação localizada, malha própria 56640
+OK stingray • prévia da pintura
+OK s15_v1 • chassi, massa, cubos e colisores
+OK s15_v1 • erro máximo dos pivôs (m) 0.00005179018974
+OK s15_v1 • velocidade, rolagem, mergulho, giro e freio [11.2935905456543, 0.04539373889565, 0.03091115131974]
+OK s15_v1 • amostras iguais às do S15 (650 passos) 22750
+OK s15_v1 • deformação localizada, malha própria 16344
+OK s15_v1 • prévia da pintura
+OK reto • chassi, massa, cubos e colisores
+OK reto • erro máximo dos pivôs (m) 0.00154296188354
+OK reto • velocidade, rolagem, mergulho, giro e freio [11.2935905456543, 0.04539373889565, 0.03091115131974]
+OK reto • amostras iguais às do S15 (650 passos) 22750
+OK reto • deformação localizada, malha própria 10737
+OK reto • prévia da pintura
+OK interceptor • chassi, massa, cubos e colisores
+OK interceptor • erro máximo dos pivôs (m) 0.00024673342705
+OK interceptor • velocidade, rolagem, mergulho, giro e freio [11.2935905456543, 0.04539373889565, 0.03091115131974]
+OK interceptor • amostras iguais às do S15 (650 passos) 22750
+OK interceptor • deformação localizada, malha própria 2526
+OK Giroflex com dois materiais independentes
+47 checks / 0 failures

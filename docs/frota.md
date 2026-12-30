@@ -8,9 +8,13 @@ O cliente escolhe apenas um ID. O servidor confere o catálogo civil, a posiçã
 
 ## Escala e dinâmica
 
-Os identificadores s15, e30, stingray, s15_v1 e interceptor usam um chassi de validação comum. O S15 original é o padrão. As demais carrocerias são adaptações visuais, com proporções ajustadas ao entre-eixos de 2,525 m, comprimento de 4,445 m, raio de rolagem de 315,95 mm e pivôs existentes. Mantêm o SR20DET sintético, a transmissão, o consumo, o tanque, o peso, a colisão e a suspensão do S15. F$ 9.000 é o preço desse chassi na economia de teste. Não há promessa de especificações mecânicas dos carros reais representados pelas outras carrocerias.
+Os identificadores s15, e30, stingray, s15_v1, reto e interceptor usam um chassi de validação comum. O S15 original é o padrão. As demais carrocerias são adaptações visuais, com proporções ajustadas ao entre-eixos de 2,525 m, comprimento de 4,445 m, raio de rolagem de 315,95 mm e pivôs existentes. Mantêm o SR20DET sintético, a transmissão, o consumo, o tanque, o peso, a colisão e a suspensão do S15. F$ 9.000 é o preço desse chassi na economia de teste. Não há promessa de especificações mecânicas dos carros reais representados pelas outras carrocerias.
 
 A conversão preserva o alinhamento dos eixos por trechos e traz apenas um conjunto de roda para os quatro cubos simulados. Aberturas e amassados usam regiões de triângulos agrupadas em torno dos pivôs do chassi. Quando o arquivo original é uma superfície única, uma emenda aberta pode ficar irregular. O cockpit é uma combinação da base e das partes disponíveis. Vidros, iluminação e conectores são aproximações visuais. A carroceria importada nunca cria corpos de física.
+
+### Reto Tokio
+
+A referência listada inicialmente com as máscaras é um automóvel digitalizado. A adaptação recorta os quatro pneus estáticos e replica a face do aro traseiro sobre os quatro cubos simulados, com banda de rodagem do chassi base. O conversor também separa os vidros e os painéis vermelhos por posição e cor na textura. A pintura altera a região vermelha, preservando as inscrições. O recorte por triângulo pode deixar contornos serrilhados, sobretudo nos vidros e para-lamas.
 
 ## Reprodução
 
@@ -19,6 +23,7 @@ Os modelos convertidos já estão no repositório. Para refazer as conversões c
 ```sh
 python3 tools/import_v1/intake.py /dados/anexos /dados/aceitos
 python3 tools/import_v1/cars.py /dados/aceitos
+python3 tools/import_v1/scan_car.py /dados/aceitos
 python3 tools/import_v1/credits.py
 godot --headless --import
 godot --headless --fixed-fps 120 --script tests/fleet_suite.gd

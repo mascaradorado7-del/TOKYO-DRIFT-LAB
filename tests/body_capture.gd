@@ -18,7 +18,7 @@ func run():
  var p=Vector3(-2.,.5,-81.)
  app.city.stream(p,true)
  app.camera.fov=37.
- for id in ["interceptor","e30","stingray","s15_v1","s15"]:
+ for id in ["interceptor","e30","stingray","s15_v1","reto","s15"]:
   var c=T.Car.new()
   c.position=p
   app.add_child(c)

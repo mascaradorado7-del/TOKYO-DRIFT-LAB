@@ -5,6 +5,7 @@ from intake import EXCLUDED, RECEIPT, ROOT
 
 MODELS = {
     'corvette_stingray.glb': 'Stingray',
+    'reto_tokio.glb': 'Reto Tokio',
     'free_bmw_m3_e30.glb': 'E30',
     'silvia_s15.glb': 'Silvia V1',
     'POLYCIA CAR.glb': 'Thunderbolt',
