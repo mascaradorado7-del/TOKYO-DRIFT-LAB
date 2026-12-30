@@ -117,6 +117,10 @@ func _collision(b: Array) -> void:
 	body.shape_owner_add_shape(idx,shape)
 	body.shape_owner_set_transform(idx,Transform3D(Basis(Vector3.UP,b[6])*Basis(Vector3.BACK,b[7]),Vector3(b[0],b[1],b[2])))
 
+# Beyond the playable grid the skyline never needs near detail.
+# Aggregate neighbouring leaves without losing facade attributes.
+const WORLD_HALF:=512.
+const SKY_GROUP:=3
 func _visuals() -> void:
 	_blocks=FileAccess.open(BLOCKS,FileAccess.READ)
 	architecture.shader=load("res://maps/tokyo/facade.gdshader")
@@ -146,14 +150,26 @@ func _visuals() -> void:
 	sea.layers=2
 	sea.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
+	var horizon:={}
 	for chunk in plan.blocks:
-		if chunk[2]==0:
+		var center:=(Vector2(chunk[0],chunk[1])+Vector2(.5,.5))*CELL
+		if chunk[2]==0 and maxf(absf(center.x),absf(center.y))>WORLD_HALF:
+			var region:=Vector2i((center/(CELL*SKY_GROUP)).floor())
+			if not horizon.has(region):horizon[region]=PackedFloat32Array()
+			horizon[region].append_array(_read_data(chunk))
+		elif chunk[2]==0:
 			_load_chunk(chunk)
 		else:
 			_prefix.append(chunk)
 			var key:=Vector2i(chunk[0],chunk[1])
 			if not _cells.has(key):_cells[key]=[]
 			_cells[key].append(chunk)
+	for region in horizon:
+		var skyline:=MultiMeshInstance3D.new()
+		skyline.name="Horizonte_%d_%d"%[region.x,region.y]
+		skyline.multimesh=_make_mesh(horizon[region])
+		skyline.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(skyline)
 	_world=WorldEnvironment.new()
 	sun=DirectionalLight3D.new()
 	_world.environment=environment
@@ -196,14 +212,19 @@ func _read_mesh(c:Array)->MultiMesh:
 		var cached:MultiMesh=_recent[c[3]]
 		_recent.erase(c[3])
 		return cached
+	return _make_mesh(_read_data(c))
+
+func _read_data(c:Array)->PackedFloat32Array:
+	_blocks.seek(int(c[3]))
+	return _blocks.get_buffer(int(c[4])*STRIDE*4).to_float32_array()
+
+func _make_mesh(data:PackedFloat32Array)->MultiMesh:
 	var model:=MultiMesh.new()
 	model.transform_format=MultiMesh.TRANSFORM_3D
 	model.use_colors=true
 	model.use_custom_data=true
 	model.mesh=_box
-	model.instance_count=int(c[4])
-	_blocks.seek(int(c[3]))
-	var data:=_blocks.get_buffer(int(c[4])*STRIDE*4).to_float32_array()
+	model.instance_count=floori(float(data.size())/STRIDE)
 	model.custom_aabb=_bounds(data)
 	model.buffer=data
 	return model
