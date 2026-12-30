@@ -3,6 +3,7 @@ const Plan=preload("res://maps/tokyo/plan.gd")
 const Retail=preload("res://maps/tokyo/retail_display.gd")
 const Storefront=preload("res://maps/tokyo/storefront.gd")
 const BLOCKS="res://maps/tokyo/blocks.dat"
+const SHADOW_REACH:=[0.,72.,95.]
 var plan := Plan.new()
 var render := true
 var quality := 1
@@ -137,6 +138,7 @@ func _visuals() -> void:
 	sea.mesh=water
 	sea.position.y=-1.7
 	sea.layers=2
+	sea.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 	for chunk in plan.blocks:
 		if chunk[2]==0:
@@ -160,7 +162,6 @@ func _visuals() -> void:
 	environment.glow_bloom=.05
 	environment.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
 	environment.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	sun.directional_shadow_max_distance=95
 	add_child(sun)
 	_setup_rain()
 	quality_level(quality)
@@ -246,6 +247,7 @@ func quality_level(q: int) -> void:
 	environment.background_color=Color("b4c4d4")
 	climate(hours,wetness,weather,_clouds,elapsed)
 	sun.shadow_enabled=quality>0
+	if quality>0:sun.directional_shadow_max_distance=SHADOW_REACH[quality]
 	environment.glow_enabled=quality>0
 	if quality==2 and not mirror and DisplayServer.get_name()!="headless":
 		mirror=SubViewport.new()
