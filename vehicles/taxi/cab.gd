@@ -148,11 +148,19 @@ func _wheel()->ArrayMesh:
 		_tri(x,v*.226+x,u*.226+x,CHROME if i%2 else INK)
 	return _end()
 
+# LOD 0..4: full, no lettering, no indicators, no bulbs, body only.
+# Godot evaluates disabled-fade margins as hysteresis per viewport.
+const LOD_END:=[60.,125.,160.,181.,290.]
+const LOD_MARGIN:=5.
+func _range_limit(n:GeometryInstance3D,tier:int)->void:
+	n.visibility_range_end=LOD_END[tier]
+	n.visibility_range_end_margin=LOD_MARGIN
+
 func _node(mesh:Mesh,pos:Vector3)->MeshInstance3D:
 	var n:=MeshInstance3D.new()
 	n.mesh=mesh
 	n.position=pos
-	n.visibility_range_end=181.
+	_range_limit(n,3)
 	add_child(n)
 	return n
 
@@ -163,6 +171,7 @@ func _bulb(at:Vector3,size:Vector3,tone:Color,source:StandardMaterial3D=null)->S
 		lamp_mesh=_end()
 	var n:=_node(lamp_mesh,at)
 	n.scale=size
+	_range_limit(n,1 if tone==Color("ff8811") else 2)
 	var mat:=source
 	if not mat:
 		mat=StandardMaterial3D.new()
@@ -177,7 +186,7 @@ func _model()->void:
 	var k:=serial%FLEET_COLORS.size()
 	if not cache.has(k):cache[k]=_coach(Color(FLEET_COLORS[k]))
 	_body=_node(cache[k],Vector3.ZERO)
-	_body.visibility_range_end=290
+	_range_limit(_body,4)
 	if not wheel_mesh:wheel_mesh=_wheel()
 	for s:float in [-1,1]:
 		for e:float in [-1,1]:
@@ -198,7 +207,7 @@ func _model()->void:
 	signboard.font_size=45
 	signboard.pixel_size=.00363
 	signboard.outline_size=0
-	signboard.visibility_range_end=60
+	_range_limit(signboard,0)
 	add_child(signboard)
 
 func pose(seconds:float,night:bool)->void:
