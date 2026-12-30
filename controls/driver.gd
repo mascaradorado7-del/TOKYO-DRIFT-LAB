@@ -1,5 +1,6 @@
 ## Input devices share a pedal/rack interface. No transform or velocity changes here.
 extends Node
+const FootStick=preload("res://controls/foot_stick.gd")
 const Car = preload("res://physics/vehicle.gd")
 const AXIS_KEYS := {
 	KEY_W:"gas", KEY_UP:"gas", KEY_S:"brake", KEY_DOWN:"brake",
@@ -36,13 +37,19 @@ var assist := OS.has_feature("mobile")
 var touch := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 var pad := false
 var ui:Control
-var walking:=true
+var stick:=FootStick.new()
+var pad_axis:=Vector2.ZERO
+var walking:=true:
+	set(value):
+		if walking==value:return
+		walking=value
+		clear_inputs()
+		regions.clear()
+		if ui:ui.queue_redraw()
 var automatic:=false
 var tc:=false
-var stick_y:=0.
 var joy_look:=Vector2.ZERO
 var _auto_delay:=0.
-var _pad_run:=false
 var in_menu := false
 var _shift_hold := 0.0
 var _analog_steer := 0.0
@@ -59,9 +66,9 @@ func _pad_connected(_device: int, connected: bool) -> void:
 	clear_inputs()
 
 func clear_inputs() -> void:
-	stick_y=0.
+	stick.clear()
+	pad_axis=Vector2.ZERO
 	joy_look=Vector2.ZERO
-	_pad_run=false
 	fingers.clear()
 	keys.clear()
 	analog.clear()
@@ -75,6 +82,7 @@ func _notification(what: int) -> void:
 
 func _button_at(p: Vector2) -> String:
 	for key: String in regions:
+		if key=="stick" and not stick.contains(p):continue
 		if regions[key].has_point(p):
 			return key
 	return ""
@@ -103,6 +111,9 @@ func _press(id: String) -> void:
 
 func _touch(id: int, pos: Vector2, pressed: bool) -> void:
 	if not pressed:
+		if stick.owner==id:
+			stick.clear()
+			if ui:ui.queue_redraw()
 		if ui and ui.drag_id==id:ui.drag_id=-2
 		fingers.erase(id)
 		analog.erase(id)
@@ -112,6 +123,10 @@ func _touch(id: int, pos: Vector2, pressed: bool) -> void:
 	if in_menu:
 		if ui and ui.edit_press(button,id,pos):return
 		if button!="":action.emit(button)
+	elif walking and button=="stick":
+		if stick.press(id,pos):
+			if ui:ui.queue_redraw()
+		else:fingers[id]="reserved"
 	elif button in HOLD:
 		analog[id] = 1.0
 	elif button != "":
@@ -122,7 +137,10 @@ func _drag_finger(id: int, pos: Vector2, delta: Vector2) -> void:
 		return
 	var button: String = fingers[id]
 	if in_menu and ui and ui.edit_move(button,id,pos,delta):return
-	if button=="" and not in_menu:
+	if button=="stick" and not in_menu:
+		stick.drag(id,pos)
+		if ui:ui.queue_redraw()
+	elif button=="" and not in_menu:
 		orbit.emit(delta)
 	elif button in ["gas","brake","clutch"] and regions.has(button):
 		var r: Rect2 = regions[button]
@@ -148,6 +166,8 @@ func _input(event: InputEvent) -> void:
 					action.emit("next")
 				elif key in [KEY_ENTER,KEY_SPACE]:
 					action.emit("select")
+			elif walking and key==KEY_SPACE:
+				_press("jump")
 			elif key in KEYS:
 				_press(KEYS[key])
 			elif key in AXIS_KEYS:
@@ -163,8 +183,7 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and MENU_PAD.has(id):
 				action.emit(MENU_PAD[id])
 		elif walking and id in [JOY_BUTTON_A,JOY_BUTTON_X,JOY_BUTTON_B]:
-			if id==JOY_BUTTON_B:_pad_run=event.pressed
-			elif event.pressed:action.emit("use" if id==JOY_BUTTON_A else "vehicle")
+			if event.pressed:action.emit("use" if id==JOY_BUTTON_A else ("jump" if id==JOY_BUTTON_B else "vehicle"))
 		elif not walking and id==JOY_BUTTON_DPAD_LEFT:
 			if event.pressed:action.emit("vehicle")
 		elif not walking and id==JOY_BUTTON_DPAD_RIGHT:
@@ -181,10 +200,11 @@ func _input(event: InputEvent) -> void:
 		if absf(value)>.2:
 			pad = true
 		match event.axis:
-			JOY_AXIS_LEFT_Y: stick_y=value if absf(value)>.14 else 0.
+			JOY_AXIS_LEFT_Y: pad_axis.y=value
 			JOY_AXIS_RIGHT_X:joy_look.x=value if absf(value)>.17 else 0.
 			JOY_AXIS_RIGHT_Y:joy_look.y=value if absf(value)>.17 else 0.
 			JOY_AXIS_LEFT_X:
+				pad_axis.x=value
 				_pad_steer = signf(value) * pow(clampf((absf(value)-.08)/.92,0,1),1.48)
 			JOY_AXIS_TRIGGER_LEFT: _pad_hold.brake = clampf(value,0,1)
 			JOY_AXIS_TRIGGER_RIGHT: _pad_hold.gas = clampf(value,0,1)
@@ -254,8 +274,19 @@ func _physics_process(dt: float) -> void:
 	car.clutch = move_toward(car.clutch,requested,dt*(10.0 if requested>car.clutch else (1.36 if car.speed<4.0 else 5.4)))
 
 
+# Keep the existing network contract (bounded vector and run flag).
+# Use a radial dead zone for both sticks, not the steering response curve.
+func _stick_input()->Vector2:
+	return stick.thumb if stick.owner!=FootStick.FREE else pad_axis.limit_length()
+
 func foot_axis()->Vector2:
-	return Vector2(pressure("right")-pressure("left")+_pad_steer,pressure("brake")-pressure("gas")+stick_y).limit_length()
+	var raw:=_stick_input()
+	var speed:=FootStick.speed(raw.length())
+	if speed>0.:
+		return raw.normalized()*speed/(FootStick.RUN if speed>FootStick.WALK else FootStick.WALK)
+	var held:=keys.values()
+	return Vector2(int("right" in held)-int("left" in held),int("brake" in held)-int("gas" in held)).limit_length()
 
 func sprint()->bool:
-	return _pad_run or pressure("clutch")>.4
+	var speed:=FootStick.speed(_stick_input().length())
+	return speed>FootStick.WALK if speed>0. else keys.has(KEY_SHIFT)

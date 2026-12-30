@@ -59,3 +59,5 @@ ROD-01 e ROD-02 em vehicles/silvia_s15/rig.gd, tread.gd, tread.gdshader e contac
 ## 0.8 • recuperação antes da integração de personagens
 
 Preservados os [resultados da fumaça](docs/qa-v08/derrapagem) que já estavam na área de trabalho, incluindo o controle de áudio V7. O ensaio de desempenho com relógio real está em tests/frame_review.gd. A solicitação seguinte autoriza os personagens jogáveis, a locomoção, a interação com carros e o ajuste exclusivo do som de pneus. Manter o restante da expansão suspensa.
+
+O joystick de 360 graus e a locomoção da cápsula estão em controls/foot_stick.gd, characters/walker.gd e telemetry/hud.gd. O salto é exclusivo do pedestre. Os ensaios de entrada em tests/foot_controls_suite.gd e tests/foot_net_suite.gd passaram. Próximo passo em tools/actors e characters, com os 14 GLBs dos dois ZIPs enviados pelo proprietário. Cada conjunto tem 65 juntas da mesma hierarquia. Nenhum recurso de outro jogo será usado.

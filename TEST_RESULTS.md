@@ -192,3 +192,7 @@ Rodar `godot --headless --fixed-fps 120 -s tests/assistance_probe.gd` em Linux c
 ## 0.8 • rodas, colisões e suspensão
 
 [Diagnóstico de contato](docs/qa-v08/rodas) e [capturas no meio-fio e na rampa](screenshots/v08/rodas). Passaram 738 verificações em 31 suítes e o ensaio com servidor e dois clientes em três processos. Os 68 resultados do S15 e a planta coincidiram com 86fb45e. Inclui 844 suportes consultados e impactos dinâmicos em três modelos de suporte. A revisão é parcial para contato entre aros grandes e guias. A rede não envia a geometria de contato aos observadores.
+
+### Controle a pé antes de aplicar as novas animações
+
+Godot 4.7.2, Linux x86-64, Jolt a 120 Hz, cidade principal. [22 verificações de entrada e salto](docs/qa-v08/personagens/foot_controls.log), [4 de rede](docs/qa-v08/personagens/foot_net.log) e [46 de integração](docs/qa-v08/personagens/integration.log) passaram. Os eventos de tela foram injetados no controlador e valem como teste de lógica. A validação de ergonomia em tela física continua pendente. A zona morta radial é de 10%. A velocidade chega a 1,89 m/s a 65% e 4,74 m/s no limite. A desaceleração após soltar passa pela caminhada. Nos dois perfis o voo durou 105 passos sobre o plano do porto com pico próximo de 95 cm. O tempo de absorção variou de 0,18 a 0,30 s segundo a velocidade. Quatro transmissões repetem a borda do comando de salto no segundo bit do campo de corrida. O servidor verifica o apoio e executa um só impulso. Usar as mesmas revisões de cliente e servidor.

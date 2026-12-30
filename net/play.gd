@@ -109,6 +109,7 @@ func _apply_world(op:String)->void:
 		app.car.collision_layer=2
 	app.rig.seat_driver(app.account.base if driving else -1,app.account.equipped)
 	if changed or op=="join" or op=="sit":
+		jump_frames=0
 		app.driver.walking=not driving
 		app.walker.sit(driving or passenger)
 		app.driver.reset()
@@ -209,6 +210,10 @@ func handle(verb:String,arg:String)->bool:
 			return true
 	return false
 
+# Repeat the jump edge for four input packets. The server only consumes
+# the rising edge, and uses the same contact checks as offline play.
+var jump_frames:=0
+
 func step(dt:float)->void:
 	_ticks+=1
 	client.advance()
@@ -231,7 +236,8 @@ func step(dt:float)->void:
 		actor.running=d.sprint()
 	if _ticks%4==0:
 		var c=app.car
-		var input:PackedFloat32Array=PackedFloat32Array([actor.input.x,actor.input.y,wrapf(actor.yaw,-PI,PI),int(actor.running),c.steering,c.pedal,c.brake,c.hand,c.clutch,c.power.gear,app.parts.indicator,int(c.abs_enabled)])
+		var input:PackedFloat32Array=PackedFloat32Array([actor.input.x,actor.input.y,wrapf(actor.yaw,-PI,PI),int(actor.running)+(2 if jump_frames>0 else 0),c.steering,c.pedal,c.brake,c.hand,c.clutch,c.power.gear,app.parts.indicator,int(c.abs_enabled)])
+		jump_frames=maxi(0,jump_frames-1)
 		client.move(input)
 		images.remember(client.input_tick)
 	if _ticks%12==0:

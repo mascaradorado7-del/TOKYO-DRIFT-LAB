@@ -189,15 +189,14 @@ func _street()->void:
 		_button("phone",start+138,35,97,58,"Celular",false,16)
 		_button("menu",start+241,35,57,58,"≡",false,27)
 		if driver.touch:
-			_button("left",x,b-132,105,100,"‹",false,51)
-			_button("right",x+223,b-132,105,100,"›",false,51)
-			_button("gas",x+112,b-211,105,100,"↑",false,43)
-			_button("brake",x+112,b-104,105,100,"↓",false,43)
-			_button("clutch",x+338,b-100,121,100,"Correr")
-			_button("vehicle",size.x-x-182,b-102,182,102,"Veículo")
+			if not app._passenger:
+				_analog(x+18,b-274)
+				_button("vehicle",size.x-x-200,b-86,200,86,"Veículo",false,19)
+				if not app.walker.avatar.seated:
+					_button("jump",size.x-x-128,b-233,128,124,"Saltar",true,21)
 		elif not minimal:
-			rect(x,b-81,355,81,PANEL,11)
-			txt(x+17,b-50,"LS   Mover      B   Correr      RS   Olhar" if pad else "WASD   Mover      Shift   Correr",16,PAPER,bold)
+			rect(x,b-81,415,81,PANEL,11)
+			txt(x+17,b-50,"LS   Andar / correr     B   Saltar     RS   Olhar" if pad else "WASD   Mover     Shift   Correr     Espaço   Saltar",16,PAPER,bold)
 			txt(x+17,b-21,"L3   Celular    X   Veículo" if pad else "N   Celular     G   Veículo     Tab   Ajustes",15,GRAY)
 	else:
 		if flash>0:rect(0,0,size.x,size.y,Color(1,.21,.07,.48*flash))
@@ -384,6 +383,42 @@ func _button(id: String,x: float,y: float,w: float,h: float,label: String,accent
 	txt(x+w*.5,y+h*.5+pt*.36,label,pt,INK if down or (page=="editor" and id==editing) else PAPER,bold,1)
 	hit(id,x,y,w,h)
 
+func _analog(x:float,y:float)->void:
+	var width:=258.
+	var opacity:=.86
+	if custom.has("stick"):
+		var v:Vector4=custom.stick
+		width*=v.z
+		opacity=v.w
+		x=clampf(v.x*size.x,0,size.x-width)
+		y=clampf(v.y*size.y,0,size.y-width)
+	hit("stick",x,y,width,width)
+	var stick:=driver.stick
+	stick.layout(driver.regions.stick)
+	var c:=stick.center
+	var r:=stick.radius
+	var u:=stick.thumb
+	var a:=u.length()
+	var active:=a>Driver.FootStick.DEAD
+	var hot:=a>Driver.FootStick.WALK_EDGE
+	var color:=ACCENT if hot else MINT
+	if page=="editor" and editing=="stick":active=true
+	draw_circle(c,r,Color(INK,.51*opacity),true,-1.,true)
+	draw_arc(c,r-1.,0.,TAU,96,Color(color if active else PAPER,.45*opacity),2.,true)
+	draw_arc(c,r*.65,0.,TAU,72,Color(PAPER,.15*opacity),1.5,true)
+	for i in 32:
+		var dir:=Vector2.UP.rotated(i*TAU/32.)
+		var major:=i%8==0
+		draw_line(c+dir*r*(.832 if major else .887),c+dir*r*.933,Color(PAPER,(.82 if major else .34)*opacity),3. if major else 1.7,true)
+	if active:
+		draw_arc(c,r-3.,u.angle()-.43,u.angle()+.43,24,Color(color,opacity),5.,true)
+		draw_line(c,c+u*r,Color(color,opacity*.55),4.,true)
+	var tip:=c+u*r*.82
+	draw_circle(tip,r*.342,Color(INK,.72*opacity),true,-1.,true)
+	draw_circle(tip,r*.313,Color(color if active else PAPER,opacity*(.9 if active else .48)),true,-1.,true)
+	draw_arc(tip,r*.311,0.,TAU,64,Color(PAPER,.86*opacity),2.,true)
+	draw_circle(tip,r*.068,Color(INK,.6*opacity),true,-1.,true)
+
 func _mobile() -> void:
 	var x := size.x-_margin
 	var b := size.y-31
@@ -519,7 +554,7 @@ func _overlay()->void:
 			hit("volume",_slider.position.x,_slider.position.y,563,56)
 	elif page=="help":
 		var list:=[
-			["Caminhar / Correr","WASD / Shift","Analógico / B"],
+			["Andar / Correr / Saltar","WASD / Shift / Espaço","Analógico E / B para saltar"],
 			["Câmera / Órbita","C / Arraste","RB / Analógico D"],
 			["Interagir / Veículo","F / G","A / X a pé • → / ← no carro"],
 			["Celular / Ajustes","N / Tab","L3 / Start"],

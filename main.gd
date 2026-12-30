@@ -636,6 +636,9 @@ func action(id:String)->void:
 				navigate("dealer")
 				_moved=true
 				hud.notice("Saia pela porta e siga a rota para Tōto Motors")
+		"jump":
+			if driver.walking and not driver.in_menu and not _passenger and walker.jump():
+				if online:online.jump_frames=4
 		"use":_interact()
 		"vehicle":
 			if driver.walking:_enter()
@@ -771,7 +774,9 @@ func action(id:String)->void:
 		"sens":camera.sensitivity=.5 if camera.sensitivity>=2. else camera.sensitivity+.25
 		"zoomdist":camera.offset=0. if camera.offset>=2. else camera.offset+.5
 		"touch","layout":
-			if verb=="touch":driver.touch=not driver.touch
+			if verb=="touch":
+				driver.clear_inputs()
+				driver.touch=not driver.touch
 			camera.mobile=driver.touch
 			hud.telemetry=false
 		"layout_edit":hud.begin_edit()

@@ -29,6 +29,7 @@ var trial:=false
 var model_id:=Account.Fleet.STOCK
 var disconnected:=0.
 var input_age:=0.
+var _jump_pressed:=false
 var sequence:=0
 var last_input:=0
 var request_allowance:=10.
@@ -80,6 +81,7 @@ func join(peer:int)->void:
 	last_input=0
 	sequence=0
 	input_age=INACTIVE
+	_jump_pressed=false
 	neighborhood.clear()
 	secret_ready=true
 
@@ -196,6 +198,7 @@ func sync()->void:
 func drop()->void:
 	client=0
 	input_age=INACTIVE
+	_jump_pressed=false
 	walker.input=Vector2.ZERO
 	walker.velocity=Vector3.ZERO
 	if car:
@@ -347,7 +350,10 @@ func accept_input(seq:int,input:PackedFloat32Array)->void:
 	if not driving:
 		walker.input=Vector2(input[0],input[1]).limit_length()
 		walker.yaw=wrapf(input[2],-PI,PI)
-		walker.running=input[3]>.5
+		var flags:=clampi(roundi(input[3]),0,3)
+		walker.running=bool(flags&1)
+		if flags&2 and not _jump_pressed:walker.jump()
+		_jump_pressed=bool(flags&2)
 		return
 	car.steering=clampf(input[4],-1.,1.)
 	car.pedal=clampf(input[5],0.,1.)

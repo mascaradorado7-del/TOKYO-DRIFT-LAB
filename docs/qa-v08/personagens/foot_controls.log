@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 35 ms
+OK Joystick, salto e ausência de setas ou sprint a pé ["phone", "menu", "stick", "vehicle", "jump"]
+OK Zona morta 0.0
+OK Segundo dedo não rouba o joystick
+OK Rampa analógica contínua [0.00000502661562, 0.10613909125328]
+OK Corrida só no limite do analógico 4.73876953125
+OK Soltar desacelera até repouso [4.090576171875, 3.006591796875, 1.922607421875, 0.838623046875, 0.0, 0.0]
+OK Órbita em outro toque -0.875
+OK Dezesseis rumos relativos à câmera [0.00004326480121, 0.06777781248093]
+OK Impulso único e pouso 0.00 [[1, 2, 3, 0], 0.95205093547702, 105, 0.29833353662491]
+OK Comando preservado ao pousar 0.0
+OK Impulso único e pouso 0.56 [[1, 2, 3, 0], 0.95188935101032, 105, 0.25878275537491]
+OK Comando preservado ao pousar 1.5802001953125
+OK Impulso único e pouso 1.00 [[1, 2, 3, 0], 0.95156435482204, 105, 0.17981852197647]
+OK Comando preservado ao pousar 4.7406005859375
+OK Impulso único e pouso 0.00 [[1, 2, 3, 0], 0.95200362987816, 105, 0.29833353662491]
+OK Comando preservado ao pousar 0.0
+OK Impulso único e pouso 0.56 [[1, 2, 3, 0], 0.95188931655139, 105, 0.25878275537491]
+OK Comando preservado ao pousar 1.58203125
+OK Impulso único e pouso 1.00 [[1, 2, 3, 0], 0.9515635240823, 105, 0.17981852197647]
+OK Comando preservado ao pousar 4.7406005859375
+OK Menu cancela ponteiro e movimento
+OK Perder foco libera os toques
+22 checks / 0 failures

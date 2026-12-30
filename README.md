@@ -13,7 +13,8 @@ Cidade noturna original em Godot 4.7.2, com 1.024 × 1.024 m de área contínua.
 
 | Ação | Teclado / mouse | Controle |
 |---|---|---|
-| Mover e correr | WASD e Shift | Analógico esquerdo e B |
+| Mover e correr | WASD e Shift | Inclinação do analógico esquerdo |
+| Saltar a pé | Espaço | B |
 | Interagir ou entrar/sair | F ou G | A ou X a pé, direcional direito ou esquerdo no carro |
 | Olhar ao redor | Arrastar com botão esquerdo | Analógico direito |
 | Celular e configurações | N e Tab | L3 e Start |
@@ -27,6 +28,8 @@ Cidade noturna original em Godot 4.7.2, com 1.024 × 1.024 m de área contínua.
 | Setas do veículo | Z e X | Tela de toque |
 | Reposição no circuito | R parado no terminal | Back |
 | Mostrar controles em tela | K | Ajustes |
+
+No celular, arraste o círculo inferior esquerdo para andar. A corrida começa ao passar de 65% do raio. Use outro dedo para girar a câmera, saltar ou interagir. Abaixo de 10% o centro é neutro. Ao assumir a direção, voltam os pedais e os comandos do carro.
 
 ## Projeto e verificação
 
