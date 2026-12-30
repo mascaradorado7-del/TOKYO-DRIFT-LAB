@@ -264,7 +264,9 @@ func _spawn(force_place:=Vector3.INF)->void:
 	car.reset_physics_interpolation()
 	_held_time=0.
 	_warning=false
-	if not driver.walking:camera.follow(car,false,true)
+	if not driver.walking:
+		rig.seat_driver(account.base,account.equipped)
+		camera.follow(car,false,true)
 
 func _sync()->void:
 	if online:return
@@ -408,6 +410,7 @@ func _enter()->void:
 	walker.avatar.seated=false
 	account.position=walker.position
 	walker.sit(true)
+	rig.seat_driver(account.base,account.equipped)
 	driver.walking=false
 	if transit.assigned:_taxi_event("cancel")
 	driver.reset()
@@ -446,6 +449,7 @@ func _leave()->void:
 	driver.walking=true
 	driver.reset()
 	walker.sit(false)
+	rig.seat_driver(-1)
 	walker.warp(exit)
 	walker.rotation.y=car.rotation.y
 	camera.follow(walker,true)
@@ -668,8 +672,7 @@ func action(id:String)->void:
 			if arg not in Account.CLOTHES or _available().get("kind")!="clothes":return
 			hud.chosen=arg
 			_page("outfit")
-			var style:=account.equipped.duplicate()
-			style[Account.SLOT[arg]]=arg
+			var style:=Account.fitting(account.equipped,arg)
 			walker.avatar.dress(account.base,style)
 			walker.avatar.fitting=1.
 			camera.start_fit(walker,location()-place.pos)

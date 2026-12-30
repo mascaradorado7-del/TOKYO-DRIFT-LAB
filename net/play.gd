@@ -107,6 +107,7 @@ func _apply_world(op:String)->void:
 	if app.loan and (data.trial or driving):
 		app.car.visible=true
 		app.car.collision_layer=2
+	app.rig.seat_driver(app.account.base if driving else -1,app.account.equipped)
 	if changed or op=="join" or op=="sit":
 		app.driver.walking=not driving
 		app.walker.sit(driving or passenger)

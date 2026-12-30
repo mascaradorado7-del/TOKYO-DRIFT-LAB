@@ -83,6 +83,7 @@ func run()->void:
 			await shot("yokaze",Vector3(.18,2.07,7.38),Vector3(0,2.05,-1),54)
 		if t==246:
 			await shot("araras",Vector3(3.,1.74,1.),Vector3(7.,1.26,-.9),56)
+			await shot("balcao",Vector3(0,2.12,1.81),Vector3(0,1.89,-4.96),37.)
 		var waiting:int=crowd.shops.clothes.line.size()
 		if not line and waiting>=3:
 			line=true

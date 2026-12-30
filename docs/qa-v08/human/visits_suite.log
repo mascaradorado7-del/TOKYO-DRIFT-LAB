@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Visita com deslocamento entre peças e caixa clothes [["walking", "browse", "queue", "checkout", "leaving"], 31.54]
+OK Sacola apenas no caixa clothes (0.799999, 0.0, -3.440001)
+OK Retomada na calçada, sem bloqueio ou travessia de móveis clothes [true, 1.7, 0]
+OK Visita com deslocamento entre peças e caixa w1 [["walking", "browse", "queue", "checkout", "leaving"], 35.39]
+OK Sacola apenas no caixa w1 (0.799988, 0.0, -3.440002)
+OK Retomada na calçada, sem bloqueio ou travessia de móveis w1 [true, 1.7, 0]
+OK Visita com deslocamento entre peças e caixa market [["walking", "browse", "queue", "checkout", "leaving"], 35.43]
+OK Sacola apenas no caixa market (0.800976, 0.0, -3.439102)
+OK Retomada na calçada, sem bloqueio ou travessia de móveis market [true, 1.75, 0]
+OK Visita com deslocamento entre peças e caixa cafe [["walking", "browse", "queue", "checkout", "leaving"], 39.22]
+OK Sacola apenas no caixa cafe (0.799999, 0.0, -3.440002)
+OK Retomada na calçada, sem bloqueio ou travessia de móveis cafe [true, 1.85, 0]
+OK Visita com deslocamento entre peças e caixa industry [["walking", "browse", "queue", "checkout", "leaving"], 39.29]
+OK Sacola apenas no caixa industry (0.799988, 0.0, -3.440002)
+OK Retomada na calçada, sem bloqueio ou travessia de móveis industry [true, 2.0, 0]
+OK Visita com deslocamento entre peças e caixa print [["walking", "browse", "queue", "checkout", "leaving"], 43.14]
+OK Sacola apenas no caixa print (0.800003, 0.0, -3.440002)
+OK Retomada na calçada, sem bloqueio ou travessia de móveis print [true, 2.1, 0]
+OK Ordem de chegada e um atendimento por vez [4, [20, 19, 24, 22, 21, 23], [20, 19, 24, 22, 21, 23]]
+OK Atendente responde no caixa
+OK Liberação dos seis lugares sem atravessar prateleiras [6, 0]
+OK Separação no corredor e na fila [0.51604914665222, 0, ["browse", "browse", (-6.496853, 0.0, 2.0), (-6.854641, 0.0, 1.62812)]]
+OK Fechamento em 13 instantes do percurso []
+OK Atendente da loja de roupas encerra o expediente
+OK Atendente prepara a abertura antes das 6h
+25 checks / 0 failures

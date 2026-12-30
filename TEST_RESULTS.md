@@ -174,3 +174,7 @@ Na transição da órbita à perseguição perto de 82 km/h, a interpolação an
 ### 0.8 • Reto Tokio
 
 Em Linux com Godot 4.7.2, [47 verificações de frota](docs/qa-v08/frota/reto.log) e [11 de negociação](docs/qa-v08/frota/reto_net.log) passaram. A trajetória do Reto coincidiu em 22.750 valores com o S15 durante a sequência de teste. A distância máxima entre o pivô visual e o cubo foi de 1,55 mm, arredondada para cima. [Frente](screenshots/v08/frota/retof.jpg) e [traseira](screenshots/v08/frota/retor.jpg) no Godot em Alto, 1280 × 720, Mesa llvmpipe.
+
+### 0.8 • HUMAN
+
+Em Linux, Godot 4.7.2, 120 Hz, [653 verificações em 27 suítes](docs/qa-v08/human/regressao.log) passaram. [Personagens e balcão](docs/qa-v08/human/wardrobe_suite.log) e [11 verificações de rede](docs/qa-v08/human/wardrobe_net_suite.log) incluíram as duas bases, preços, recusa por saldo insuficiente, persistência da roupa em viagem e comunicação do visual. O ensaio separado com [três processos locais](docs/qa-v08/human/tres-processos.log) passou. [Comparação com b5fad65](docs/qa-v08/human/physics-match.log) sem diferença nos 68 resultados do S15 e na planta da cidade. [Capturas em Alto](docs/human.md) em Mesa llvmpipe com o jogo executando. Android físico pendente.

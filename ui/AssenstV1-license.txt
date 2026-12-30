@@ -6,6 +6,9 @@ Os modelos listados abaixo foram entregues na versão AssenstV1 do projeto.
 Mudanças da equipe TOKYO-DRIFT nos veículos incluem redução de polígonos,
 conversão de materiais, texturas, escala, orientação, regiões de deformação,
 rodas e pivôs. As especificações de condução pertencem à simulação do S15.
+As bases HUMAN receberam escala em metros, novo esqueleto, roupa e
+acessórios. As máscaras e roupas tiveram malhas e texturas reduzidas,
+pivôs ajustados e, nas roupas, novos pesos de articulação.
 Os autores originais não patrocinam o projeto. Marcas, nomes e direitos de
 terceiros permanecem com os respectivos titulares.
 
@@ -28,3 +31,27 @@ https://sketchfab.com/3d-models/silvia-s15-403120bb1d1b484fa5987e6756ff98d9
 Thunderbolt • Thunderbolt '96 Interceptor - Low poly model
 Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)
 https://sketchfab.com/3d-models/thunderbolt-96-interceptor-low-poly-model-caf7ea9fdf90462cbdc2b0edf872ead8
+
+HUMAN M • Basic Human Male
+DNC44 (https://sketchfab.com/DNC44)
+https://sketchfab.com/3d-models/basic-human-male-598d1d1866df48f999fabadb017429d1
+
+HUMAN F • Basic Human Female
+DNC44 (https://sketchfab.com/DNC44)
+https://sketchfab.com/3d-models/basic-human-female-aa64062267dc4324a04dfdd15f2d2c42
+
+Gala • Prom Suit
+jpg. (https://sketchfab.com/jpg.)
+https://sketchfab.com/3d-models/prom-suit-a0d13b4678684e5ab62b08d4a8ef1835
+
+Metrô • Touka Clothing - Tokyo Ghoul
+Damo Designz (https://sketchfab.com/damodesignz)
+https://sketchfab.com/3d-models/touka-clothing-tokyo-ghoul-a8cbf7e4c4284f6ea112d8f578c7d8a0
+
+Máscara Oni • Mask
+Muru (https://sketchfab.com/muru)
+https://sketchfab.com/3d-models/mask-c5ad926ade6e44da88fa83a6c838c61c
+
+Máscara Sorriso • Joker Mask
+JuanG3D (https://sketchfab.com/juang3d)
+https://sketchfab.com/3d-models/joker-mask-61cb585e8c8c49deadad6379df9da95b

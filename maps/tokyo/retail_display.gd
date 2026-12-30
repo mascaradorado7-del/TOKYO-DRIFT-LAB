@@ -4,6 +4,8 @@ extends Node3D
 const Account=preload("res://economy/account.gd")
 const TRIM=Color(.103,.113,.142)
 const STITCH=Color(.75,.76,.78)
+const Avatar=preload("res://characters/avatar.gd")
+var counter:Node3D
 const Boutique=preload("res://world/boutique.gd")
 var _tool:SurfaceTool
 var cloth:ArrayMesh
@@ -99,6 +101,47 @@ func _rack(place:Vector3)->void:
 	displays.append(node)
 	add_child(node)
 
+# These products share one display between stores. Keep it on the sealed
+# glass case, outside the working area and the route of visiting customers.
+func _stand(at:Vector3,w:float,h:float)->void:
+	var base:=MeshInstance3D.new()
+	var disc:=CylinderMesh.new()
+	disc.radial_segments=20
+	disc.top_radius=w
+	disc.bottom_radius=w
+	disc.height=h
+	base.mesh=disc
+	base.position=at+Vector3.UP*h*.5
+	base.material_override=Avatar._dye(Color("29354a"))
+	counter.add_child(base)
+
+func _case()->void:
+	counter=Node3D.new()
+	counter.name="Counter"
+	add_child(counter)
+	for id in Boutique.COUNTER:
+		var foot:=Vector3(Boutique.COUNTER[id],1.36,-5.02)
+		var outfit:bool=Account.SLOT[id]=="outfit"
+		_stand(foot,.356 if outfit else .18,.049)
+		if outfit:
+			var mannequin:=Avatar.new()
+			counter.add_child(mannequin)
+			mannequin.dress(int(id=="metro"),{"outfit":id})
+			mannequin.scale*=.87
+			mannequin.rotation.y=PI+signf(foot.x)*.27
+			mannequin.position=foot+Vector3.UP*.049
+			if mannequin.shade:mannequin.shade.visible=false
+			mannequin.skeleton.get_node("Coiffure").visible=false
+			for part in ["Portrait","Hands"]:
+				mannequin.skeleton.get_node(part).material_override=Avatar._dye(Color("b8b8c3"))
+		else:
+			_stand(foot,.022,.416)
+			_stand(foot+Vector3.UP*.416,.102,.15)
+			var mask:=Avatar._load_piece("oni" if id=="oni" else "clown")
+			counter.add_child(mask)
+			mask.position=foot+Vector3.UP*.361
+			mask.rotation.y=PI
+
 func configure(plan)->void:
 	cloth=_garment()
 	var cover:=BoxMesh.new()
@@ -147,6 +190,11 @@ func follow(point:Vector3)->void:
 		if d<distance:
 			nearest=shop
 			distance=d
+	var show_case:bool=nearest.get("kind")=="clothes" and distance<[19.,25.,33.][quality]
+	if show_case and not counter:_case()
+	if counter:
+		counter.visible=show_case
+		if show_case:counter.position=nearest.pos
 	var fade:=1.-smoothstep(23.,39.,distance)
 	for i in lights.size():
 		var lamp:=lights[i]

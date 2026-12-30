@@ -1,6 +1,9 @@
 extends Node3D
 const Car = preload("res://physics/vehicle.gd")
 const S = Car.S
+const Human=preload("res://characters/avatar.gd")
+var occupant:Human
+var occupied:=false
 const Fleet=preload("res://vehicles/fleet.gd")
 var skin_id:=Fleet.STOCK
 var beacons:Array[StandardMaterial3D]=[]
@@ -105,7 +108,34 @@ func _lightbar()->void:
 	for dir in [-1.,1.]:
 		beacons.append(_lens(Vector3(.35,.095,.294),Vector3(dir*.266,1.445,.356),Color("fb173e" if dir<0. else "1c63fd")))
 
+## The seat and uniform are visual only. No second character collider or
+## rigid body is parented to the car. Keep the player root available on foot.
+func seat_driver(base:int,style:Dictionary={},variation:=0)->void:
+	occupied=base>=0
+	if not occupied:
+		if occupant:occupant.visible=false
+		return
+	if not occupant:
+		occupant=Human.new()
+		occupant.name="Driver"
+		occupant.driving=true
+		body.add_child(occupant)
+	occupant.dress(base,style,variation)
+	var anchor:Vector3=body.get_node("FrontSeatR").position
+	var fit:=.792 if base==0 else .764
+	if style.get("mask")=="oni":fit-=.063
+	if skin_id=="s15_v1":fit-=.04
+	if skin_id=="reto":fit-=.024
+	var width:=.822 if base==0 else .794
+	occupant.scale=Vector3(width,fit,width)
+	occupant.position=anchor+Vector3(0,.156-.536*fit,-.031)
+	occupant.visible=not cutaway
+	occupant.reset_physics_interpolation()
+
 func update_pose(dt: float) -> void:
+	if occupant and occupant.visible:
+		occupant.steering=clampf(car.rack/.55,-1.,1.)
+		occupant.pose(dt,0.)
 	if not beacons.is_empty():
 		_flash_time=fposmod(_flash_time+dt,.64)
 		for i in 2:
@@ -182,8 +212,10 @@ func update_pose(dt: float) -> void:
 
 func show_cutaway(enable: bool) -> void:
 	cutaway = enable
+	if occupant:occupant.visible=occupied and not enable
 	_previous_lod = -1
 	for n in body.get_children():
+		if n==occupant:continue
 		if n.name not in ["Differential","Transmission","SR20DET","Turbo","Exhaust","Radiator","Subframes"]:
 			n.visible = not enable and not (n.name in car.damage.lost)
 

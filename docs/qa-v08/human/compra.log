@@ -1,0 +1,4 @@
+DISPLAY metro { "outfit": "metro" } 87000 313000
+DISPLAY oni { "outfit": "metro", "mask": "oni" } 52000 261000
+DISPLAY gala { "outfit": "gala" } 79000 182000
+DISPLAY mask { "outfit": "gala", "mask": "mask" } 46000 136000

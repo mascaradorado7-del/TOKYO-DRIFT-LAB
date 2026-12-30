@@ -10,4 +10,4 @@ Um relato permanece aberto até existir um cenário reproduzível, uma alteraç�
 | NET-01 | Corrigido em 48d0ab1 no ensaio local | Janela sem comandos de caminhada em execuções aceleradas. | Manter dez repetições e testes com perda e atraso em ambos os sentidos. |
 | MOB-01 | Em investigação | Android 13 emulado sem KVM apresentou interrupções do sistema e um erro de compilação de shader no SwiftShader legado. | Tentar execução do pacote em outra versão Android e validar em aparelho físico quando disponível. |
 
-A substituição dos modelos de personagem foi adiada pelo proprietário. Os testes de comportamento independem de trocar as malhas.
+A substituição dos personagens foi retomada com a autorização para HUMAN. Ver [integração](docs/human.md).

@@ -9,6 +9,12 @@ MODELS = {
     'free_bmw_m3_e30.glb': 'E30',
     'silvia_s15.glb': 'Silvia V1',
     'POLYCIA CAR.glb': 'Thunderbolt',
+    'basic_human_male.glb': 'HUMAN M',
+    'basic_human_female.glb': 'HUMAN F',
+    'prom_suit MALE.glb': 'Gala',
+    'touka_clothing_-_tokyo_ghoul FEMALE.glb': 'Metrô',
+    'mask.glb': 'Máscara Oni',
+    'joker_mask.glb': 'Máscara Sorriso',
 }
 HEADER = """TOKYO-DRIFT • Modelos adaptados
 Licença Creative Commons Atribuição 4.0 Internacional
@@ -18,6 +24,9 @@ Os modelos listados abaixo foram entregues na versão AssenstV1 do projeto.
 Mudanças da equipe TOKYO-DRIFT nos veículos incluem redução de polígonos,
 conversão de materiais, texturas, escala, orientação, regiões de deformação,
 rodas e pivôs. As especificações de condução pertencem à simulação do S15.
+As bases HUMAN receberam escala em metros, novo esqueleto, roupa e
+acessórios. As máscaras e roupas tiveram malhas e texturas reduzidas,
+pivôs ajustados e, nas roupas, novos pesos de articulação.
 Os autores originais não patrocinam o projeto. Marcas, nomes e direitos de
 terceiros permanecem com os respectivos titulares.
 """

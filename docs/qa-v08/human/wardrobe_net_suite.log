@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CITY_SERVER ready 127.0.0.1 46769 version=8 districts=4
+OK Dois clientes na cidade
+OK Sem venda remota em casa
+OK Recusa caminho e acessório sem dono
+OK Compra de Metrô em conta feminina
+OK Saldo insuficiente desfaz a segunda compra
+OK Sem sobreposição de adereços
+OK Reutilização sem cobrança
+OK Atualização de visual nos dois clientes
+OK Entrada no Reto
+OK Roupa e carro observados juntos
+OK Desembarque conserva a peça
+11 checks / 0 failures

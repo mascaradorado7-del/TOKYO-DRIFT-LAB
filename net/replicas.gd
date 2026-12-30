@@ -10,6 +10,7 @@ const Crash=preload("res://damage/crumple.gd")
 var app
 var peers:={}
 var vehicles:={}
+var _drivers:={}
 var guests:={}
 var cabs:={}
 var applied:=-1
@@ -74,6 +75,7 @@ func _resident(uid:int,at:Vector3,base:int,uid_version:int)->Dictionary:
 
 func _avatars()->void:
 	applied=client.last_tick
+	_drivers.clear()
 	var d:=client.avatars
 	var active:={}
 	for i in range(0,d.size(),9):
@@ -94,6 +96,7 @@ func _avatars()->void:
 				elif last_gap>.025:
 					_correction=gap
 			continue
+		if base>=0 and flags&1:_drivers[uid]=base
 		if base<0 or flags&5:continue
 		active[uid]=true
 		if not peers.has(uid):peers[uid]=_resident(uid,pos,base,version)
@@ -222,6 +225,12 @@ func _cars()->void:
 			vehicles.erase(uid)
 		if not vehicles.has(uid):vehicles[uid]=_vehicle(uid,record[2])
 		var row:Dictionary=vehicles[uid]
+		var build:int=_drivers.get(uid,-1) if record[0]<42.*42. else -1
+		var wardrobe:Dictionary=client.styles.get(uid,[{},{}])[0]
+		if row.get("driver",-1)!=build or row.get("clothes",{})!=wardrobe:
+			row.model.seat_driver(build,wardrobe)
+			row.driver=build
+			row.clothes=wardrobe
 		row.kit.basic=app.hud.quality==app.hud.SMOOTH
 		row.target=record[2]
 		row.velocity=record[3]

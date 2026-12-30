@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TOKYO_READY 08 | 1240.0 kg | 120 Hz | Linux | 23 ms
+OK Prova da peça em cada seção w1 [12, ["sakura", "lime", "cobalt"]]
+OK Câmera de frente e saída do provador w1 12
+OK Cancelar mantém roupa e saldo w1
+OK Sem atendimento da calçada w1
+OK Sem atendimento pela cobertura w1
+OK Prova da peça em cada seção clothes [12, ["sakura", "lime", "cobalt"]]
+OK Câmera de frente e saída do provador clothes 12
+OK Cancelar mantém roupa e saldo clothes
+OK Sem atendimento da calçada clothes
+OK Sem atendimento pela cobertura clothes
+OK Nome no comando de proximidade Experimentar • Jaqueta • Wasabi
+OK Fechamento desfaz a prova pendente
+OK Aquisição confirmada na arara
+OK Vestir novamente sem segunda cobrança
+OK Reutilização pelo guarda-roupa em casa
+15 checks / 0 failures

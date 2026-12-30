@@ -282,7 +282,13 @@ func _allocate(p:Resident)->void:
 			bodies.append(p.avatar)
 			add_child(p.avatar)
 		else:return
-		p.avatar.dress(p.id%2,{},p.id%12)
+		var wardrobe:={}
+		match p.id%19:
+			3:wardrobe={"outfit":"gala"}
+			11:wardrobe={"outfit":"metro"}
+			8:wardrobe={"hat":"cap","coat":"lime"}
+			14:wardrobe={"hair":"hair","coat":"sakura"}
+		p.avatar.dress(p.id%2,wardrobe,p.id%12)
 		p.avatar.visible=true
 		p.avatar.position=p.pos
 		p.avatar.reset_physics_interpolation()

@@ -24,6 +24,9 @@ const SERVICES:={
 	"light":["Faróis • gelo",14000,"Luz azulada. Mesma potência."],
 	"seat":["Bancos • bordô",24000,"Revestimento interno, sem ganho mecânico."] }
 const CLOTHES:={
+	"gala":["Conjunto • Gala",79000,"16171d"],
+	"metro":["Conjunto • Metrô",87000,"272933"],
+	"oni":["Máscara • Oni",52000,"943821"],
 	"cobalt":["Jaqueta • Cobalto",18000,"355bea"],
 	"sakura":["Moletom • Sakura",22000,"ce4473"],
 	"lime":["Jaqueta • Wasabi",25000,"a1c336"],
@@ -34,7 +37,7 @@ const CLOTHES:={
 	"hair":["Cabelo • Cobre",12000,"9e4b2e"],
 	"helmet":["Capacete • Kai",38000,"136778"],
 	"cap":["Boné • Gelo",11000,"a6f2ea"]}
-const SLOT:={"cobalt":"coat","sakura":"coat","lime":"coat","mask":"mask","ember":"shoes","night":"gloves","trousers":"legs","hair":"hair","helmet":"hat","cap":"hat"}
+const SLOT:={"gala":"outfit","metro":"outfit","oni":"mask","cobalt":"coat","sakura":"coat","lime":"coat","mask":"mask","ember":"shoes","night":"gloves","trousers":"legs","hair":"hair","helmet":"hat","cap":"hat"}
 const JOBS:={
 	"fashion":["Atendente de moda","clothes",["Organize a arara","Atenda o cliente","Embale a peça"]],
 	"sales":["Consultor de veículos","dealer",["Confira o estoque","Apresente o carro","Registre a visita"]],
@@ -79,6 +82,19 @@ var _last_point:=Vector3.ZERO
 var _pending_reward:=0
 var _fare:=0
 const FIELDS:=["uid","balance","base","inventory","equipped","homes","furniture","cars","active","serial","fines","restrictions","history","incidents","work","task","work_time","unpaid","stamps","record","licensed","elapsed","last_seq","position","contacts","blocked","muted","privacy","controls"]
+
+## Apply the same compatibility rules for the fitting mirror, account and server.
+static func fitting(current:Dictionary,item:String)->Dictionary:
+	var result:=current.duplicate()
+	if not SLOT.has(item):return result
+	var slot:String=SLOT[item]
+	if slot=="outfit":
+		for covered in ["coat","legs","shoes"]:result.erase(covered)
+	elif slot in ["coat","legs","shoes"]:result.erase("outfit")
+	if slot=="mask":result.erase("hat")
+	elif slot=="hat":result.erase("mask")
+	result[slot]=item
+	return result
 
 static func money(value:int)->String:
 	return "F$ %d,%02d"%[value/100,absi(value)%100]
@@ -283,11 +299,11 @@ func _order(op:String,item:String,amount:int,place:Dictionary,is_open:bool)->Str
 			if not CLOTHES.has(item) or item in inventory:return "Peça indisponível"
 			cost=CLOTHES[item][1]
 			inventory.append(item)
-			equipped[SLOT[item]]=item
+			equipped=fitting(equipped,item)
 		"equip":
 			if id not in homes and (kind!="clothes" or not is_open):return "Visite sua casa ou a loja"
 			if item=="basic":equipped.clear()
-			elif inventory.has(item):equipped[SLOT[item]]=item
+			elif inventory.has(item) and SLOT.has(item):equipped=fitting(equipped,item)
 			else:return "Peça não adquirida"
 		"property":
 			if kind not in ["house","mansion"] or id in homes or item!=id:return "Imóvel indisponível"

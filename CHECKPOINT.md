@@ -43,3 +43,7 @@ A partir de 0cc79d1, as [issues 2 e 3](TEST_RESULTS.md) foram reproduzidas. O re
 A quinta opção civil do salão passou pela mesma comparação de 650 passos do S15. As rodas da digitalização foram separadas. [Conversão e limitações](docs/frota.md). Próxima integração em tools/import_v1/people.py e characters/avatar.gd para os modelos HUMAN, vestuário e máscaras.
 
 O [vídeo V7 no GitHub](docs/audio.md#vídeo-com-a-nova-derrapagem) foi recuperado em uma cópia limpa, decodificado e verificado por SHA-256. As duas faixas de 16 s usam o mesmo trajeto, registrado antes da integração de HUMAN. Ver docs/qa-v08/v7/video.log.
+
+## 0.8 • HUMAN
+
+As duas bases, as roupas, as máscaras e a ocupação visual do carro são reproduzíveis pelo [guia HUMAN](docs/human.md). Os arquivos pertinentes estão em characters, world/boutique.gd, vehicles/silvia_s15/rig.gd, maps/tokyo/retail_display.gd e tools/import_v1. Próxima correção em world/crowd.gd e world/dispatch.gd para URB-02. Depois conectar a patrulha aos veículos com o mesmo controlador físico do jogador.

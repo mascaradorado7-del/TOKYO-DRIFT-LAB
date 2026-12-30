@@ -27,3 +27,9 @@
 
 - A derrapagem usa o trecho adaptado da mistura enviada, com controle independente de volume e ganho por composto.
 - As transições da câmera seguem o movimento do carro em arco. A distância automática e o campo de visão respondem à velocidade medida.
+
+### 0.8 em desenvolvimento • HUMAN
+
+- Integra duas bases HUMAN, conjuntos Gala e Metrô, máscaras Oni e Sorriso, manequins e expositores em duas lojas.
+- Compartilha a mesma pose entre peças, jogadores e pedestres, com ajuste da altura das passadas.
+- Conserva o traje no banco do motorista em sessão local e nos dados replicados.

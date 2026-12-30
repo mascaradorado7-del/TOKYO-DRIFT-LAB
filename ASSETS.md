@@ -34,3 +34,7 @@ Os GLBs originais permanecem fora da árvore do jogo. O conversor valida as soma
 ## Derrapagem V7
 
 O proprietário forneceu o WAV estéreo de 16 s com o motor e o atrito já misturados. SHA-256 do original be076e9126596b4138e9a5713fdc5574f7c66e969ac022c650ecb3cd91f51397. O projeto inclui apenas a adaptação de 6,167 s em Audio/Vehicles/Tires/slide_v7.wav. Separação espectral com referência sincronizada, corte, união com fades e conversão para mono PCM16 de 22.050 Hz. [Método](docs/audio.md). Procedência declarada pelo fornecimento do arquivo para o jogo. Sem declaração de gravação de fábrica.
+
+### HUMAN e vestuário
+
+As seis adaptações de personagem, roupas e acessórios de AssenstV1 usam o catálogo de origem e os créditos distribuídos com o jogo. [Uso e transformações](docs/human.md). Somente as versões adaptadas e cobertas das bases foram exportadas. Os dois arquivos indicados pelo proprietário permanecem fora da distribuição.

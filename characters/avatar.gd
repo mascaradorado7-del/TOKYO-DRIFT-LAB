@@ -1,14 +1,17 @@
-## Articulated original streetwear figure. Forward is -Z; all meshes in metres.
+## HUMAN figures. Each instance owns its pose, all figures share visual assets.
 extends Node3D
 const Account=preload("res://economy/account.gd")
-const DARK=Color("171927")
-const SOLE=Color("e7ebec")
-const FABRIC=Color("323546")
+const ASSETS:="res://characters/assets/"
+const JACKET:=[Color("dde4e5"),Color("d55238"),Color("425269"),Color("087d76"),Color("b382b1"),Color("dfab42")]
+const SKIN:=[Color("dba988"),Color("a87555"),Color("e9b290"),Color("865c46")]
 static var library:={}
-static var cloth:StandardMaterial3D
+static var dyes:={}
 static var contact:PlaneMesh
 var joints:={}
-var hip:=Node3D.new()
+var figure:Node3D
+var skeleton:Skeleton3D
+var shade:MeshInstance3D
+var bag:Node3D
 var style:={}
 var phase:=0.
 var breath:=0.
@@ -17,21 +20,14 @@ var stagger:=0.
 var gesture:=0.
 var fitting:=0.
 var seated:=false
+var driving:=false
+var steering:=0.
 var carrying:=false
 var chatting:=false
 var build:=0
-var _tool:SurfaceTool
-var _key:=""
-var _mesh:MeshInstance3D
-
-func _init()->void:
-	if not cloth:
-		cloth=StandardMaterial3D.new()
-		cloth.vertex_color_use_as_albedo=true
-		cloth.roughness=.73
-		cloth.cull_mode=BaseMaterial3D.CULL_DISABLED
-	hip.position.y=.91
-	add_child(hip)
+var _variation:=-1
+var _head:BoneAttachment3D
+var _outfit:MeshInstance3D
 
 func _ready()->void:
 	if DisplayServer.get_name()=="headless":return
@@ -55,147 +51,136 @@ func _ready()->void:
 		contact=PlaneMesh.new()
 		contact.size=Vector2(.94,1.12)
 		contact.material=shade
-	var instance:=MeshInstance3D.new()
-	instance.mesh=contact
-	instance.layers=1<<18
-	instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	instance.visibility_range_end=43.
-	instance.position=Vector3(0,.021,-.04)
-	add_child(instance)
+	shade=MeshInstance3D.new()
+	shade.mesh=contact
+	shade.layers=1<<18
+	shade.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shade.visibility_range_end=43.
+	shade.position=Vector3(0,.021,-.04)
+	add_child(shade)
+	shade.visible=not driving
 
-func _start(id:String,parent:Node3D,origin:Vector3)->bool:
-	_mesh=MeshInstance3D.new()
-	_mesh.name=id
-	_mesh.position=origin
-	parent.add_child(_mesh)
-	joints[id]=_mesh
-	_tool=SurfaceTool.new()
-	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if library.has(_key+id):
-		_mesh.mesh=library[_key+id]
-		return false
-	return true
+static func _load_piece(id:String)->Node3D:
+	# IDs are chosen inside the wardrobe. Neither the network nor a save can
+	# instruct us to load an arbitrary path.
+	if not library.has(id):library[id]=load(ASSETS+id+".glb")
+	return (library[id] as PackedScene).instantiate() as Node3D
 
-func _end()->void:
-	_tool.generate_normals()
-	_tool.index()
-	_mesh.mesh=_tool.commit()
-	_mesh.material_override=cloth
-	_mesh.mesh.surface_set_material(0,cloth)
-	if library.size()<640:library[_key+_mesh.name]=_mesh.mesh
+static func _dye(color:Color)->StandardMaterial3D:
+	var key:=color.to_rgba32()
+	if not dyes.has(key):
+		var mat:=StandardMaterial3D.new()
+		mat.albedo_color=color
+		mat.roughness=.72
+		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		dyes[key]=mat
+	return dyes[key]
 
-func _tri(a:Vector3,b:Vector3,c:Vector3,col:Color)->void:
-	_tool.set_color(col)
-	_tool.add_vertex(a)
-	_tool.add_vertex(b)
-	_tool.add_vertex(c)
+func _attach(bone:String)->BoneAttachment3D:
+	var holder:=BoneAttachment3D.new()
+	holder.name=bone+"Mount"
+	skeleton.add_child(holder)
+	holder.bone_name=bone
+	return holder
 
-func _ring(r:Array,i:int,n:int)->Vector3:
-	var t:=TAU*i/n
-	return Vector3(r[1]*sin(t),r[0],r[2]*cos(t)) + Vector3(r[4] if r.size()>4 else 0,0,r[3] if r.size()>3 else 0)
-
-func _loft(rings:Array,col:Color,n:=12)->void:
-	for j in range(1,rings.size()):
-		for i in n:
-			var a:=_ring(rings[j-1],i,n)
-			var b:=_ring(rings[j-1],i+1,n)
-			var c:=_ring(rings[j],i+1,n)
-			var d:=_ring(rings[j],i,n)
-			_tri(a,c,b,col)
-			_tri(a,d,c,col)
-	for i in range(1,n-1):
-		_tri(_ring(rings[0],0,n),_ring(rings[0],i,n),_ring(rings[0],i+1,n),col)
-		_tri(_ring(rings[-1],0,n),_ring(rings[-1],i+1,n),_ring(rings[-1],i,n),col)
-
-func _trim(x:float,y:float,z:float,w:float,h:float,d:float,col:Color)->void:
-	_loft([[y-h*.5,w*.51,d*.51,z,x],[y+h*.5,w*.51,d*.51,z,x]],col,8)
+func _accessory(parent:Node3D,at:Vector3,extent:Vector3,col:Color,rounded:=false)->void:
+	var item:=MeshInstance3D.new()
+	var key:=str(extent)+str(rounded)
+	if not library.has(key):
+		if rounded:
+			var shell:=SphereMesh.new()
+			shell.radial_segments=16
+			shell.rings=8
+			shell.radius=.5
+			shell.height=1.
+			library[key]=shell
+		else:
+			library[key]=BoxMesh.new()
+	item.mesh=library[key]
+	item.material_override=_dye(col)
+	item.position=at
+	item.scale=extent
+	parent.add_child(item)
 
 func _color(slot:String,otherwise:Color)->Color:
-	return Color(Account.CLOTHES[style[slot]][2]) if style.has(slot) else otherwise
+	var item:String=style.get(slot,"")
+	return Color(Account.CLOTHES[item][2]) if Account.SLOT.get(item,"")==slot else otherwise
+
+func _base(base:int)->void:
+	if figure:figure.free()
+	joints.clear()
+	build=base
+	figure=_load_piece("human_f" if build==1 else "human_m")
+	figure.name="Human"
+	add_child(figure)
+	skeleton=figure.get_node("Skeleton3D")
+	for i in skeleton.get_bone_count():
+		joints[String(skeleton.get_bone_name(i))]=i
+	_head=_attach("Head")
+	var wrist:=_attach("Hand1")
+	bag=Node3D.new()
+	bag.name="Shopping"
+	wrist.add_child(bag)
+	_accessory(bag,Vector3(.312,.028,0),Vector3(.275,.163,.23),Color("d7be94"))
+	_accessory(bag,Vector3(.167,.028,0),Vector3(.052,.014,.136),Color("292637"))
+	bag.visible=false
+	scale=Vector3(.94,.959,.95) if build==1 else Vector3.ONE
+
+func _clothing()->void:
+	if _outfit:_outfit.free()
+	var basic:=skeleton.get_node("Basics") as MeshInstance3D
+	basic.visible=true
+	var suit:String=style.get("outfit","")
+	if suit in ["gala","metro"]:
+		var donor:=_load_piece(suit)
+		_outfit=donor.get_node("Skeleton3D/"+suit.capitalize())
+		_outfit.owner=null
+		_outfit.get_parent().remove_child(_outfit)
+		_outfit.skeleton=NodePath("..")
+		skeleton.add_child(_outfit)
+		donor.free()
+		basic.visible=false
+	var skin:Color=SKIN[_variation%SKIN.size()]
+	var palette:={"Skin":skin,"Hands":_color("gloves",skin),"Hair":_color("hair",Color("241f28")),
+		"Jacket":_color("coat",JACKET[_variation%JACKET.size()]),"Trouser":_color("legs",Color("323546")),
+		"Shoes":_color("shoes",Color("e7ebec")),"Accent":Color("41cbd3") if _variation%2==0 else Color("fe9341")}
+	for mesh in skeleton.get_children():
+		if not mesh is MeshInstance3D or not mesh.visible:continue
+		for i in mesh.mesh.get_surface_count():
+			var key:String=mesh.mesh.surface_get_material(i).resource_name
+			if palette.has(key):mesh.set_surface_override_material(i,_dye(palette[key]))
+
+func _headwear()->void:
+	for item in _head.get_children():item.free()
+	var mask:String=style.get("mask","")
+	if mask in ["mask","oni"]:
+		var piece:=_load_piece("clown" if mask=="mask" else "oni")
+		piece.name="Mask"
+		_head.add_child(piece)
+	var hat:String=style.get("hat","")
+	skeleton.get_node("Coiffure").visible=hat!="helmet"
+	if hat=="helmet":
+		_accessory(_head,Vector3(0,.122,.0),Vector3(.255,.317,.298),_color("hat",Color("136778")),true)
+		_accessory(_head,Vector3(0,.116,-.084),Vector3(.246,.108,.185),Color("141527"),true)
+	elif hat=="cap":
+		var fabric:=_color("hat",Color.TEAL)
+		_accessory(_head,Vector3(0,.219,0),Vector3(.233,.148,.258),fabric,true)
+		_accessory(_head,Vector3(0,.176,-.12),Vector3(.224,.022,.181),fabric,true)
 
 func dress(base:int,equipment:Dictionary,variation:=0)->void:
-	for c in hip.get_children():c.free()
-	joints.clear()
+	if figure and build==base and _variation==variation and equipment==style:return
+	if not figure or build!=base:_base(base)
+	_variation=variation
 	style=equipment.duplicate()
-	build=base
-	_key=str([base,style,variation])
-	var slim:=base==1
-	scale=Vector3(.94,.959,.95) if slim else Vector3.ONE
-	var skin:Color=[Color("dba988"),Color("a87555"),Color("e9b290"),Color("865c46")][variation%4]
-	var jacket:=_color("coat",[Color("dde4e5"),Color("d55238"),Color("425269"),Color("087d76"),Color("b382b1"),Color("dfab42")][variation%6])
-	var denim:=_color("legs",FABRIC)
-	var hair:=_color("hair",Color("241f28"))
-	var shoes:=_color("shoes",SOLE)
-	var accent:=Color("41cbd3") if variation%2==0 else Color("fe9341")
-	if _start("Torso",hip,Vector3.ZERO):
-		_loft([[-.084,.182,.123],[.092,.181,.11]],denim)
-		_loft([[-.024,.198,.143],[.028,.212,.149],[.131,.179 if slim else .195,.125],
-			[.335,.214,.147,-.014],[.406,.229,.126],[.487,.178,.109],[.51,.082,.095]],jacket,16)
-		_loft([[-.026,.20,.146],[.014,.21,.15]],DARK)
-		_loft([[.455,.078,.073],[.601,.074,.067]],skin)
-		_loft([[.364,.142,.07,.096],[.488,.176,.109,.066],[.541,.126,.088,.049]],jacket.darkened(.19))
-		_trim(0,.243,-.149,.022,.41,.037,DARK)
-		_trim(0,.276,.136,.211,.124,.029,DARK)
-		for i in 3:
-			_trim(-.062+i*.06,.27,.156,.036,.081-i*.014,.012,accent)
-		for s:float in [-1,1]:
-			_trim(.086*s,.105,-.114,.095,.06,.031,jacket.darkened(.12))
-			_trim(.041*s,.392,-.151,.013,.128,.018,SOLE)
-		_end()
-	if _start("Head",joints.Torso,Vector3(0,.54,0)):
-		_loft([[0,.058,.068,-.047],[.063,.105,.114,-.019],[.16,.126,.125],[.232,.115,.121],[.28,.056,.069]],skin,16)
-		_loft([[.183,.136,.148],[.234,.146,.147],[.288,.118,.123],[.31,.063,.059]],hair,16)
-		_loft([[.008 if not slim else -.13,.096,.045,.075],[.146,.137,.086,.063],[.263,.133,.093,.049]],hair,12)
-		for s:float in [-1,1]:
-			_trim(.047*s,.127,-.126,.033,.018,.01,DARK)
-			_trim(.047*s,.156,-.125,.056,.012,.012,hair)
-			_trim(.118*s,.119,.001,.036,.063,.051,skin)
-			_trim(.112*s,.16,-.04,.03,.123,.08,hair)
-		_trim(0,.055,-.136,.043,.007,.012,Color("985348"))
-		if style.has("mask"):
-			_trim(0,.097,-.127,.215,.195,.074,SOLE)
-			_trim(0,.082,-.175,.042,.043,.034,Color("dd1b53"))
-			for s:float in [-1,1]:
-				_trim(s*.045,.128,-.166,.049,.027,.022,DARK)
-				_trim(s*.041,.047,-.166,.036,.011,.012,Color("ce1146"))
-			_trim(0,.038,-.17,.068,.013,.011,Color("ce1146"))
-		if style.has("hat"):
-			var hat:=_color("hat",DARK)
-			_loft([[.192,.153,.163],[.28,.144,.144],[.332,.08,.095]],hat)
-			_trim(0,.196,-.131,.294,.023,.211,hat)
-			if style.hat=="helmet":
-				_trim(0,.145,-.114,.29,.11,.15,DARK)
-		_end()
-	for k in 2:
-		var s:float=k*2-1
-		var id:=str(k)
-		if _start("Arm"+id,joints.Torso,Vector3(s*.209,.409,0)):
-			_loft([[-.292,.071,.069],[-.206,.078,.083],[.006,.092,.094],[.063,.047,.05]],jacket)
-			_loft([[-.128,.087,.089],[-.096,.088,.09]],DARK)
-			_end()
-		if _start("Sleeve"+id,joints["Arm"+id],Vector3(0,-.267,0)):
-			_loft([[-.237,.054,.051],[-.17,.072,.076],[-.042,.078,.081],[.024,.061,.069]],jacket)
-			_loft([[-.251,.054,.056],[-.2,.065,.066]],DARK)
-			_loft([[-.352,.029,.038],[-.308,.048,.058],[-.22,.041,.043]],_color("gloves",skin),8)
-			_end()
-		if _start("Leg"+id,hip,Vector3(s*.103,0,0)):
-			_loft([[-.443,.071,.074,-.02],[-.353,.085,.093,-.012],[-.123,.102,.117],[.026,.099,.109]],denim)
-			_trim(s*.076,-.26,0,.047,.124,.123,denim.lightened(.13))
-			_end()
-		if _start("Shin"+id,joints["Leg"+id],Vector3(0,-.412,-.018)):
-			_loft([[-.391,.064,.067,.019],[-.312,.074,.077,.022],[-.141,.082,.096,.035],[.021,.076,.077]],denim)
-			_loft([[-.46,.089,.161,-.052],[-.43,.091,.151,-.057],[-.38,.079,.104,-.018],[-.33,.066,.072,.011]],shoes)
-			_loft([[-.492,.09,.158,-.054],[-.455,.093,.165,-.054]],SOLE)
-			_trim(0,-.437,.095,.093,.028,.019,accent)
-			_end()
-	if _start("Bag",joints.Sleeve1,Vector3(.035,-.35,0)):
-		_trim(0,-.21,0,.18,.29,.28,Color("d7be94"))
-		_trim(0,-.05,0,.025,.1,.18,DARK)
-		_end()
-	joints.Bag.visible=carrying
+	_clothing()
+	_headwear()
+	pose(0.,0.)
+
+func _turn(bone:String,r:Quaternion)->void:
+	skeleton.set_bone_pose_rotation(joints[bone],r)
 
 func pose(dt:float,speed:float)->void:
-	if joints.is_empty():return
+	if not skeleton:return
 	pace=lerpf(pace,clampf(speed/1.25,0,1),1.-exp(-13*dt))
 	phase=fposmod(phase+dt*clampf(3.+speed*3.42,4.,14.),TAU)
 	breath+=dt
@@ -205,18 +190,47 @@ func pose(dt:float,speed:float)->void:
 	var hurry:=smoothstep(2,4.5,speed)
 	var walk:=sin(phase)*pace
 	var change:=sin(PI*clampf(fitting,0,1))
-	hip.position.y=.91+absf(walk)*.043+sin(breath*2)*.005-.32*float(seated)
-	joints.Torso.rotation=Vector3(-.135*hurry-.3*stagger,-walk*.094,.033*walk+stagger*.26)
-	joints.Head.rotation.y=.127*sin(breath*.87)+walk*.05
-	joints.Bag.visible=carrying
+	var seat:=driving or seated
+	var height:=.536 if seat else 0.
+	var lean:=-.135*hurry-.3*stagger
+	if seat:lean=-.071 if driving else .067
+	else:lean+=.009*sin(2.*breath)
+	_turn("Torso",Quaternion.from_euler(Vector3(lean,-walk*.094,.033*walk+stagger*.26)))
+	_turn("Head",Quaternion.from_euler(Vector3(-lean*.76,steering*-.25 if driving else .124*sin(breath*.87)+walk*.05,0)))
+	bag.visible=carrying and not seat
+	if shade:shade.visible=not driving
 	for k in 2:
-		var s:float=k*2-1
+		var side:float=k*2-1
 		var id:=str(k)
-		var a:float=sin(phase+PI*k)
-		var stride:=a*pace
-		var hand:Node3D=joints["Arm"+id]
-		hand.rotation=Vector3(-stride*(.46+.23*hurry)+change*2.57+gesture*.93+.25*float(chatting),0,s*(.108+.37*stagger))
-		if k==1 and carrying:hand.rotation.x*=.19
-		joints["Sleeve"+id].rotation.x=.19+.77*hurry+(.82*gesture if k==0 else 0.)
-		joints["Leg"+id].rotation.x=1.48 if seated else stride*(.53+hurry*.24)+.067*pace
-		joints["Shin"+id].rotation.x=-1.46 if seated else -maxf(0.,cos(phase+PI*k))*(.64+hurry*.6)*pace
+		var stride:=walk if k==0 else -walk
+		var reach:=-stride*(.46+.23*hurry)+change*2.47+gesture*.93+.25*float(chatting)
+		var elbow:=.19+.77*hurry+(.82*gesture if k==0 else 0.)
+		var spread:=.13+.37*stagger
+		if k==1 and carrying:
+			reach*=.19
+			spread=.25
+		if seat:
+			reach=.295+side*steering*.29 if driving else .17
+			elbow=1.415-side*steering*.21 if driving else .76
+			spread=.045 if driving else .127
+		var arm:=Quaternion(Vector3.RIGHT,reach)*Quaternion(Vector3.BACK,side*(spread-PI/2.))
+		_turn("Arm"+id,arm)
+		_turn("Sleeve"+id,Quaternion(Vector3.UP,side*elbow))
+		_turn("Hand"+id,Quaternion(Vector3.UP,-side*(.63 if driving else .14)))
+		# Settle the pelvis on the supporting sole. In the original cycle the
+		# hips rose during extension and both feet cleared the sidewalk.
+		var swing:=maxf(0.,cos(phase+PI*k))
+		var thigh:=stride*(.31+hurry*.29)+swing*(.24+hurry*.31)*pace
+		var knee:=-swing*(.64+hurry*.81)*pace
+		var toe:=swing*.33*pace
+		if seat:
+			thigh=1.603 if driving else 1.5
+			knee=-.55 if driving else -1.5
+			toe=.58 if driving else 0.
+		else:
+			var support:=.45*cos(thigh)-.01*sin(thigh)+.402*cos(thigh+knee)+.02*sin(thigh+knee)
+			height=maxf(height,support+.087*cos(toe)+maxf(-.197*sin(toe),.101*sin(toe))+.002)
+		_turn("Leg"+id,Quaternion(Vector3.RIGHT,thigh))
+		_turn("Shin"+id,Quaternion(Vector3.RIGHT,knee))
+		_turn("Foot"+id,Quaternion(Vector3.RIGHT,toe-thigh-knee))
+	skeleton.set_bone_pose_position(joints.Hips,Vector3(0,height,0))
