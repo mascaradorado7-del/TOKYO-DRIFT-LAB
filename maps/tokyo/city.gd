@@ -21,6 +21,9 @@ var _box := BoxMesh.new()
 var _blocks: FileAccess
 var _last := Vector3.INF
 var _prefix := []
+const CELL:=112.
+var _cells:={}
+var _resident:={}
 var _pending := []
 var architecture := ShaderMaterial.new()
 var ground := ShaderMaterial.new()
@@ -145,6 +148,9 @@ func _visuals() -> void:
 			_load_chunk(chunk)
 		else:
 			_prefix.append(chunk)
+			var key:=Vector2i(chunk[0],chunk[1])
+			if not _cells.has(key):_cells[key]=[]
+			_cells[key].append(chunk)
 	_world=WorldEnvironment.new()
 	sun=DirectionalLight3D.new()
 	_world.environment=environment
@@ -198,6 +204,7 @@ func _load_chunk(c: Array) -> void:
 	batch.name="Quadra_%d_%d_%d"%[c[0],c[1],c[2]]
 	if c[2]>0:
 		active[c[3]]=batch
+		_resident[c[3]]=c
 	if c[2]==2:
 		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(batch)
@@ -216,8 +223,15 @@ func stream(p: Vector3, immediate:=false) -> void:
 	if immediate or _last.distance_to(p)>CHECK_STEP:
 		_last=p
 		_pending.clear()
-		for c in _prefix:
-			var dist:=Vector2(c[0]*112+56-p.x,c[1]*112+56-p.z).length()
+		var reach:=maxf(PRIMARY_RADIUS[quality],DETAIL_RADIUS[quality])
+		# Include former residents for eviction, even after a teleport.
+		var candidates:=_resident.duplicate()
+		for x in range(floori((p.x-reach)/CELL),floori((p.x+reach)/CELL)+1):
+			for z in range(floori((p.z-reach)/CELL),floori((p.z+reach)/CELL)+1):
+				for c in _cells.get(Vector2i(x,z),[]):
+					candidates[c[3]]=c
+		for c in candidates.values():
+			var dist:=Vector2((c[0]+.5)*CELL-p.x,(c[1]+.5)*CELL-p.z).length()
 			var radius: float=PRIMARY_RADIUS[quality] if c[2]==1 else DETAIL_RADIUS[quality]
 			if active.has(c[3]):
 				var node:MultiMeshInstance3D=active[c[3]]
@@ -225,6 +239,7 @@ func stream(p: Vector3, immediate:=false) -> void:
 			if dist>radius+KEEP_MARGIN and active.has(c[3]):
 				active[c[3]].queue_free()
 				active.erase(c[3])
+				_resident.erase(c[3])
 			if dist<=radius and not active.has(c[3]):
 				_pending.append([dist,c])
 		_pending.sort_custom(func(a,b):return a[0]>b[0])
