@@ -28,7 +28,8 @@ var active:=true
 var _tool:SurfaceTool
 var _brakes:StandardMaterial3D
 var _signals:Array=[]
-var _wheels:Array=[]
+var _wheels:=MultiMesh.new()
+var _mounts:Array[Transform3D]=[]
 var _body:MeshInstance3D
 var _front:StandardMaterial3D
 var activated:=false
@@ -188,11 +189,18 @@ func _model()->void:
 	_body=_node(cache[k],Vector3.ZERO)
 	_range_limit(_body,4)
 	if not wheel_mesh:wheel_mesh=_wheel()
+	_wheels.transform_format=MultiMesh.TRANSFORM_3D
+	_wheels.mesh=wheel_mesh
+	_wheels.instance_count=4
+	var axles:=MultiMeshInstance3D.new()
+	axles.multimesh=_wheels
+	_range_limit(axles,3)
+	add_child(axles)
 	for s:float in [-1,1]:
 		for e:float in [-1,1]:
-			var n:=_node(wheel_mesh,Vector3(.838*s,.323,e*1.395))
-			if s<0:n.rotation.y=PI
-			_wheels.append(n)
+			var mount:=Transform3D(Basis(Vector3.UP,PI if s<0 else 0.),Vector3(.838*s,.323,e*1.395))
+			_wheels.set_instance_transform(_mounts.size(),mount)
+			_mounts.append(mount)
 		_front=_bulb(Vector3(s*.576,.629,-2.354),Vector3(.35,.116,.029),Color("d0f8ff"),_front)
 		_brakes=_bulb(Vector3(s*.57,.722,2.312),Vector3(.353,.118,.026),Color("ff1735"),_brakes)
 		var blink:=_bulb(Vector3(s*.777,.69,2.275),Vector3(.076,.106,.111),Color("ff8811"))
@@ -216,8 +224,9 @@ func pose(seconds:float,night:bool)->void:
 	_front.emission_energy_multiplier=2.7 if night else .08
 	for i in _signals.size():
 		_signals[i].emission_energy_multiplier=3. if signal_dir==i*2-1 and fposmod(seconds,.82)<.42 else .035
-	for i in _wheels.size():
-		_wheels[i].rotation.x=fposmod(progress/.324,TAU)*(1 if i<2 else -1)
+	var angle:=fposmod(progress/.324,TAU)
+	for i in _mounts.size():
+		_wheels.set_instance_transform(i,_mounts[i].rotated_local(Vector3.RIGHT,angle if i<2 else -angle))
 
 func lane_path(plan:Plan,end:Vector3)->PackedVector3Array:
 	var path:=plan.route(position,end)
