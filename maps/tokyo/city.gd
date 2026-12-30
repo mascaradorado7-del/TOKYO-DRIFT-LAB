@@ -199,16 +199,27 @@ func _load_chunk(c: Array) -> void:
 		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(batch)
 
+# Distance from cell center in metres, per quality. Keep loaded data
+# around longer than the visible range to avoid reloading at the edge.
+const PRIMARY_RADIUS:=[154.,221.,302.]
+const DETAIL_RADIUS:=[84.,127.,164.]
+const KEEP_MARGIN:=44.
+const DRAW_MARGIN:=34.
+const CHECK_STEP:=16.
+
 func stream(p: Vector3, immediate:=false) -> void:
 	if not render:
 		return
-	if immediate or _last.distance_to(p)>16:
+	if immediate or _last.distance_to(p)>CHECK_STEP:
 		_last=p
 		_pending.clear()
 		for c in _prefix:
 			var dist:=Vector2(c[0]*112+56-p.x,c[1]*112+56-p.z).length()
-			var radius: float=([154,221,302][quality] if c[2]==1 else [84,127,164][quality])
-			if dist>radius+44 and active.has(c[3]):
+			var radius: float=PRIMARY_RADIUS[quality] if c[2]==1 else DETAIL_RADIUS[quality]
+			if active.has(c[3]):
+				var node:MultiMeshInstance3D=active[c[3]]
+				node.visible=dist<=radius+(DRAW_MARGIN if node.visible else 0.)
+			if dist>radius+KEEP_MARGIN and active.has(c[3]):
 				active[c[3]].queue_free()
 				active.erase(c[3])
 			if dist<=radius and not active.has(c[3]):
