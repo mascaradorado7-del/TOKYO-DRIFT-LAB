@@ -1,0 +1,20 @@
+stream|codec_name=h264|width=1280|height=720|duration=16.000000|nb_frames=480|tag:handler_name=VideoHandler
+stream|codec_name=aac|channels=2|duration=16.000000|nb_frames=691|tag:handler_name=Derrapagem V7
+stream|codec_name=aac|channels=2|duration=16.000000|nb_frames=691|tag:handler_name=Pneus anteriores
+06669875666cb11fa173f82cccb0cb75fa0439a2e5b77b91200ded828558598c  TOKYO-DRIFT-S15-V7.mp4
+2bf21ef48b5cd27cea0435c784afbd8dddc58b85	refs/heads/builds
+TOKYO-DRIFT-S15-V7.mp4: OK
+S15 HIGH 480 frames. Drift >10° 8.48333333333333 s, gear shift 621 ticks, overrun true max 83.6486320495605 km/h. WAV 0
+480 leituras idênticas, 33075 amostras de marcha lenta idênticas
+Trecho 8–14 s, estimativa pela diferença para a tomada sem derrapagem
+Antes RMS -20.42 dBFS, centroide 1674.4 Hz, acima de 2 kHz -27.59 dBFS
+V7 RMS -23.51 dBFS, centroide 757.2 Hz, acima de 2 kHz -38.18 dBFS
+Sem derrapagem RMS -11.62 dBFS, centroide 359.9 Hz, acima de 2 kHz -29.66 dBFS
+Enquadramento anterior
+A 10 km/h 5.881 m, margem de 0.53%
+Faixa na volta à perseguição 4.640 a 7.400 m
+Delta máximo 0.7146 m, margem mínima -87.43%, caixa fora da tela em 9 quadros
+Enquadramento revisto
+A 10 km/h 6.059 m, margem de 7.74%
+Faixa na volta à perseguição 7.502 a 7.628 m
+Delta máximo 0.0256 m, margem mínima 7.37%, caixa fora da tela em 0 quadros

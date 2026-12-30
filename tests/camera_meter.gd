@@ -4,9 +4,11 @@ var car
 var camera:Camera3D
 var trace:FileAccess
 var frame:=0
+var limit:=0
 var box:=AABB(Vector3(-.972,-.5,-2.125),Vector3(1.944,1.315,4.45))
 
-func begin(app,dir:String)->void:
+func begin(app,dir:String,frames:int)->void:
+	limit=frames
 	car=app.car
 	camera=app.camera
 	process_priority=100
@@ -31,6 +33,8 @@ func _process(_dt:float)->void:
 	trace.store_line("%d,%d,%.4f,%.3f,%.5f,%.5f,%.3f,%.3f,%.4f,%.5f,%.5f"%[frame,camera.mode,car.speed*3.6,camera.fov,dist,dist-last if frame else 0.,car.brake,rad_to_deg(car.drift_angle),margin,rect.size.x,rect.size.y])
 	last=dist
 	frame+=1
+	# A real renderer can dispatch one more _process during shutdown.
+	if frame>=limit:set_process(false)
 
 func _exit_tree()->void:
 	if trace:trace.close()

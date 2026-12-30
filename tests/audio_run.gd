@@ -46,7 +46,7 @@ func run()->void:
 	var csv:=FileAccess.open(dir+"/trace.csv",FileAccess.WRITE)
 	csv.store_line("frame,tick,x,z,kph,rpm,gear,beta,load,throttle,boost,slip_W,body")
 	var meter:=preload("res://tests/camera_meter.gd").new()
-	meter.begin(app,dir)
+	meter.begin(app,dir,FRAMES)
 	tick=0
 	for frame in FRAMES:
 		await process_frame

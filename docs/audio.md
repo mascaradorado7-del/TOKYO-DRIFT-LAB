@@ -50,3 +50,15 @@ python3 tools/compare_v7.py /tmp/anterior /tmp/atual /tmp/sem-atrito
 ```
 
 Para obter /tmp/anterior, use um checkout separado de 0cc79d1, acrescente tests/camera_meter.gd desta revisão e instancie o observador como no início de tests/audio_run.gd. Execute a mesma tomada de 30 fps. O ensaio anterior conserva a trilha original do vídeo de áudio em amostras idênticas. [Sinais, telemetria, controles e enquadramento](qa-v08/v7/).
+
+### Vídeo com a nova derrapagem
+
+[Download do MP4 de 16 s](https://github.com/mascaradorado7-del/TOKYO-DRIFT-LAB/blob/2bf21ef48b5cd27cea0435c784afbd8dddc58b85/TOKYO-DRIFT-S15-V7.mp4?raw=true) em Git LFS, acesso privado. A primeira faixa é a V7. No VLC, use Áudio → Faixa de áudio → Pneus anteriores para alternar sobre as mesmas imagens. Som direto do gerador do jogo, antes da espacialização, sem música. Imagens da correção b5fad65 no Godot 4.7.2 em Linux, Alto, renderização por software, 1280 × 720, relógio de captura fixo em 30 fps. A gravação mede o enquadramento e a saída sonora. A taxa de captura não mede o desempenho de um aparelho.
+
+O carro chega a 83,65 km/h e passa 8,48 s com ângulo de deriva superior a 10°. A tomada gráfica e o teste sem janela geraram exatamente o mesmo PCM e o mesmo CSV de condução. O medidor antigo registrou um ciclo extra na saída do renderizador. A comparação usou os quadros 0 a 479 do filme. O medidor agora encerra a escrita ao chegar ao limite solicitado. [Verificação do vídeo e da cópia baixada](qa-v08/v7/video.log).
+
+| Antes, quadro 407 | V7 e câmera corrigida, quadro 407 |
+|---|---|
+| ![Antes](../screenshots/v08/v7/antes-0407.png) | ![Depois](../screenshots/v08/v7/0407.png) |
+
+[Arrancada perto de 10 km/h](../screenshots/v08/v7/0090.png) · [Derrapagem no porto](../screenshots/v08/v7/0286.png)

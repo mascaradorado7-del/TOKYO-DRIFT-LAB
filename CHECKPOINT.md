@@ -41,3 +41,5 @@ A partir de 0cc79d1, as [issues 2 e 3](TEST_RESULTS.md) foram reproduzidas. O re
 ### 0.8 • Reto Tokio
 
 A quinta opção civil do salão passou pela mesma comparação de 650 passos do S15. As rodas da digitalização foram separadas. [Conversão e limitações](docs/frota.md). Próxima integração em tools/import_v1/people.py e characters/avatar.gd para os modelos HUMAN, vestuário e máscaras.
+
+O [vídeo V7 no GitHub](docs/audio.md#vídeo-com-a-nova-derrapagem) foi recuperado em uma cópia limpa, decodificado e verificado por SHA-256. As duas faixas de 16 s usam o mesmo trajeto, registrado antes da integração de HUMAN. Ver docs/qa-v08/v7/video.log.
