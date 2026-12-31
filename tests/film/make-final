@@ -1,0 +1,5 @@
+set -eu
+mkdir -p finalmovie
+node offlinefinal.cjs
+node capturefinal.cjs
+ffmpeg -hide_banner -loglevel error -y -framerate 24 -i finalmovie/%03d.jpg -f s16le -ar 44100 -ac 1 -i final.pcm -c:v libx264 -threads 2 -preset fast -movflags +faststart -crf 21 -maxrate 9M -bufsize 12M -pix_fmt yuv420p -c:a aac -b:a 128k final.mp4

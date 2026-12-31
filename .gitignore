@@ -1,0 +1,7 @@
+dist/
+node_modules/
+tests/film/finalmovie/
+tests/film/*.mp4
+tests/film/*.pcm
+*.p12
+*.idsig

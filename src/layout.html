@@ -1,0 +1,203 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover"><title>SERRA III • Aurora GT</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0a1226;color:#fff;font:700 14px Arial,Helvetica,sans-serif;overflow:hidden;--lime:#e4ff53;--shade:#10172dd9;--mint:#65ffe5}#world,#overlay,#garage,#hud,#dialog{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%}#overlay,#hud{pointer-events:none}#garage{display:flex;align-items:center;background:linear-gradient(90deg,#091123e8 0%,#0a132799 26%,transparent 61%);padding-left:max(5%,env(safe-area-inset-left))}section{width:min(345px,39vw)}.logo{font:1000 italic clamp(48px,7.6vw,120px)/.96 Arial;letter-spacing:-.082em;margin:10px 0 12px -5px;white-space:nowrap}i{color:var(--lime)}small,.label{font:800 11px Arial;letter-spacing:2px;text-transform:uppercase;color:var(--lime)}h2{margin:6px 0;font:italic 900 28px Arial;letter-spacing:-1px}
+button{font:800 12px Arial;letter-spacing:.5px;cursor:pointer;color:white;background:var(--shade);border:1px solid #ffffff47;padding:0 14px;border-radius:9px;min-height:40px;pointer-events:auto}
+button:hover{border-color:white}button:active,button.held,button.sel{background:var(--lime);color:#0a1328}button:disabled{opacity:.45}#tools{position:fixed;top:4vh;right:max(3%,env(safe-area-inset-right));display:flex;gap:6px}
+.row{display:flex;gap:5px;align-items:center}.row button{flex:1;padding:0 7px;white-space:nowrap}.line{margin-top:13px}
+#cars button{display:flex;flex-direction:column;align-items:flex-start;padding:10px}#cars b{font:italic 900 20px Arial}#cars span{font-size:10px;opacity:.86}
+#paint{margin:14px 0;gap:12px}#paint button{flex:none;border-radius:100%;border:2px solid transparent;width:24px;height:24px;min-height:0}#paint .sel{outline:2px solid white;outline-offset:3px}
+.primary{width:100%;font:italic 1000 17px Arial;background:var(--lime);color:#12162b;height:50px;display:flex;align-items:center;justify-content:space-between;margin:16px 0 7px;padding:0 20px}
+p{font-size:13px;font-weight:500;line-height:1.45;color:#f0f4ff;margin:7px 0;text-shadow:0 1px 6px #001}.hint{font-size:12px}#titleInfo{margin:10px 0 24px}#bottom{position:fixed;bottom:4%;right:4%;text-align:right;letter-spacing:3px;font-size:11px;text-shadow:0 1px 5px black}
+#hud{padding:4vh 3%}#stats{display:flex;gap:4px;align-items:flex-start}#stats div{background:var(--shade);border-radius:7px;padding:7px 13px;border-bottom:2px solid #ffffff40}#stats b{font:italic 900 24px Arial;letter-spacing:-1px;font-variant-numeric:tabular-nums}#stats small{display:block;font-size:10px;letter-spacing:1.4px}
+#progress{position:fixed;top:0;left:0;height:4px;background:var(--lime)}#banner,#sub{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;text-shadow:0 2px 13px #0b1026}
+#banner{top:21%;font:italic 1000 clamp(28px,4vw,72px) Arial;letter-spacing:-.05em}#sub{top:15%;font-size:13px;color:var(--lime);background:#0d1730c9;border-radius:20px;padding:6px 13px}#sub:empty{display:none}
+#map{position:fixed;left:3%;bottom:5%;width:clamp(114px,18vw,214px);height:auto;border-radius:20px;background:#0a172ccb;border:1px solid #ffffff45}
+#speed{position:fixed;right:3%;bottom:5%;text-align:right;font:italic 900 15px Arial;text-shadow:0 3px 6px #111a;background:linear-gradient(100deg,transparent,#091022ce);padding:6px 18px;border-right:4px solid var(--lime)}
+#speed b{font:italic 1000 clamp(40px,5vw,85px)/1 Arial;letter-spacing:-.06em}#rpm,#nitro{height:5px;background:#fff3;transform:skewX(-18deg);margin:4px 0}#rpm div,#nitro div{background:var(--lime);height:100%}#nitro div{background:var(--mint)}#speed small{font-size:11px;letter-spacing:1px}
+#touch{position:fixed;bottom:max(3%,env(safe-area-inset-bottom));left:2%;right:2%;display:none;justify-content:space-between}#touch button{width:clamp(54px,9vw,100px);height:clamp(53px,13vh,88px);padding:0;background:#0b1428ac;font-size:12px;border-radius:15px}#touch button.held{background:var(--lime)}#touch button.steer{font-size:36px}#touch button[data-k=w]{border:2px solid var(--lime)}
+#dialog{background:#07102688;display:grid;place-items:center}article{width:min(90vw,375px);padding:26px;border-radius:18px;background:#111932ee;border:1px solid #fff4}article button{width:100%;margin-top:6px}#result{white-space:pre-line}#load{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#111932;text-align:center;padding:10%}[hidden]{display:none!important}
+@media(pointer:coarse),(max-width:900px){#touch{display:flex}#map,#speed{bottom:calc(clamp(53px,13vh,88px) + 6%)}#map{width:clamp(85px,23vh,142px)}#speed b{font-size:32px}#speed{padding:3px 8px;font-size:10px}#speed small{font-size:9px}#bottom{display:none}}
+@media(max-height:590px){#garage{padding-left:4%}section{width:min(310px,42vw)}.logo{font-size:12vh;margin:3px 0}#titleInfo{margin:3px 0 6px}.hint{font-size:10px}button{min-height:32px;font-size:10px;padding:0 9px}#cars button{padding:5px}#cars b{font-size:16px}#paint{margin:9px 0}#paint button{width:18px;height:18px}.line{margin-top:6px}.primary{height:36px;margin-top:7px;font-size:14px}small,.label{font-size:9px}p{font-size:11px;margin:4px 0}#stats div{padding:4px 8px}#stats b{font-size:18px}#stats small{font-size:9px}#sub{top:19%;font-size:11px}#banner{top:27%}article{padding:15px}}
+@media(max-height:366px){#titleInfo,.hint{display:none}}
+@media(orientation:portrait){#garage{align-items:flex-start;padding:10vh 6vw;background:linear-gradient(#0a1126e3,transparent 75%)}section{width:min(100%,390px)}.logo{font-size:14vw;margin:4px 0}#tools{top:2%}#titleInfo{margin:6px 0}.hint,#bottom{display:none}button{min-height:34px;padding:0 8px;font-size:11px}#cars button{padding:6px}#paint{margin:10px 0}.line{margin-top:6px}.primary{margin:10px 0;height:38px}#stats{margin-top:41px}#stats b{font-size:17px}#stats div{padding:5px 8px}#sub{top:20%}#banner{top:26%}#touch button{width:14vw;height:64px;font-size:10px}#map{width:92px}#speed,#map{bottom:calc(68px + 5%)}#touch .row{gap:3px}}
+#region{margin-top:8px;text-shadow:0 2px 4px #121326,0 0 6px #131526}#drift{display:block;color:#fff;font-size:11px;letter-spacing:1px;margin-top:3px}
+@media(max-height:420px){#region{display:none}}
+@media(orientation:portrait){#garage{align-items:flex-start}}
+#map{pointer-events:auto;cursor:pointer;box-shadow:0 4px 20px #05081d44}
+#map:hover{border-color:var(--lime)}
+#atlas{color:var(--lime)}
+#join{pointer-events:auto;position:fixed;top:17%;left:50%;transform:translateX(-50%);color:var(--ink);font-size:14px;font-weight:1000;white-space:nowrap;box-shadow:0 4px 18px #12152c66;border:none}
+#island{position:fixed;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 36% 43%,#1e3656ed,#0b142dfc 86%);display:grid;grid-template-columns:1.5fr 1fr;gap:4vw;padding:4vh 6vw;align-items:center}
+#island h2{font-size:clamp(23px,3vw,44px);letter-spacing:-.06em;margin:3px 0 12px}
+#island .pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 18px}
+#island .pick button{text-align:left;padding:10px;line-height:1.6;background:#0b152caa;border:1px solid #ffffff2b;letter-spacing:0}
+#island .pick button.selected{background:#fff1;border-color:var(--tone)}
+#island .pick b{font-size:14px;display:block;letter-spacing:-.03em}
+#island .pick span{font-size:10px;color:var(--tone);letter-spacing:.09em}
+#island .pick em{color:var(--lime);font-style:normal}
+#island button{min-height:38px}
+#island .primary{margin:0;font-size:15px;height:44px;justify-content:center}
+#island #closeMap{position:absolute;right:2.5%;top:4%;font-size:15px}
+#mapWrap{align-self:center;text-align:center;width:100%}
+#islandMap{width:min(49vw,84vh);max-width:100%;cursor:pointer}
+#island #trip{padding:12px 0;display:block;color:#fff;letter-spacing:.3px;font-size:13px}
+#island #directions{color:#d5deef;font-size:14px;margin:7px 0 20px;text-shadow:none}
+#island #modeName{color:var(--tone)}
+#desk{max-width:475px;width:100%}
+#island .legend{display:flex;justify-content:center;align-items:center;gap:20px;color:#dbe5ff;font:700 11px Arial}
+.legend span:first-child{color:#e4ff53}.legend span:nth-child(2){color:#ff69c8}.legend span:last-child{color:#65ffe5}
+#titleInfo{color:#e6f0ff;font-weight:700}#graphics{margin-top:7px}
+#tipstrip{position:fixed;left:50%;bottom:3%;font-size:11px;letter-spacing:1px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;text-shadow:0 2px 4px #151632}
+#dialog [hidden],#hud [hidden]{display:none!important}
+#dialog article{max-height:95vh;overflow:auto;touch-action:pan-y}
+#banner{top:32%;font-size:clamp(22px,3vw,52px);color:#fff}
+#banner.scoring{color:#ff86d5;background:var(--shade);padding:5px 16px;border-radius:6px}
+#banner.count{font-size:clamp(56px,8vw,120px)}
+#mapHead{display:flex;gap:9px;align-items:center}
+#modeName,#stars{font-size:11px}
+#stars{letter-spacing:1px}
+@media(max-height:560px) and (orientation:landscape){
+ #island{padding:2% 4%;grid-template-columns:1.1fr 1fr;gap:3vw}
+ #islandMap{width:min(45vw,73vh)}
+ #island .pick{margin:6px 0 9px;gap:4px}
+ #island .pick button{padding:4px 8px;line-height:1.25}
+ #island .pick b{font-size:12px}
+ #island .pick span{font-size:8px}
+ #island #directions{font-size:11px;margin:4px 0 10px}
+ #island #trip{padding:2px 0;font-size:10px}
+ #island h2{margin:3px 0 5px;font-size:21px}
+ #island button{min-height:30px}
+ #island .primary{height:34px;font-size:12px}
+ #island #closeMap{right:2%;top:2%;font-size:11px}
+ #island .legend{font-size:9px;gap:10px}
+ #join{top:22%;font-size:11px;min-height:31px}
+ #dialog article{width:min(78vw,460px);padding:12px 18px}
+ #dialog article h2{font-size:22px}
+ #dialog article button{height:31px;min-height:30px;margin:4px 0 0}
+ #dialog article #result{margin:3px 0}
+ #dialog article .primary{font-size:14px}
+ #banner{top:34%}
+}
+@media(max-height:330px){#dialog article button{min-height:25px;height:26px}#dialog article #result{line-height:1.25}#island .pick button{min-height:26px}}
+@media(orientation:portrait){
+ #island{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:5vw;overflow:auto;touch-action:pan-y}
+ #islandMap{width:min(90vw,40vh)}
+ #island .pick{margin:8px 0;gap:4px}
+ #island .pick button{padding:4px 8px;min-height:35px;line-height:1.3}
+ #island .pick b{font-size:13px}
+ #island #directions{font-size:12px;margin:3px 0 8px}
+ #island #trip{font-size:11px;padding:4px 0}
+ #island .primary{font-size:12px;height:40px}
+ #island h2{margin:3px 0}
+ #join{top:22%}#banner{top:35%}
+ #tools button{padding:0 7px;font-size:10px}
+ #island .legend{font-size:10px;gap:10px}
+}
+@media(max-width:900px),(pointer:coarse){#tipstrip{display:none}}
+
+#paint button.locked{opacity:.55;color:#0a1429;font-size:11px;text-shadow:0 0 4px #fff}
+#paint{gap:clamp(5px,1vw,12px)}
+#paint button{padding:0}
+#medalRain{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
+#medalRain i{position:absolute;top:-16px;width:6px;height:13px;animation:fall linear both}
+@keyframes fall{to{transform:translate(-8vw,110vh) rotate(680deg)}}
+@media(prefers-reduced-motion:reduce){#medalRain{display:none}}
+#banner.scoring{color:#ffb6e0;padding:.15em .6em;letter-spacing:0;font-size:clamp(20px,2.3vw,38px)}
+#join{color:#10172d}
+#dialog article #result{white-space:pre-line}
+@media(max-height:366px) and (orientation:landscape){
+ #garage .logo{font-size:10vh}#garage .primary{height:31px;margin:4px 0}
+ #garage .row button{min-height:29px}#garage #paint button{min-height:0}
+ #garage #paint{margin:7px 0}
+ #tools button{padding:0 7px}
+ #sub{top:19%}#join{top:21%}
+ #island #closeMap{top:1vh;right:1vw;font-size:10px}
+ #island #modeName{font-size:9px}
+ #island #stars{font-size:9px}
+ #island .pick button{padding:4px}#island #directions{margin:3px 0}
+}
+@media(orientation:portrait){
+ #garage{align-items:flex-end;padding-bottom:3vh;background:linear-gradient(transparent 31%,#091123d9 65%,#091123)}
+ #garage section{margin:0 auto}
+ #garage .logo{font-size:min(11vw,6.6vh)}
+ #garage small{display:none}
+ #garage #paint button{width:min(6vw,23px);height:min(6vw,23px)}
+ #tools{top:1.5%}
+ #island{padding:4vw}
+ #islandMap{width:min(86vw,36vh)}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #islandMap{width:32vh}
+ #island .pick{margin:4px 0}
+ #island #directions,.legend{display:none!important}
+ #garage #titleInfo{display:none}
+ #garage .row button{min-height:28px}#garage #paint button{min-height:0}
+}
+.padFocus{outline:2px solid white;outline-offset:3px;border-radius:9px}
+#rewind{color:var(--mint)}
+#rewind:disabled{opacity:.4}
+@media(max-width:720px) and (orientation:landscape){#tools button{min-height:30px;padding:0 7px;font-size:10px}#tools{gap:3px}}
+/* Aurora GT */
+#load{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:#0a1226;display:flex;align-items:center;justify-content:center;letter-spacing:2px;font-size:12px;color:#e4ff53}
+#garage{pointer-events:none;background:linear-gradient(90deg,#090f1df9,#101524a1 28%,transparent 57%)}
+#garage section{pointer-events:auto}
+#garage .logo{letter-spacing:-.076em}
+#garage button,#tools button{border-radius:6px}
+#garage #paint button{border-radius:50%}
+#garage .primary{box-shadow:0 4px 22px #d5ff3921}
+#cars button{border-bottom:2px solid #788496ab}
+#cars .sel{border-bottom-color:var(--lime)}
+#garage .row:not(#paint) button:not(.sel){background:#0b1123bc}
+#garage .row:not(#paint) button:not(.sel):hover{border-color:var(--lime)}
+#garage .line{margin-top:7px}
+#turntable{position:fixed;left:69%;bottom:9%;transform:translateX(-50%);text-shadow:0 1px 6px black;font-size:10px;letter-spacing:2px;white-space:nowrap}
+#turntable b{color:var(--lime);padding:0 11px;font-size:15px}
+#tools #quality,#tools #measure{color:var(--lime)}
+#measure[aria-pressed="true"]{background:var(--lime);color:#0c1025}
+#debug{position:fixed;top:1%;left:50%;transform:translateX(-50%);pointer-events:none;font:600 11px monospace;background:#070e1fd4;color:#ebf9ff;padding:4px 7px;border-radius:3px;white-space:nowrap;z-index:9}
+@media(max-height:590px){#tools #quality,#tools #measure,#tools #renderMode,#tools #sound{font-size:10px;padding:0 8px}#turntable{font-size:9px;bottom:7%}}
+@media(orientation:portrait){#garage{background:linear-gradient(transparent 31%,#091123d9 65%,#091123)}#turntable{display:none}#tools{gap:3px}#tools button{padding:0 6px;font-size:9px}#debug{top:8%}}
+@media(max-height:390px) and (orientation:landscape){#tools #quality,#tools #measure,#tools #renderMode,#tools #sound{font-size:9px;padding:0 6px}#turntable{letter-spacing:1px}#debug{top:auto;bottom:1%}}
+@media(orientation:landscape){
+ .mobile #touch{display:flex}
+ .mobile #tipstrip{display:none}
+ .mobile #map,.mobile #speed{bottom:calc(clamp(53px,13vh,88px) + 6%)}
+}
+</style>
+<canvas id="world"></canvas><canvas id="overlay"></canvas>
+<div id="garage"><section>
+<small>ILHA AURORA　 /　 BRASIL</small>
+<div class="logo">SERRA <i>III</i></div>
+<p id="titleInfo">Estradas à beira-mar e curvas na montanha.</p>
+<div class="row" id="cars"><button><b>GT</b><span>Potência</span></button><button><b>RS</b><span>Aderência</span></button><button><b>DX</b><span>Drift</span></button></div>
+<div class="row" id="paint"></div>
+<div class="row" id="modes"><button>ILHA LIVRE</button><button>CIRCUITO</button><button>DRIFT</button></div>
+<div class="row line" id="weather"><button>FIM DE TARDE</button><button>NOITE</button></div>
+<p id="info"></p>
+<button class="primary" id="play"><span id="enter">LARGAR</span><span>↗</span></button>
+<p class="hint">WASD ou setas　·　Espaço drift　·　Shift turbo<br>M mapa　·　C câmera　·　R pista　·　P pausa</p>
+</section><div id="turntable"><b>‹</b> ARRASTE PARA GIRAR <b>›</b></div></div>
+<div id="hud" hidden>
+<button id="join" hidden></button><span id="tipstrip">M　 MAPA　　 E　 PROVA　　 ESPAÇO　 DRIFT</span><div id="progress"></div>
+<div id="stats"><div><small id="category">POSIÇÃO</small><b id="pos"></b></div><div><small id="where"></small><b id="clock"></b></div></div>
+<div id="region"><small id="district"></small><span id="drift"></span></div><div id="banner"></div><div id="sub"></div>
+<canvas id="map" width="360" height="310"></canvas>
+<div id="speed"><small id="gear"></small><br><b id="vel">000</b> km/h<div id="rpm"><div></div></div><div id="nitro"><div></div></div><small style="color:var(--mint)">TURBO</small></div>
+<div id="touch"><div class="row"><button class="steer" data-k="a">‹</button><button class="steer" data-k="d">›</button></div><div class="row"><button data-k="shift">TURBO</button><button data-k=" ">DRIFT</button><button data-k="s">FREIO</button><button data-k="w">VAI</button></div></div></div>
+<div id="tools"><button id="rewind" hidden title="Voltar até três segundos, uma vez por prova">↶ 3 s</button><button id="atlas" hidden>MAPA</button><button id="view" hidden>CÂM</button><button id="reset" hidden>PISTA</button><button id="measure" title="Medir desempenho">FPS</button><button id="quality" title="Qualidade gráfica">ULTRA</button><button id="renderMode" title="Reiniciar com outro renderizador">3D</button><button id="sound">SOM ON</button><button id="pause" hidden>II</button></div>
+<div id="dialog" hidden><div id="medalRain"></div><article><small>ILHA AURORA　 /　 SERRA III</small><h2 id="headline"></h2><p id="result"></p><button class="primary" id="resume">CONTINUAR</button><button id="assist">ASSISTÊNCIA</button><button id="restart">REINICIAR</button><button id="roam">VOLTAR À ILHA</button><button id="exit">VOLTAR À GARAGEM</button></article></div>
+<div id="island" hidden>
+ <button id="closeMap">FECHAR ×</button>
+ <div id="mapWrap">
+  <canvas id="islandMap" width="1080" height="930" aria-label="Mapa das provas da ilha"></canvas>
+  <div class="legend"><span>▲ VOCÊ</span><span>● DRIFT</span><span>◆ CRISTAIS</span></div>
+ </div>
+ <div id="desk">
+  <div id="mapHead"><small id="modeName"></small><small id="stars"></small></div>
+  <h2 id="eventTitle"></h2>
+  <div id="trip"></div><p id="directions"></p>
+  <div id="eventList" class="pick"></div>
+  <div class="row"><button id="navigate">MARCAR ROTA</button><button class="primary" id="instant">INICIAR ↗</button></div>
+ </div>
+</div>
+<div id="debug" hidden></div><div id="load">SERRA III　 /　 Preparando a ilha…</div>
