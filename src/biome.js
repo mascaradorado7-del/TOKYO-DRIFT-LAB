@@ -9,23 +9,38 @@ function placement(list,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint=0xffffff){
 }
 // Compact the visible instance stream, keeping geometry and its attribute
 // buffers resident. Don’t re-upload matrices when the selection is unchanged.
-function scatter(geo,material,items,ranges){
+function scatter(geo,material,items,ranges,include=null){
  if(!items.length)return
  const m=new T.InstancedMesh(geo,material,items.length)
  geo.computeBoundingSphere()
  const bounds=items.map(([mat])=>geo.boundingSphere.clone().applyMatrix4(mat))
  const mask=new Uint8Array(items.length)
+ // A coarse pass avoids scanning thousands of remote shrubs on every frame.
+ // Keep a compact draw per species, even across cell boundaries.
+ const groups=new Map(),size=96
+ bounds.forEach((b,i)=>{
+  const key=cell(floor(b.center.x/size),floor(b.center.z/size))
+  if(!groups.has(key))groups.set(key,{box:new T.Box3(),ids:[],active:false})
+  const group=groups.get(key)
+  group.ids.push(i);group.box.union(b.getBoundingBox(new T.Box3()))
+ })
  m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage)
  m.setColorAt(0,items[0][1]);m.visible=false;world.add(m);m.count=0
  chunks.push((frustum,eye,limit)=>{
   let dirty=false,dist=min(limit,ranges[level])
-  for(let i=0;i<bounds.length;i++){
-   let b=bounds[i],on=+(b.center.distanceToSquared(eye)<(dist+b.radius+mask[i]*6)**2&&frustum.intersectsSphere(b))
-   if(mask[i]!==on){mask[i]=on;dirty=true}
+  for(const group of groups.values()){
+   const inside=group.box.distanceToPoint(eye)<dist+6&&frustum.intersectsBox(group.box)
+   if(!inside&&!group.active)continue
+   group.active=inside
+   for(const i of group.ids){
+    const b=bounds[i]
+    const on=+(inside&&(!include||include(i))&&b.center.distanceToSquared(eye)<(dist+b.radius+mask[i]*6)**2&&frustum.intersectsSphere(b)&&!occluded(b,eye))
+    if(mask[i]!==on){mask[i]=on;dirty=true}
+   }
   }
   if(!dirty)return
   let k=0
-  for(let i=0;i<items.length;i++)if(mask[i]){
+  for(const group of groups.values())if(group.active)for(const i of group.ids)if(mask[i]){
    m.setMatrixAt(k,items[i][0]);m.setColorAt(k++,items[i][1])
   }
   m.count=k;m.visible=k>0
@@ -36,7 +51,7 @@ function scatter(geo,material,items,ranges){
  })
 }
 function mountains(){
- const points=[],colors=[],idx=[],n=624,rows=7
+ const points=[],colors=[],idx=[],n=alpine?1180:624,rows=alpine?13:7
  for(let layer=0;layer<2;layer++){
   const start=points.length/3
   for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
@@ -45,8 +60,17 @@ function mountains(){
    let ridge=.22*cos(115*v+.35*t)+.14*cos(213*v)+cos(43*v+.6*cos(t*6))+cos(v*27+t*3)+sin(65*v+cos(t*5))
    let gap=1-.77*smooth((sin(a+.19)-.28)/.63)
    let peak=(1.28+q*.5+ridge*.042)*gap
-   let r=738+layer*258+60*cos(3*a+layer)+t*167+18*ridge
+   let r=(alpine?1240:738)+layer*258+60*cos(3*a+layer)+t*167+18*ridge
    let h=-8+t*(layer?137:68)*peak+9*sin(t*PI)*ridge+sample(-4,4)*t
+   if(alpine){
+    // Angular ridges converge toward the summits and fork down the scree.
+    const phi=a+layer*1.7+.011*ridge*(1-t)
+    const spur=abs(sin(phi*36+2*cos(phi*13)))+.58*abs(sin(phi*87+cos(phi*35)))+.24*abs(cos(phi*194))
+    const tooth=abs(sin(phi*12+2*cos(phi*7)))
+    const summit=(layer?279:195)+q*49-64*tooth-37*spur+10*sin(phi*131)+4*cos(phi*319)
+    h=t*summit+sin(t*PI)*(28-33*spur)+sample(-2.7,2.7)
+    r+=54*(spur-1)+40*sin(phi*9)+23*t
+   }
    if(!j)h=-22
    points.push(r*cos(a),h,r*sin(a))
    colors.push(t,layer,(ridge*.08+.53)*t)
@@ -58,7 +82,7 @@ function mountains(){
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.setIndex(idx);g.computeVertexNormals()
- let m=new T.ShaderMaterial({uniforms:skyU,side:T.DoubleSide,vertexColors:true,
+ let m=new T.ShaderMaterial({defines:alpine?{SNOW:1}:{},uniforms:skyU,side:T.DoubleSide,vertexColors:true,
  vertexShader:`varying vec3 P,N,C;
  void main(){P=position;N=normal;C=color;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
  fragmentShader:sharedGL+`varying vec3 P,N,C;
@@ -73,8 +97,20 @@ function mountains(){
  vec3 fine=texture2D(noiseTex,P.xz*.018+P.y*.001).rgb;
  rock*=.57+detail.g*.46+C.z*.27+fine.g*.25;
  rock=mix(vec3(.06,.144,.129)*(.74+.45*detail.g),rock,smoothstep(.01,.64,high+detail.g*.35));
+ #ifdef SNOW
+ vec2 facet=vec2(P.x*.012+P.z*.009,P.y*.005+P.x*.003);
+ vec3 fissures=texture2D(noiseTex,facet+detail.rg*.04).rgb;
+ float relief=.56*n.y+.83*(fissures.g-.5)+.59*(detail.r-.5)+.62*(fine.g-.5);
+ float blanket=smoothstep(.28,.55,relief+.36*smoothstep(90.,310.,P.y));
+ vec3 snowLight=mix(vec3(.47,.58,.76),vec3(1.,.94,.86),lit);
+ rock=mix(rock*.79,snowLight*(.84+.22*fissures.r),blanket);
+ fog=mix(fog,vec3(.50,.66,.81),.52*(1.-dark));
+ #endif
  rock*=mix(vec3(1.),vec3(.22,.27,.38),dark);
  float amount=sat(.29+.25*C.y+.21*(1.-high)+.12*dot(d,sunDir)+.07*detail.b);
+ #ifdef SNOW
+ amount=sat(amount*.68+.12*(1.-C.x));
+ #endif
  gl_FragColor=vec4(mix(rock,fog,amount),1.);}`})
  spatialMesh(g,m,240,Infinity,true).renderOrder=2
 }
@@ -102,7 +138,8 @@ function foliage(tex,cutoff=.38){
  uniform sampler2D map;uniform float cutoff; varying vec2 st;varying vec3 P,C;
  void main(){
   vec4 c=texture2D(map,st);
-  if(c.a<cutoff)discard;
+  float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+  if(c.a<cutoff+.21*(dither-.5))discard;
   vec3 d=P-cameraPosition;
   float r=length(d);
   vec3 base=sqrt(c.rgb*C);
@@ -213,7 +250,28 @@ function facades(){
   c+=mix(vec3(.42,.12,.08),vec3(.02,.32,.52),tint)*step(.983,p.y)*dark;
   gl_FragColor=vec4(haze(c,d,dist),1.);
  }`})
- scatter(cube,material,towers,[237,402,530])
+ // The far facade replaces each block of towers with its skyline envelope.
+ const blocks=new Map()
+ towers.forEach(([m,c],i)=>{
+  const a=m.elements,key=cell(floor(a[12]/47),floor(a[14]/47))
+  if(!blocks.has(key))blocks.set(key,{box:new T.Box3(),color:new Color(0),ids:[],close:false})
+  const block=blocks.get(key)
+  block.ids.push(i);block.color.add(c)
+  block.box.union(new T.Box3(new V(-.5,-.5,-.5),new V(.5,.5,.5)).applyMatrix4(m))
+ })
+ const skyline=[],close=new Uint8Array(towers.length),cells=[...blocks.values()]
+ for(const {box,color,ids} of cells){
+  const c=box.getCenter(new V()),s=box.getSize(new V())
+  placement(skyline,c.x,c.y,c.z,s.x,s.y,s.z,0,0,0,color.multiplyScalar(1/ids.length))
+ }
+ chunks.push((_frustum,eye)=>{
+  for(const block of cells){
+   block.close=block.box.distanceToPoint(eye)<[167,252,361][level]+(block.close?14:0)
+   for(const i of block.ids)close[i]=+block.close
+  }
+ })
+ scatter(cube,material,towers,[237,365,495],i=>close[i])
+ scatter(cube,material,skyline,[278,402,540],i=>!cells[i].close)
 }
 
 // Flared base and ridged bark. The same stem is reused across the beach.

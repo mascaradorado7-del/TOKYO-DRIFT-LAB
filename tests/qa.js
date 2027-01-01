@@ -2,7 +2,7 @@ assert.equal(await ev('mode'), 'garage')
 const click=sel=>page.tap(sel)
 await click('#cars button:nth-child(3)');await click('#weather button:nth-child(2)')
 await click('#paint button:nth-child(8)')
-assert.deepEqual(await ev('[model,night,paint]'),[2,true,0])
+assert.deepEqual(await ev('[model,night,paint]'),[2,true,4])
 await click('#play')
 await click('#atlas');await click('#eventList button:nth-child(4)');await click('#navigate')
 assert.deepEqual(await ev('[mode,navId,roadGuide.distance>0]'),['drive',3,true])
@@ -29,10 +29,10 @@ for(let e of festivals){
  const isDrift=eventPoints(e)
  model=isDrift?2:1;garage();prepareRace(e);keys.w=true
  let k=0,turn=0,off=0,maxSlip=0
- for(let j=0;j<120*84&&mode==='drive';j++){
+ for(let j=0;j<120*205&&mode==='drive';j++){
   if(isDrift){
    if(time>=1.75+k*1.85){k++;turn=Math.sign(delta(course(p.progress+33).a-p.dir))}
-   keys[' ']=k>0&&time<(k-1)*1.85+1.75+(e.id===3?.48:.4);keys.a=keys[' ']&&turn<0;keys.d=keys[' ']&&turn>0
+   keys[' ']=k>0&&time<(k-1)*1.85+1.75+(e.id===3?(alpine?.37:.48):.4);keys.a=keys[' ']&&turn<0;keys.d=keys[' ']&&turn>0
   }else{
    let a=course(p.progress),b=course(p.progress+35),c=course(p.progress+77)
    keys.shift=abs(delta(b.a-a.a))<.24&&abs(delta(c.a-b.a))<.31&&p.v>20

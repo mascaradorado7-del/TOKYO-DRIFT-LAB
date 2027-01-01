@@ -1,5 +1,24 @@
 // Closed coast road and two intersecting mountain roads. Distances in metres.
+const lakes=[[208,466,228,157],[-406,-310,196,162]]
+const summits=[[-392,301,212,152,176],[393,-256,158,148,139],[165,-406,86,93,69],[-188,181,77,95,75]]
+function valley(x,z){
+ const r=hypot(x/940,z/802)
+ let h=8+2.1*cos(z*.014)+1.8*sin(x*.013+z*.01)+1.1*cos(x*.017-z*.023)
+ h+=19*smooth((-z-36)/500)+11*smooth((-x-127)/460)
+ for(const [cx,cz,w,d,peak] of summits){
+  const q=1-hypot((x-cx)/w,(z-cz)/d)
+  if(q>0)h+=peak*q*q*(2-q)*(1+.116*sin(x*.09+z*.064)+.063*cos(z*.114-x*.04))
+ }
+ for(const [cx,cz,w,d] of lakes){
+  const q=hypot((x-cx)/w,(z-cz)/d)
+  if(q<1.33)h=mix(-5,h,smooth((q-.8)/.53))
+ }
+ const ridge=smooth((r-.96)/.45)
+ h+=ridge*(85+25*cos(x*.022+z*.017)+23*sin(z*.039-x*.018)+18*sin(x*.084+z*.05)+9*cos(z*.133+x*.071)+6*sin(x*.277-z*.127))
+ return h
+}
 function terrain(x,z){
+ if(alpine)return valley(x,z)
  let r=hypot(x/463,z/395)+.025*sin(x*.024+z*.01)+.017*sin(z*.041)
  let h=5.9+1.25*sin(x*.022+z*.009)+.86*cos(z*.028-x*.01)
  h+=smooth((.88-r)/.41)*(14+9*sin(x*.017)*cos(z*.016)+5*cos(z*.03)+4*sin(x*.04+z*.014))
@@ -17,9 +36,9 @@ function route(points,loop){
  }
  const tr={len,n,pts,step,loop};tracks.push(tr);return tr
 }
-const main=route([[0,341],[139,333],[235,280],[257,216],[348,159],[384,50],[365,-58],[293,-127],[267,-227],[156,-290],[48,-248],[-69,-318],[-185,-303],[-274,-226],[-277,-135],[-379,-65],[-390,48],[-318,117],[-295,211],[-207,288],[-111,329]],true)
-const hills=route([[-390,48],[-277,64],[-178,20],[-130,-42],[0,0],[115,-28],[207,12],[290,46],[384,50]],false)
-const ridge=route([[-69,-318],[-49,-187],[20,-120],[0,0],[-47,88],[-22,162],[65,246],[139,333]],false)
+const main=alpine?route([[0,680],[180,671],[355,642],[494,546],[525,401],[650,284],[758,76],[701,-71],[580,-197],[555,-419],[366,-566],[211,-549],[61,-602],[-136,-636],[-301,-578],[-488,-554],[-630,-427],[-665,-215],[-778,-68],[-780,96],[-661,236],[-630,379],[-495,507],[-260,607],[-110,669]],true):route([[0,341],[139,333],[235,280],[257,216],[348,159],[384,50],[365,-58],[293,-127],[267,-227],[156,-290],[48,-248],[-69,-318],[-185,-303],[-274,-226],[-277,-135],[-379,-65],[-390,48],[-318,117],[-295,211],[-207,288],[-111,329]],true)
+const hills=alpine?route([[-780,96],[-674,76],[-563,123],[-438,74],[-343,-29],[-186,-66],[0,0],[142,-63],[267,47],[361,68],[505,14],[607,87],[758,76]],false):route([[-390,48],[-277,64],[-178,20],[-130,-42],[0,0],[115,-28],[207,12],[290,46],[384,50]],false)
+const ridge=alpine?route([[-136,-636],[-57,-535],[-117,-395],[35,-286],[82,-166],[0,0],[-66,141],[-48,245],[-116,383],[-110,518],[0,680]],false):route([[-69,-318],[-49,-187],[20,-120],[0,0],[-47,88],[-22,162],[65,246],[139,333]],false)
 const L=main.len, gates=14, spacing=L/gates
 function at(s,off=0,tr=main){
  s=tr.loop?wrap(s,tr.len):clamp(s,0,tr.len)
@@ -50,7 +69,7 @@ function obstacle(x,z,r,w=0,d=0){index(solids,{x,z,r,w,d},r+1.7)}
 // Indexed scenery batches.
 const cube=new T.BoxGeometry(),cone=new T.ConeGeometry(1,1,8),cyl=new T.CylinderGeometry(1,1,1,12),rock=new T.IcosahedronGeometry(1,0),leaf=new T.SphereGeometry(1,7,5);
 const flat=mat(0xffffff,{flatShading:true}),bright=unlit(0xffffff),windowMat=unlit(0xffffff),shadowMat=unlit(0x121529,{transparent:true,opacity:.26,depthWrite:false});
-const batches=new Map(),dummy=new T.Object3D()
+const roofParts=[],batches=new Map(),dummy=new T.Object3D()
 function inst(geo,color,x,y,z,w,h,d,ry=0,rx=0,rz=0,material=flat){
  if(liteMode)return
  let id=geo.uuid+material.uuid
@@ -71,7 +90,7 @@ function flush(){
 const lightAtlas=document.createElement('canvas');lightAtlas.width=lightAtlas.height=liteMode?1:2048
 const brush=lightAtlas.getContext('2d',{alpha:false})
 brush.fillStyle='#ff0000';brush.fillRect(0,0,2048,2048)
-brush.translate(1024,1024);brush.scale(1.94,1.94)
+brush.translate(1024,1024);brush.scale(alpine?.91:1.94,alpine?.91:1.94)
 brush.lineCap='round'
 function line(x,z,a,b,w,color='rgba(0,0,0,0.33)'){
  if(liteMode)return

@@ -5,6 +5,14 @@ const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)), mix=(a,b,p)=>a+(b-a)*p,wrap=
 let seed=94230;
 function rand(a=0,b=1){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return mix(a,b,seed/4294967296)}
 const pick=a=>a[floor(rand(0,a.length))];
+// Each destination owns its records. A map switch unloads the previous world.
+let alpine=true
+try{alpine=localStorage.getItem('aurora.region')!=='coast'}catch{}
+if(location.search.includes('coast'))alpine=false
+if(location.search.includes('alpine'))alpine=true
+const region=alpine?'VALE DAS NEVES':'ILHA AURORA'
+const saveKey=alpine?'aurora.neves.1':'aurora.festival.1'
+const mapScale=alpine?.187:.38
 const touch=matchMedia('(pointer: coarse)').matches||/Android/i.test(navigator.userAgent)
 if(touch)document.documentElement.classList.add('mobile')
 const profiles=[
@@ -24,8 +32,8 @@ if(!liteMode)try{renderer=new T.WebGLRenderer({canvas:$('world'),antialias:false
 catch(e){liteMode=true;const old=$('world');old.replaceWith(old.cloneNode())}
 if(liteMode)renderer=makeLite($('world'))
 console.log('Renderer '+(liteMode?'2d':'3d'))
-const world=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.12,2800),overlay=$('overlay').getContext('2d');
-let night=false,free=false,model=0,paint=0,mode='garage',W,H,elapsed=0,farCam=0,quality=1;
+const world=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.12,3400),overlay=$('overlay').getContext('2d');
+let night=false,free=false,model=0,paint=4,mode='garage',W,H,elapsed=0,farCam=0,quality=1;
 
 function resize(){
  W=innerWidth;H=innerHeight;camera.aspect=W/H;camera.updateProjectionMatrix();

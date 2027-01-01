@@ -1,0 +1,16 @@
+const ready=async region=>{
+ await page.waitForFunction(r=>document.querySelector('#load').hidden&&document.querySelector('#destination').textContent.startsWith(r),region,{timeout:80000})
+ assert.equal(await ev('mode'),'garage')
+}
+await ready('VALE')
+await ev('gameSave.stars[2]=2;storeGame()')
+await page.tap('#destination')
+await ready('ILHA')
+assert.equal(await ev('totalStars()'),0)
+await ev('gameSave.stars[3]=3;storeGame()')
+await page.tap('#destination')
+await ready('VALE')
+assert.equal(await ev('totalStars()'),2)
+await page.tap('#play')
+assert.ok(await ev('mode==="drive"&&p.wheels.length===4'))
+console.log('Map selection, persistent records and spawn OK')

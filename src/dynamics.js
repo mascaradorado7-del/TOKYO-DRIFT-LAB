@@ -79,7 +79,7 @@ function integrateCar(q,c,dt,input){
  if(!q.wheels)initDynamics(q)
  const {guide,turn,hand,limit}=input
  let {gas,brake}=input
- const ctrl=driver(q,c,guide,limit,turn,hand,gas,brake)
+ const ctrl=input.pilot||driver(q,c,guide,limit,turn,hand,gas,brake)
  q.rack+=clamp((ctrl.rack-q.rack)*(1-exp(-dt*16)),-dt*3.9,dt*3.9)
  q.steer=mix(q.steer,turn,1-exp(-dt*9))
  const predicted=abs(delta(q.a-q.dir)+q.yaw*.17)

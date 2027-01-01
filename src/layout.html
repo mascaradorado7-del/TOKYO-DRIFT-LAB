@@ -163,10 +163,13 @@ p{font-size:13px;font-weight:500;line-height:1.45;color:#f0f4ff;margin:7px 0;tex
  .mobile #tipstrip{display:none}
  .mobile #map,.mobile #speed{bottom:calc(clamp(53px,13vh,88px) + 6%)}
 }
+#destination{font:800 11px Arial;letter-spacing:1.7px;color:var(--lime);min-height:28px;border-color:#e4ff5355;background:#091429bd}
+#destination:hover{border-color:var(--lime)}
+@media(max-height:430px){#destination{min-height:22px;font-size:9px;padding:1px 6px}}
 </style>
 <canvas id="world"></canvas><canvas id="overlay"></canvas>
 <div id="garage"><section>
-<small>ILHA AURORA　 /　 BRASIL</small>
+<button id="destination" title="Trocar mapa">VALE DAS NEVES ⇄</button>
 <div class="logo">SERRA <i>III</i></div>
 <p id="titleInfo">Estradas à beira-mar e curvas na montanha.</p>
 <div class="row" id="cars"><button><b>GT</b><span>Potência</span></button><button><b>RS</b><span>Aderência</span></button><button><b>DX</b><span>Drift</span></button></div>
@@ -189,7 +192,7 @@ p{font-size:13px;font-weight:500;line-height:1.45;color:#f0f4ff;margin:7px 0;tex
 <div id="island" hidden>
  <button id="closeMap">FECHAR ×</button>
  <div id="mapWrap">
-  <canvas id="islandMap" width="1080" height="930" aria-label="Mapa das provas da ilha"></canvas>
+  <canvas id="islandMap" width="1080" height="930" aria-label="Mapa das provas"></canvas>
   <div class="legend"><span>▲ VOCÊ</span><span>● DRIFT</span><span>◆ CRISTAIS</span></div>
  </div>
  <div id="desk">
@@ -200,4 +203,4 @@ p{font-size:13px;font-weight:500;line-height:1.45;color:#f0f4ff;margin:7px 0;tex
   <div class="row"><button id="navigate">MARCAR ROTA</button><button class="primary" id="instant">INICIAR ↗</button></div>
  </div>
 </div>
-<div id="debug" hidden></div><div id="load">SERRA III　 /　 Preparando a ilha…</div>
+<div id="debug" hidden></div><div id="load">SERRA III　 /　 Preparando a região…</div>

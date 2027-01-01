@@ -16,11 +16,15 @@ function drawMap(m,big){
  }
  m.beginPath()
  for(let j=0;j<=150;j++){
-  let a=TAU*j/150,r=408
-  for(let test of [64,32,16,8,4,2,1])r+=terrain(r*cos(a),r*sin(a))>0?test:-test
+  let a=TAU*j/150,r=alpine?890:408
+  if(!alpine)for(let test of [64,32,16,8,4,2,1])r+=terrain(r*cos(a),r*sin(a))>0?test:-test
   m.lineTo(mx(r*cos(a)),my(r*sin(a)))
  }
  m.closePath();m.fillStyle=big?'#234860':'#24405a';m.strokeStyle='#3f778b';m.lineWidth=1;m.fill();m.stroke()
+ if(alpine)for(let [x,z,w,h] of lakes){
+  m.beginPath();m.ellipse(mx(x),my(z),w*mapScale,h*mapScale,0,0,TAU)
+  m.fillStyle='#367f99';m.fill()
+ }
  for(let j=0;j<lines.length;j++){
   let line=lines[j]
   path(line,'#0a1a34',big?6:8)
@@ -28,7 +32,7 @@ function drawMap(m,big){
  }
  if(big){
   m.textAlign='center';m.fillStyle='#93bed1';m.font='bold 6px Arial'
-  for(let [x,z,t] of [[-166,-146,'ALTO DA SERRA'],[169,139,'FAROL LESTE'],[-199,151,'VILA AURORA'],[133,-125,'VENTANIA'],[0,382,'COSTA SUL']])m.fillText(t,mx(x),my(z))
+  for(let [x,z,t] of alpine?[[208,466,'LAGO DE VIDRO'],[-406,-310,'LAGO NORTE'],[-393,301,'PICO BRANCO'],[411,-256,'SERRA AZUL']]:[[-166,-146,'ALTO DA SERRA'],[169,139,'FAROL LESTE'],[-199,151,'VILA AURORA'],[133,-125,'VENTANIA'],[0,382,'COSTA SUL']])m.fillText(t,mx(x),my(z))
  }
  const e=big?festivals[selected]:current
  if(e){

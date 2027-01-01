@@ -17,6 +17,15 @@ for(let id of Object.keys(configs)){
  })
 }
 const format=t=>{let m=round(t*100);return floor(m/6000)+':'+String(floor(m/100)%60).padStart(2,'0')+'.'+String(m%100).padStart(2,'0')}
+$('destination').textContent=region+'  ⇄'
+$('destination').onclick=()=>{
+ try{localStorage.setItem('aurora.region',alpine?'coast':'alpine');location.replace(location.pathname+(liteMode?'?lite':'?3d'))}
+ catch{location.replace(location.pathname+(liteMode?'?lite':'?3d')+(alpine?'&coast':'&alpine'))}
+}
+if(alpine){
+ $('modes').firstChild.textContent='VALE LIVRE'
+ document.querySelector('#dialog small').textContent=region+'  /  SERRA III'
+}
 function garage(){
  clearHistory();current=null;free=true;openReturn=null;nearbyEvent=null
  clearEffects();mode='garage';clearKeys();lighting();refreshPaint();finishTint.value=max(0,paint-5)
@@ -24,12 +33,12 @@ function garage(){
  for(let [id,f] of Object.entries(configs))Array.from($(id).children).forEach((b,i)=>b.classList.toggle('sel',i===f()))
  for(let h of heroes)h.root.visible=false
  hero=heroes[model];hero.paintMat.color.set(paints[paint]);hero.root.visible=true
- p={...at(34),road:true,v:0,steer:0};setPose(hero,p,0,true)
+ p={...at(alpine?351:34),road:true,v:0,steer:0};setPose(hero,p,0,true)
  bots.forEach(b=>b.mesh.root.visible=false);targets.forEach(o=>o.o.visible=false)
  gps(-1);assignGates()
  if(touch)document.querySelector('.hint').textContent='Arraste para olhar ao redor. Toque no mapa para escolher uma prova.'
- detail('info',['6 provas  /  7 cristais  /  direção livre', '5 rivais  /  '+(L/1000).toFixed(2).replace('.',',')+' km  /  14 portais','Maré alta  /  445 m  /  meta de 180 pontos'][choice])
- detail('enter',['ENTRAR NA ILHA','LARGAR','INICIAR DRIFT'][choice])
+ detail('info',['6 provas  /  7 cristais  /  direção livre', '5 rivais  /  '+(L/1000).toFixed(2).replace('.',',')+' km  /  14 portais',festivals[1].name+'  /  '+festivals[1].len+' m  /  meta de 180 pontos'][choice])
+ detail('enter',[alpine?'ENTRAR NO VALE':'ENTRAR NA ILHA','LARGAR','INICIAR DRIFT'][choice])
  detail('titleInfo','Festival Aurora GT   •   '+totalStars()+' / 18 estrelas')
  ui();sound()
 }
@@ -37,6 +46,7 @@ function ui(){
  const garage=mode==='garage',active=mode==='drive'
  if(!liteMode&&garage!==wasGarage){wasGarage=garage;resize()}
  if(padScreen!==mode){padSlot=garage?4:0;padScreen=mode}
+ $('destination').hidden=!garage;
  $('measure').hidden=!garage;$('quality').hidden=!garage||liteMode
  $('turntable').hidden=liteMode
  $('renderMode').hidden=!garage;$('garage').hidden=!garage;$('hud').hidden=garage||mode==='map'
@@ -56,6 +66,7 @@ function launch(){
  else prepareRace(festivals[choice===1?0:1])
 }
 function start(worldPos=null,back=false){
+ postReady=false
  clearHistory();audio();clearKeys();mode='drive'
  if(!current)free=true
  time=score=streak=driftClock=checkpointTime=tipTimer=resetBlock=0
@@ -69,7 +80,9 @@ function start(worldPos=null,back=false){
   b.mesh.root.visible=runners()
   if(!runners())continue
   b.s=1+b.id*7.8;b.v=0;b.lane=(b.id%2===0?-1:1)*(2.15+(b.id%3)*.43);b.target=b.lane
-  b.done=false;placeBot(b,0);setPose(b.mesh,b,0)
+  b.done=false;placeBot(b)
+  initDynamics(b);b.dir=b.a;b.yaw=b.steer=b.drift=0;b.braking=false;b.aim=b.lane
+  setPose(b.mesh,b,0)
  }
  collected=0
  for(let [i,o] of targets.entries()){
@@ -77,14 +90,14 @@ function start(worldPos=null,back=false){
  }
  gps(free&&!back?1:-1)
  assignGates()
- if(free){invite();if(!back)flash('ILHA AURORA',1.6)}
+ if(free){invite();if(!back)flash(region,1.6)}
  setPose(hero,p,0,true);snapCam();clearEffects();ui()
 }
 function pause(){
  if(mode==='map'){closeMap();return}
  if(mode==='drive'){
  mode='pause';dragX=null;clearKeys();detail('headline','Pausa')
- let text=free?'Explore a ilha. Toque em Mapa para escolher sua prova.':eventPoints()?'Faça drift entre os portais. Sustente a derrapagem para multiplicar seus pontos.':'Cruze os portais na ordem do mapa e ultrapasse os cinco rivais.'
+ let text=free?'Explore a região. Toque em Mapa para escolher sua prova.':eventPoints()?'Faça drift entre os portais. Sustente a derrapagem para multiplicar seus pontos.':'Cruze os portais na ordem do mapa e ultrapasse os cinco rivais.'
  detail('result',text+'\n'+format(time)+'  /  '+(free?collected+' de 7 cristais':eventPoints()?floor(score+streak)+' pts':rank+'º lugar'))
  ui();sound()
  }else if(mode==='pause'){mode='drive';ui();audio()}
@@ -100,6 +113,7 @@ function finish(){
  ui();sound()
 }
 function respawn(penalty=true){
+ postReady=false
  if(mode!=='drive'||countdown>0||resetBlock>0||rewinding)return
  const a=free?near(p.x,p.z,null,true):null
  let progress=free?0:clamp(p.progress,(next-1)*stage()-8,next*stage()-14)
@@ -184,14 +198,15 @@ onkeydown=e=>{
 onkeyup=e=>keys[code(e)]=false
 onblur=()=>{clearKeys();if(mode==='drive')pause()}
 document.onvisibilitychange=()=>{if(document.hidden)onblur()}
-function placeBot(b,dt){
+function placeBot(b){
  let progress=b.s;Object.assign(b,course(b.s,b.lane));b.s=progress;b.road=true
 }
 function botsStep(dt){
  for(let b of bots){
+ if(b.done)continue
  let ahead=course(b.s+14),far=course(b.s+46),curve=abs(delta(far.a-ahead.a))/32
  let limit=min(27+b.id*.94,sqrt(7.6/max(.001,curve)))+sin(b.s*.024+b.id)*1.6
- if(b.done)limit=32
+
  let follower=false
  function avoid(gap,lane,speed){
   if(gap<0||gap>22||abs(lane-b.lane)>2.45)return
@@ -204,11 +219,27 @@ function botsStep(dt){
  }
  for(let o of bots)if(o!==b)avoid(o.s-b.s,o.lane,o.v)
  if(p.edge&&p.edge.d<7)avoid(p.progress-b.s,p.edge.off,p.v)
- b.lane+=clamp(b.target-b.lane,-dt*3.65,dt*3.65)
- b.braking=limit<b.v-2
- b.v+=clamp(limit-b.v,-dt*12,dt*(3.8+b.id*.24));b.s+=b.v*dt
- if(b.s>=current.len)b.done=true
- placeBot(b,dt)
+ // Pure pursuit produces a steering input. The same tire forces as the
+ // player's determine actual position, slip, wheel speed and yaw.
+ b.aim+=clamp(b.target-b.aim,-dt*2.7,dt*2.7)
+ const look=clamp(b.v*.55,6,19),target=course(b.s+look,b.aim)
+ const heading=atan2(target.x-b.x,b.z-target.z)
+ const desired=2*sin(delta(heading-b.dir))/look
+ const rack=clamp(desired*wheelbase+1.18*delta(b.dir-b.a)+.24*(b.v*desired-b.yaw),-.5,.5)
+ const gas=clamp((limit-b.v)*.45+.13,0,.39+.036*b.id)
+ const brake=clamp((b.v-limit)*.22,0,.85)
+ integrateCar(b,chassis[b.mesh.type],dt,{hand:false,turn:rack,pilot:{rack,gas,brake,enabled:true}})
+ const edge=near(b.x,b.z,current.tr)
+ if(edge.d<17){
+  let s=edge.s-current.begin
+  if(current.tr.loop)s+=L*round((b.s-s)/L)
+  b.s=s;b.lane=edge.off;b.road=edge.d<(current.tr===main?7.35:5.85)
+  if(b.s>=current.len-.1)b.done=true
+ }else{
+  // Recovery only when the guide road has been lost completely.
+  b.lane=b.aim=b.target=0;b.v=b.yaw=b.drift=b.steer=0
+  placeBot(b);initDynamics(b);b.dir=b.a
+ }
  }
 }
 function contact(o,r,restitution){
@@ -243,7 +274,7 @@ function tick(dt){
  const guide=(!free&&mainEdge.d<12)?mainEdge:edge
  integrateCar(p,chassis[model],dt,{guide,limit,gas,brake,turn,hand})
  for(let o of nearby(solids,p.x,p.z))contact(o,o.r+1.14,.7)
- if(terrain(p.x,p.z)<.45){respawn();return}
+ if(terrain(p.x,p.z)<.45||(alpine&&hypot(p.x/940,p.z/802)>1.18)){respawn();return}
  if(free){
   collect();invite();scoreDrift(dt,dirt)
  }else{
@@ -256,6 +287,7 @@ function tick(dt){
   if(runners()){
    botsStep(dt)
   for(let b of bots){
+   if(b.done)continue
    let dx=p.x-b.x,dz=p.z-b.z
    if(abs(dx)+abs(dz)>7)continue
    let along=dx*sin(b.a)-dz*cos(b.a),across=dx*cos(b.a)+dz*sin(b.a)
@@ -368,7 +400,7 @@ function effects(dt){
   smokeG.attributes.position.needsUpdate=true;smokeG.attributes.life.needsUpdate=true
  }
 }
-let camAngle=0,camHeight=0,camRange=0,orbit=0,studio=0,dragX=null
+let camAngle=0,camHeight=0,camRange=0,orbit=0,studio=alpine?1.75:0,dragX=null
 function snapCam(){camAngle=p.a;camHeight=hero.root.position.y+3;camRange=7.8;orbit=0}
 $('world').onpointerdown=e=>{if(mode==='drive'||mode==='garage'){dragX=e.clientX;$('world').setPointerCapture(e.pointerId)}}
 $('world').onpointermove=e=>{if(dragX!==null){const shift=(e.clientX-dragX)*5/W;if(mode==='garage')studio+=shift;else orbit+=shift;dragX=e.clientX}}
@@ -406,7 +438,7 @@ function follow(dt){
  }
  camera.updateProjectionMatrix();sky.position.copy(camera.position)
 }
-const mini=$('map').getContext('2d'),mx=x=>180+x*.38,my=z=>155+z*.38
+const mini=$('map').getContext('2d'),mx=x=>180+x*mapScale,my=z=>155+z*mapScale
 function minimap(){drawMap(mini,false)}
 function display(){
  let c=overlay;c.clearRect(0,0,W,H)
@@ -442,7 +474,7 @@ function display(){
  let driftMode=!free&&eventPoints()
  detail('category',free?'CRISTAIS':driftMode?'DRIFT':'POSIÇÃO')
  detail('pos',free?collected+' / 7':driftMode?floor(score+streak)+' pts':rank+'º / 6')
- detail('where',free?'ILHA LIVRE':driftMode?medals(current.goals.filter(v=>score+streak>=v).length):kinds[current.type])
+ detail('where',free?(alpine?'VALE LIVRE':'ILHA LIVRE'):driftMode?medals(current.goals.filter(v=>score+streak>=v).length):kinds[current.type])
  detail('clock',format(time))
  detail('vel',String(round(abs(p.v)*3.6)).padStart(3,'0'));detail('gear',p.gear<0?'R':specs[model].name+'   /   '+p.gear+'ª')
  $('rpm').firstChild.style.width=p.rpm*100+'%';$('nitro').firstChild.style.width=p.nitro*100+'%'
@@ -457,7 +489,7 @@ function display(){
  detail('drift',streak>1?round(abs(p.slip||0)*180/PI)+'°  /  '+floor(score+streak)+' PTS':driftMode?'META  '+(current.goals.find(n=>score<n)||'★★★'):score>1?'DRIFT • '+floor(score):'')
  $('join').hidden=!(free&&mode==='drive'&&nearbyEvent)
  if(!$('join').hidden){detail('join',(touch?'':'E  •  ')+nearbyEvent.name.toUpperCase()+'  ↗');$('join').style.background=nearbyEvent.tone}
- detail('banner',msg);detail('sub',countdown>0?eventPoints()?(touch?'VIRE E TOQUE EM DRIFT':'VIRE E TOQUE EM ESPAÇO'):current.name.toUpperCase()+'  /  ACELERE':free&&nearbyEvent?'':target?prefix+'　'+round(gap)+' m':'ILHA LIVRE')
+ detail('banner',msg);detail('sub',countdown>0?eventPoints()?(touch?'VIRE E TOQUE EM DRIFT':'VIRE E TOQUE EM ESPAÇO'):current.name.toUpperCase()+'  /  ACELERE':free&&nearbyEvent?'':target?prefix+'　'+round(gap)+' m':(alpine?'VALE LIVRE':'ILHA LIVRE'))
  minimap()
 }
 function frame(dt){
@@ -466,7 +498,7 @@ function frame(dt){
   if(rewinding)spool(dt)
   else for(let i=0;i<n&&mode==='drive';i++)tick(dt/n)
   const direction=rewinding?-2.65:1
-  setPose(hero,p,dt*direction,true);if(!rewinding)effects(dt);if(runners())for(let b of bots){b.mesh.root.visible=hypot(p.x-b.x,p.z-b.z)<min(295,renderPlan().range*.62);if(b.mesh.root.visible)setPose(b.mesh,b,dt*direction)}
+  setPose(hero,p,dt*direction,true);if(!rewinding)effects(dt);if(runners())for(let b of bots){b.mesh.root.visible=!b.done&&hypot(p.x-b.x,p.z-b.z)<min(295,renderPlan().range*.62);if(b.mesh.root.visible)setPose(b.mesh,b,dt*direction)}
  }else if(mode==='garage')elapsed+=dt
  if(mode==='drive'||mode==='garage'){
  balloons.forEach(({balloon,y},j)=>{balloon.visible=balloon.position.distanceToSquared(camera.position)<(renderPlan().range+125)**2;balloon.position.y=y+sin(elapsed*.36+j)*2.36;balloon.rotation.y=elapsed*.043})
@@ -481,7 +513,7 @@ function frame(dt){
  if(free&&mode!=='garage')for(let t of targets){t.o.visible=!t.found&&t.o.position.distanceToSquared(camera.position)<295**2;t.o.rotation.y=elapsed*1.4;t.o.position.y=t.p.y+2.3+sin(elapsed*2)*.29}
  skyU.time.value=elapsed
  }
- head.value.set(p.x,p.z,sin(p.a),-cos(p.a));follow(dt);streamGeometry();carLights();display();arrows();sound();renderer.render(world,camera)
+ head.value.set(p.x,p.z,sin(p.a),-cos(p.a));follow(dt);streamGeometry();carLights();display();arrows();sound();renderScene(dt)
 }
 let wasGarage=true
 let last=performance.now(),avg=16,samples=0,reportAt=0
@@ -500,23 +532,29 @@ $('measure').onclick=()=>{
  try{localStorage.setItem('aurora.stats',+showStats)}catch{}
 }
 controlsGraphics()
+function sampleFrame(raw){
+ // Keep long render frames in the average. Cap individual spikes so a single
+ // tab switch or shader compile cannot dominate subsequent measurements.
+ if(raw<=0)return
+ avg=.94*avg+.06*min(raw,2000)
+ if(++samples<(avg>75?12:80))return
+ const prev=quality
+ if(avg>75)quality=max(.48,quality*.68)
+ else if(avg>34)quality=max(.48,quality*.8)
+ else if(avg<21)quality=min(1,quality*1.12)
+ if(quality!==prev)resize()
+ samples=0
+}
 function loop(now){
  let raw=now-last;last=now
  if(!document.hidden){
   readPad()
-  if(raw>0&&raw<650)avg=.94*avg+.06*raw
-  if(++samples>80){
-   const prev=quality
-   if(avg>34)quality=max(.48,quality*.8)
-   else if(avg<21)quality=min(1,quality*1.12)
-   if(quality!==prev)resize()
-   samples=0
-  }
+  sampleFrame(raw)
   frame(clamp(raw*.001,.001,.125))
   if(showStats&&now-reportAt>360){
    reportAt=now
    const r=liteMode?null:renderer.info.render
-   detail('debug',round(1000/avg)+' FPS  '+(r?r.calls+' draws  '+round(r.triangles/1000)+'k tri  ':'2D  ')+$('world').width+'×'+$('world').height)
+   detail('debug',round(1000/avg)+' FPS  '+(r?r.calls+' draws  '+renderer.info.render.visible+' obj  '+round(r.triangles/1000)+'k tri  ':'2D  ')+$('world').width+'×'+$('world').height)
   }
  }
  requestAnimationFrame(loop)

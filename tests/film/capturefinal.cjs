@@ -10,10 +10,10 @@ await page.waitForFunction(()=>document.getElementById('load').hidden,null,{poll
 await page.evaluate('window.requestAnimationFrame=()=>0;muted=true;resize();garage();frame(0)')
 await page.waitForTimeout(700)
 const steps=fs.readFileSync('movie-steps','utf8')
-for(let i=0;i<288;i++){
+for(let i=0;i<384;i++){
  let info=await page.evaluate(`(()=>{let n=${i}
  ${steps}
- frame(1/24);return [mode,round(p.v*3.6),round(p.slip*57),floor(streak+score)]})()`)
+ frame(1/24);return [mode,round(p.v*3.6),round((p.slip||0)*57),floor(streak+score)]})()`)
  const buf=await page.screenshot({type:'jpeg',quality:95,timeout:30000})
  fs.writeFileSync('finalmovie/'+String(i).padStart(3,'0')+'.jpg',buf)
  if(i%24===0)console.log(i,new Date().toISOString(),...info)

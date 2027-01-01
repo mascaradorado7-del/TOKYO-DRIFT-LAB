@@ -1,0 +1,13 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate SHA-256 digest: 7c42dc435f77f66ec1f0753c02c9d049ca7bcd964feb68839f5caf8c3596aebe
+Signer #1 certificate SHA-256 digest: 7c42dc435f77f66ec1f0753c02c9d049ca7bcd964feb68839f5caf8c3596aebe
+package: name='br.ilhaaurora.serra3' versionCode='5' versionName='3.4.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+2fedf578b709058a795765d796c690c78ea1a7d3ad7a64d8c3791cd00cdc9834  dist/Aurora.html
+eb6c8320cfe61384d7a9accc2b78bdd7b7e4e539deb7d77afd5f6314141dd2bc  dist/Aurora.apk

@@ -8,8 +8,8 @@ function makeLite(canvas){
   coast=new Path2D()
   for(let i=0;i<=480;i++){
    const a=TAU*i/480
-   let r=410
-   for(let step=64;step>.08;step/=2)r+=terrain(r*cos(a),r*sin(a))>.45?step:-step
+   let r=alpine?1100:410
+   if(!alpine)for(let step=64;step>.08;step/=2)r+=terrain(r*cos(a),r*sin(a))>.45?step:-step
    coast.lineTo(r*cos(a),r*sin(a))
   }
   coast.closePath()
@@ -61,6 +61,7 @@ function makeLite(canvas){
   line(coast,8,night?'#284a68':'#66dfdf')
   g.fillStyle=night?'#1c3c42':'#7fbc72';g.fill(coast)
   line(coast,3,night?'#575270':'#f8c688')
+  if(alpine)for(let [x,z,w,h] of lakes){g.beginPath();g.ellipse(x,z,w,h,0,0,TAU);g.fillStyle='#317b9f';g.fill()}
   lanes.forEach((l,i)=>line(l,i?12.7:15.7,night?'#b06e89':'#fff6d7'))
   lanes.forEach((l,i)=>line(l,i?11.7:14.7,night?'#242437':'#45475c'))
   g.setLineDash([5,6]);for(let l of lanes)line(l,.16,'#ffdd7e');g.setLineDash([])
@@ -92,7 +93,7 @@ function makeLite(canvas){
     box(-8,-.26,16,.52,e.tone);for(let s of [-8,8])disc(s,0,.95,e.tone)
     g.restore()
    }
-   if(runners())for(let b of bots)if(nearby(b))car(b,b.mesh.paintMat.color,(b.id+1)%3)
+   if(runners())for(let b of bots)if(!b.done&&nearby(b))car(b,b.mesh.paintMat.color,(b.id+1)%3)
    for(let j=0;j<smokeN;j++)if(smokeLife[j]>0)disc(smokeData[3*j],smokeData[3*j+2],.82,'#e1ebff57')
   }
   car(p,paints[paint],model)

@@ -24,6 +24,7 @@ const finishTint={value:0}
 // Surface normals are transferred to world space for a view-dependent clearcoat.
 const metalVertex=`
  attribute vec2 part;
+ varying vec2 gtUV;
  uniform vec4 pose;
  uniform vec2 attitude,rack;
  uniform vec4 wheels;
@@ -33,7 +34,7 @@ const metalVertex=`
  mat2 turn(float u){float c=cos(u),s=sin(u);return mat2(c,s,-s,c);}
  void main(){
   vec3 v=position,n=normal;
-  matId=part.x;
+  gtUV=uv;matId=part.x;
   local=v;
   if(part.y>.5){
    vec3 hub=vec3(sign(v.x)*(.903+wheelOffset+step(0.,v.z)*.017),.367,sign(v.z)*1.38);
@@ -68,14 +69,14 @@ const metalFragment=sharedGL+brdfGL+`
  vec3 incident(vec3 r,float roughness){
   float u=atan(r.z,r.x);
   vec2 uv=vec2(.5+u*.15915494,asin(clamp(r.y,0.,1.))*.63661977);
-  vec3 skyColor=texture2D(vault,uv,roughness*roughness*7.).rgb;
+  vec3 skyColor=envLight(uv,roughness*roughness*7.);
   float theta=u*43.+(W.x+W.z)*.15;
   float skyline=.055+(.034*sin(theta)+.021*sin(theta*2.8)+.016*sin(theta*5.))*(1.-roughness);
   float width=.013+.33*sq(roughness);
   float mask=smoothstep(skyline-width,skyline+width,r.y);
   vec3 below=mix(vec3(.054,.058,.066),vec3(.008,.014,.025),smoothstep(-.32,.01,r.y));
   float strip=exp(-abs(r.y-.105)*(19.-11.*roughness))*(.45+.4*sin(theta*.46));
-  vec3 day=mix(below,skyColor*skyColor*1.65,mask)+strip*vec3(.59,.45,.31);
+  vec3 day=mix(below,skyColor,mask)+strip*vec3(.59,.45,.31);
   vec3 nightSky=day*vec3(.066,.138,.31)+vec3(1.,.58,.23)*strip*strip;
   return mix(day,nightSky,dark);
  }
@@ -101,10 +102,17 @@ const metalFragment=sharedGL+brdfGL+`
   }
   return displayRGB((ambient+direct)*ao);
  }
+ #ifdef IMPORT_GT
+ ${gtSurface}
+ #endif
  void main(){
   vec3 eye=cameraPosition-W;float range=length(eye);eye/=range;
   vec3 n=normalize(nrm+vec3(0.,1.e-7,0.));
   if(dot(n,eye)<0.)n=-n;
+  #ifdef IMPORT_GT
+   gl_FragColor=vec4(haze(gtFinish(n,eye),-eye,range),1.);
+   return;
+  #endif
   float occ=.52+.48*smoothstep(.06,.84,local.y);
   int kind=int(matId+.5);
   vec3 c;
@@ -204,11 +212,13 @@ function buildCar(type,color,hero=false){
  world.add(root)
  const uniforms={...skyU,wheels:{value:new T.Vector4()},rack:{value:new T.Vector2()},pose:{value:new T.Vector4()},attitude:{value:new T.Vector2()},
    pigment:{value:paintMat.color},special:hero?finishTint:{value:0},wheelOffset:{value:type===1?.015:0}}
- const mat=new T.ShaderMaterial({uniforms,vertexShader:metalVertex,fragmentShader:metalFragment,side:T.DoubleSide})
+ const imported=type===0
+ if(imported)Object.assign(uniforms,sharedGTMaps)
+ const mat=new T.ShaderMaterial({defines:imported?{IMPORT_GT:1}:{},uniforms,vertexShader:metalVertex,fragmentShader:metalFragment,side:T.DoubleSide})
  const body=add(new T.BufferGeometry(),mat,0,0,0,root)
  const plateMesh=add(tagMesh,numberMat,0,.524,2.319,root)
  const sh=add(shadePlane,blob,0,.041,0,root);sh.rotation.x=-PI/2
- return {root,body,uniforms,type,paintMat,plateMesh,sh,level:-1}
+ return {root,body,imported,uniforms,type,paintMat,plateMesh,sh,level:-1}
 }
 const carBands=[{near:0,far:53},{near:28,far:65},{near:34,far:85}]
 function vehicleLOD(range,previous){
@@ -225,15 +235,15 @@ function setPose(car,p,dt,hero=false){
  root.position.set(x,h+(p.road?.172:.04),z);root.rotation.set(pitch,-a,roll,'YXZ')
  if(liteMode)return
  const range=root.position.distanceTo(camera.position)
- const lod=hero?(mode==='garage'?0:level?1:2):vehicleLOD(range,car.level)
+ const lod=hero?(mode==='garage'?(car.imported&&!level?1:0):level?1:2):vehicleLOD(range,car.level)
  if(lod!==car.level){
-  body.geometry=sculpt(type,lod);car.level=lod
-  car.plateMesh.visible=lod<=2
+  body.geometry=car.imported?gtGeometry(lod):sculpt(type,lod);car.level=lod
+  car.plateMesh.visible=!car.imported&&lod<=2
  }
  car.sh.visible=lod<=2||lod===3&&level>0
  let spin=uniforms.pose.value.x-v*dt/hzWheel
  uniforms.pose.value.set(delta(spin),hero?p.rack||0:0,p.braking?1:0,p.boost?1:0)
- const w=hero&&p.wheels
+ const w=p.wheels
  if(w){
   uniforms.wheels.value.set(w[0].spin,w[1].spin,w[2].spin,w[3].spin)
   uniforms.rack.value.set(w[0].steer,w[1].steer)
@@ -249,5 +259,6 @@ function setPose(car,p,dt,hero=false){
 }
 const hzWheel=.367
 if(!liteMode)for(let a of arches)pack(a.o,[a.bar])
+const sharedGTMaps=liteMode?null:gtMaps()
 const heroes=specs.map((s,i)=>buildCar(i,paints[i],true))
 const bots=[0xffcb39,0x41c6fa,0xffffff,0x914bff,0xed2869].map((c,i)=>({mesh:buildCar((i+1)%3,c),id:i}))

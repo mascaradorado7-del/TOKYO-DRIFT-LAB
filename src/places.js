@@ -4,6 +4,7 @@ for(let i=0;i<74*7;i++)rand()
 if(!liteMode)mountains()
 const stem=palmStem(),bark=mat(0xffffff,{vertexColors:true})
 function palm(x,z,f=1){
+ if(alpine)return cherry(x,z,f)
  let y=terrain(x,z),h=f*rand(5,8),lean=rand(-.14,.14)
  obstacle(x,z,.28);shade(x,z,h,.48,"palm")
  inst(stem,0x735040,x,y+h/2-.12,z,.144*f,h+.4,.144*f,0,0,lean,bark)
@@ -22,9 +23,12 @@ function tower(x,z,w,h,d){
  let y=terrain(x,z)-1
  obstacle(x,z,hypot(w,d)*.5,w*.5,d*.5);shade(x,z,h,w)
  let c=pick([0x7087a0,0xeca479,0x516e8d,0x998b94,0xe8c8a5,0x9087a8])
+ if(h>22)blockers.push({x,z,w:w*.5,d:d*.5,bottom:y-3,top:y+h-1})
  if(!liteMode)placement(towers,x,y+h*.5-2,z,w,h+4,d,0,0,0,c)
- block(0xfbe2c8,x,y+h,z,w+1,.64,d+1)
- block(0x57708a,x,y+h+.9,z,w*.46,2,d*.5)
+ if(!liteMode){
+  placement(roofParts,x,y+h,z,w+1,.64,d+1,0,0,0,0xfbe2c8)
+  placement(roofParts,x,y+h+.9,z,w*.46,2,d*.5,0,0,0,0x57708a)
+ }
  for(let j=3;j<h-1;j+=3.7){
  // Preserve the draw sequence of the v3.1 city layout.
  rand()
@@ -36,11 +40,11 @@ function tower(x,z,w,h,d){
 }
 for(let i=0;i<11;i++)for(let j=0;j<8;j++){
  let x=-364+i*23,z=-113+j*23
- if(near(x,z).d>21&&terrain(x,z)>4&&rand()<.85)tower(x,z,rand(11,18),rand(13,74),rand(11,18))
+ if((!alpine||z>15)&&near(x,z).d>21&&terrain(x,z)>4&&rand()<.85)tower(x,z,rand(11,18),rand(13,74),rand(11,18))
 }
 for(let j=0;j<72;j++){
  let x=rand(114,337),z=rand(-211,7)
- if(near(x,z).d>19&&terrain(x,z)>4&&!nearby(solids,x,z).some(o=>hypot(o.x-x,o.z-z)<19))tower(x,z,rand(8,16),rand(6,14),rand(9,15))
+ if((!alpine||terrain(x,z)<36)&&near(x,z).d>19&&terrain(x,z)>4&&!nearby(solids,x,z).some(o=>hypot(o.x-x,o.z-z)<19))tower(x,z,rand(8,16),rand(6,14),rand(9,15))
 }
 const pebble=new T.IcosahedronGeometry(1,1)
 if(!liteMode){
@@ -51,12 +55,12 @@ if(!liteMode){
  }
  pebble.computeVertexNormals()
 }
-for(let j=0;j<1250;j++){
- let x=rand(-440,440),z=rand(-386,386),y=terrain(x,z)
+for(let j=0;j<(alpine?4000:1250);j++){
+ let x=rand(-440,440)*(alpine?2:1),z=rand(-386,386)*(alpine?2:1),y=terrain(x,z)
  if(y<.86||near(x,z).d<13||nearby(solids,x,z).some(o=>hypot(o.x-x,o.z-z)<o.r+3))continue
  if(y<3.2){inst(pebble,0xc38469,x,y-.5,z,rand(1,4),rand(1,3),rand(1,3),rand());obstacle(x,z,1.4)}
- else if(y>10||z< -150)pine(x,z)
- else if(rand()<.29)palm(x,z,rand(.7,1.6))
+ else if(alpine?y<83&&rand()<.88:y>10||z< -150)pine(x,z)
+ else if(y<42&&rand()<.29)palm(x,z,rand(.7,1.6))
  else if(!liteMode)placement(bushes,x,y-.34,z,4,2.4,4,sample(0,PI))
 }
 for(let s=0;s<L;s+=22){
@@ -75,8 +79,16 @@ for(let j=0;j<sailP.count;j++){
 }
 cloth.computeVertexNormals()
 const sailCloth=mat(0xffffff,{side:T.DoubleSide})
+if(alpine){
+ for(let t of tracks)for(let s=4;s<t.len;s+=17){
+  const p=at(s,rand(11,15)*(rand()<.5?-1:1),t)
+  if(p.y<47&&sin(s*.014)>-.41)cherry(p.x,p.z,rand(.74,1.31))
+ }
+ drawOrchard()
+}
 for(let j=0;j<46;j++){
  let a=rand(0,TAU),x=520*cos(a),z=475*sin(a),r=rand(.65,1.66)
+ if(alpine){x=208+rand(-96,96);z=466+rand(-60,60);if(j>6)continue}
  inst(hull,0x403343,x,.28,z,4.3*r,.85*r,1.6*r)
  block(0x534446,x,4*r,z,.1,9*r,.1)
  const sail=pick([0xfff0d2,0xfcb25e,0xff7851])
@@ -99,7 +111,7 @@ function lighthouse(x,z){
  inst(cyl,0xfff69a,x,y+29,z,2,3.6,2,0,0,0,bright)
  inst(cone,0xdb3746,x,y+32,z,3.8,3,3.8)
 }
-lighthouse(332,220);lighthouse(-163,-346);
+if(!alpine){lighthouse(332,220);lighthouse(-163,-346)}
 for(let j=0;j<8;j++){
  let x=-170+j*42,z=-218+28*cos(j),y=terrain(x,z)
  if(near(x,z).d<17)continue
@@ -138,7 +150,7 @@ if(!liteMode)for(let o of lamps){
 }
 atlas.value.needsUpdate=true
 flush()
-if(!liteMode){crown();grove();facades()}
+if(!liteMode){crown();grove();facades();scatter(cube,flat,roofParts,[136,214,306])}
 function canvasTex(w,h,fn){
  if(liteMode)return new T.Texture()
  let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h)
@@ -233,10 +245,10 @@ for(let i=0;i<6;i++){
  add(cyl,mat(0x452839),0,-1.36,0,balloon).scale.set(.15,.25,.15)
  add(cyl,unlit(0xffb654),0,-1.19,0,balloon).scale.set(.08,.17,.08)
  const [x,y,z,s]=[[258,52,402,10],[325,84,438,13],[79,46,528,8],[-281,72,328,10],[-405,63,-128,11],[320,67,-241,10]][i]
- balloon.scale.setScalar(s);balloon.position.set(x,y,z);balloons.push({balloon,y})
+ const lift=alpine?max(y,terrain(x,z)+65):y;balloon.scale.setScalar(s);balloon.position.set(x,lift,z);balloons.push({balloon,y:lift})
 }
 // Direction signs help distinguish streets from the circuit.
-const districts=['PRAIA DO SOL','FAROL LESTE','PORTO AZUL','VENTANIA','ALTO DA SERRA','VILA AURORA','ENSEADA']
+const districts=alpine?['LAGO DE VIDRO','PORTAL LESTE','SERRA AZUL','NORDESTE','LAGO NORTE','VILA DA NEVE','PICO BRANCO']:['PRAIA DO SOL','FAROL LESTE','PORTO AZUL','VENTANIA','ALTO DA SERRA','VILA AURORA','ENSEADA']
 function area(s){return districts[floor(wrap(s,L)/L*districts.length)]}
 for(let i=0;i<7;i++){
  let q=at(73+i*L/7,-10)
@@ -244,7 +256,7 @@ for(let i=0;i<7;i++){
  let tex=canvasTex(512,128,(g,w,h)=>{
  g.fillStyle='#113a4b';g.fillRect(0,0,w,h)
  g.strokeStyle='#f4f7df';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10)
- g.font='bold 25px Arial';g.fillStyle='#89fadd';g.fillText('ILHA AURORA  /  0'+(i+1),21,40)
+ g.font='bold 25px Arial';g.fillStyle='#89fadd';g.fillText(region+'  /  0'+(i+1),21,40)
  g.fillStyle='#ffffff';g.font='bold 46px Arial';g.fillText(districts[i],20,100,434)
  })
  let sign=add(cube,unlit(0xffffff,{map:tex}),q.x,q.y+3.45,q.z);sign.scale.set(5.68,1.42,.12);sign.rotation.y=-q.a+.21

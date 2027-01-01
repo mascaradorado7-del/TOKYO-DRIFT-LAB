@@ -13,7 +13,7 @@ function baked(id,sky=false){
  im.src=$(id).textContent
  return tex
 }
-const horizon=baked('horizon',true),surface=baked('surface')
+const horizon=baked(alpine?'sky-log':'horizon',true),surface=baked('surface')
 const skyU={vault:{value:horizon},noiseTex:{value:surface},dark:{value:0},time:{value:0},sunDir:{value:new V(.894,.096,.438).normalize()}}
 const sharedGL=`
  uniform float dark,time;
@@ -26,17 +26,23 @@ const sharedGL=`
    return mix(mix(vec3(.75,.75,.755),vec3(1.,.752,.49),warmth),vec3(.102,.136,.226)+vec3(.087,.093,.13)*warmth,dark);
  }
  vec3 haze(vec3 color,vec3 v,float dist){
-   return mix(color,hazeColor(v),1.-exp(-.0000061*dist*dist-.00058*dist));
+   ${alpine?`float air=1.-exp(-.0000024*dist*dist-.00038*dist);
+   vec3 mist=mix(hazeColor(v),vec3(.52,.67,.81),.4*(1.-dark));
+   return mix(color,mist,min(.79,air));`:`return mix(color,hazeColor(v),1.-exp(-.0000061*dist*dist-.00058*dist));`}
+ }
+ vec3 envLight(vec2 uv,float mip){
+   vec3 raw=texture2D(vault,uv,mip).rgb;
+   return ${alpine?'(exp2(raw*10.)-1.)*.0625':'raw*raw*1.65'};
  }
  vec3 clouds(vec3 d){
    vec2 uv=vec2(.5+atan(d.z,d.x)*.159154943,asin(clamp(d.y,0.,1.))*.63661977);
-   vec3 c=texture2D(vault,uv).rgb;
+   vec3 c=${alpine?'pow(envLight(uv,0.)*.78,vec3(.4545))':'texture2D(vault,uv).rgb'};
    vec3 n=vec3(.014,.029,.078)+vec3(.096,.154,.265)*c.b+.062*c.r;
    return mix(c,n,dark);
  }
 `
-const sky=add(new T.SphereGeometry(1630,30,14),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:skyU,
- vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+const sky=add(new T.SphereGeometry(alpine?1750:1630,30,14),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:skyU,
+ vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
  fragmentShader:sharedGL+`
  varying vec3 v;
  void main(){
@@ -53,9 +59,13 @@ const sky=add(new T.SphereGeometry(1630,30,14),new T.ShaderMaterial({side:T.Back
  c=mix(c,mix(vec3(1.,1.,.97),vec3(.87,.96,1.),dark),1.-smoothstep(.018,.0205,a));
  gl_FragColor=vec4(c,1.);}`}))
 sky.renderOrder=4
-const sea=add(new T.PlaneGeometry(3400,3400),new T.ShaderMaterial({uniforms:skyU,
+const lakeView={value:null},lakeMatrix={value:new T.Matrix4()},mirrorMix={value:0}
+const sea=add(new T.PlaneGeometry(3400,3400),new T.ShaderMaterial({uniforms:{...skyU,lakeView,lakeMatrix,mirrorMix},
  vertexShader:'varying vec3 v;void main(){vec4 w=modelMatrix*vec4(position,1.);v=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
  fragmentShader:sharedGL+`
+ uniform sampler2D lakeView;
+ uniform mat4 lakeMatrix;
+ uniform float mirrorMix;
  varying vec3 v;
  void main(){
  vec3 d=normalize(v-cameraPosition);float dist=length(v-cameraPosition);
@@ -71,6 +81,13 @@ const sea=add(new T.PlaneGeometry(3400,3400),new T.ShaderMaterial({uniforms:skyU
  vec3 deep=mix(vec3(.02,.286,.322),vec3(.018,.042,.077),dark);
  vec3 c=mix(deep,clouds(vec3(ref.x,abs(ref.y),ref.z))*vec3(.68,.85,.98),f);
  c+=mix(vec3(1.,.67,.35),vec3(.21,.32,.51),dark)*bright*(.72+1.35*b.r);
+ if(mirrorMix>.001){
+  vec4 q=lakeMatrix*vec4(v,1.);
+  vec2 st=q.xy/q.w*.5+.5+n.xz*.037;
+  vec2 edge=min(st,1.-st);
+  float mask=smoothstep(.0,.04,min(edge.x,edge.y))*mirrorMix;
+  c=mix(c,texture2D(lakeView,clamp(st,.001,.999)).rgb*vec3(.84,.97,1.),mask*(.25+f*.64));
+ }
  c+=w*mix(.09,.04,dark);
  gl_FragColor=vec4(mix(c,hazeColor(d),smoothstep(125.,1120.,dist)),1.);}`}),0,0,0)
 sea.rotation.x=-PI/2;sea.renderOrder=3

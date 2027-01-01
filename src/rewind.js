@@ -8,7 +8,7 @@ function clearHistory(){
 function recordHistory(){
  if(!current||rewindUsed||time<nextSample||mode!=='drive')return
  nextSample=time+1/historyHz-.00001
- const positions=runners()?bots.map(b=>[b.s,b.v,b.lane,b.target,b.done,b.braking]):[]
+ const positions=runners()?bots.map(({mesh,...b})=>[b.s,b.v,b.lane,{...b,wheels:b.wheels.map(w=>({...w}))}]):[]
  tape.push({car:{...p,wheels:p.wheels.map(w=>({...w}))},positions,time,rank,next,score,streak,driftClock,checkpointTime,resetBlock,combo,slideTime,segmentMax,lastSign,chain})
  if(tape.length>historyFrames)tape.shift()
 }
@@ -25,8 +25,7 @@ function spool(dt){
   ;({time,rank,next,score,streak,driftClock,checkpointTime,resetBlock,combo,slideTime,segmentMax,lastSign,chain}=q)
   q.positions.forEach((v,i)=>{
    const b=bots[i]
-   ;[b.s,b.v,b.lane,b.target,b.done,b.braking]=v
-   placeBot(b,0)
+   Object.assign(b,v[3])
   })
  }
  if(!tape.length){rewinding=false;flash('VAI!',.48)}

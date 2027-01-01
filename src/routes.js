@@ -1,8 +1,8 @@
 // Festival. A single physical island, with six events and suspended free-roam progress.
 const circuit=0,sprint=1,drifting=2, prColors=['#e4ff53','#63eaff','#ff69c8'], kinds=['CIRCUITO','SPRINT','DRIFT']
 const festivals=[
- ['Volta da ilha',circuit,main,0,L,14],
- ['Maré alta',drifting,main,106,445,5,[180,460,850]],
+ [alpine?'Volta dos lagos':'Volta da ilha',circuit,main,0,L,14],
+ [alpine?'Lago de vidro':'Maré alta',drifting,main,106,alpine?562:445,5,[180,460,850]],
  ['Dois vales',sprint,hills,38,hills.len-86,7],
  ['Linha do céu',drifting,ridge,68,ridge.len-129,7,[250,650,1150]],
  ['Serra Express',sprint,ridge,27,ridge.len-58,7],
@@ -13,11 +13,11 @@ festivals[3].begin=126;festivals[3].len=ridge.len-157;festivals[3].p=at(126,0,ri
 let selected=0,current=null,choice=0,navId=-1,nearbyEvent=null,openReturn=null,roadGuide=null
 let gameSave={records:{},stars:{},shards:0},canSave=true
 try{
- let state=JSON.parse(localStorage.getItem('aurora.festival.1')||'null')
+ let state=JSON.parse(localStorage.getItem(saveKey)||'null')
  if(state&&state.records&&state.stars&&Number.isInteger(state.shards))gameSave=state
 }catch{canSave=false}
 function storeGame(){
- try{localStorage.setItem('aurora.festival.1',JSON.stringify(gameSave))}catch{canSave=false}
+ try{localStorage.setItem(saveKey,JSON.stringify(gameSave))}catch{canSave=false}
 }
 const totalStars=()=>festivals.reduce((acc,e)=>acc+(gameSave.stars[e.id]||0),0)
 const medals=n=>'★'.repeat(n)+'☆'.repeat(3-n)
@@ -95,7 +95,7 @@ for(let [i,line] of lines.entries()){
  for(let j=1;j<line.length;j++)join(line[j-1],line[j])
  if(tracks[i].loop)join(line[0],line[line.length-1])
 }
-for(let [x,z,i,j] of [[-390,48,0,1],[384,50,0,1],[-69,-318,0,2],[139,333,0,2],[0,0,1,2]]){
+for(let [x,z,i,j] of alpine?[[-780,96,0,1],[758,76,0,1],[-136,-636,0,2],[0,680,0,2],[0,0,1,2]]:[[-390,48,0,1],[384,50,0,1],[-69,-318,0,2],[139,333,0,2],[0,0,1,2]]){
  join(closestNode({x,z},lines[i]),closestNode({x,z},lines[j]))
 }
 function closestNode(pos,list=network){

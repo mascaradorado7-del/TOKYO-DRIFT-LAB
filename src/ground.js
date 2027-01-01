@@ -42,7 +42,7 @@ function streamGeometry(){
 }
 function surfaceMaterial(isRoad){
  return new T.ShaderMaterial({
-  uniforms:{...skyU,atlas,head},side:T.DoubleSide,
+  defines:alpine?{SNOW:1}:{},uniforms:{...skyU,atlas,head},side:T.DoubleSide,
   vertexShader:`attribute vec4 road;varying vec4 params; varying vec3 P;varying vec3 N;
   void main(){
    params=road;P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
@@ -53,14 +53,15 @@ function surfaceMaterial(isRoad){
   varying vec4 params;
   varying vec3 P,N;
   void main(){
+   if(cameraPosition.y<0.&&P.y<0.)discard;
    vec3 ray=P-cameraPosition;float dist=length(ray);vec3 d=ray/dist;
    vec3 normal=normalize(N);if(normal.y<0.)normal=-normal;
-   vec2 mask=texture2D(atlas,P.xz*(1.94/2048.)+.5).rg;
+   vec2 mask=texture2D(atlas,P.xz*(${alpine?'.91':'1.94'}/2048.)+.5).rg;
    vec2 diff=P.xz-head.xy;
    float f=dot(diff,head.zw),s=abs(dot(diff,vec2(head.w,-head.z)));
    float beam=(1.-smoothstep(.75+max(.0,f)*.12,1.5+max(.0,f)*.48,s))*smoothstep(1.7,5.,f)*(1.-smoothstep(6.,39.,f));
    float tail=exp(-abs(f+2.4)*1.6-abs(s-.72)*1.7);
-   float ao=mask.r;
+   float ao=mix(mask.r,1.,smoothstep(111.,215.,dist));
    // Contact and long, soft cast shadow across both road and dirt.
    vec2 ground=diff+vec2(1.26,.63);
    vec2 q=vec2(dot(ground,head.zw),dot(ground,vec2(head.w,-head.z)));
@@ -119,6 +120,14 @@ function surfaceMaterial(isRoad){
     grass=mix(grass,vec3(.303,.287,.255),slope);
     base=mix(grass,vec3(.824,.712,.581),sand);
     base*=.61+micro.g*.63+macro.r*.12;
+    #ifdef SNOW
+    float drift=smoothstep(27.,47.,P.y+macro.b*19.-12.*slope);
+    float crevice=texture2D(noiseTex,P.xz*.045+P.y*.008).g;
+    float frost=smoothstep(.46,.79,macro.r*.65+stain*.35);
+    vec3 stone=mix(vec3(.135,.181,.218),vec3(.42,.45,.47),macro.g)*(.47+.83*micro.g);
+    vec3 snow=mix(vec3(.65,.78,.88),vec3(1.,.98,.97),lighting*macro.r+.25);
+    base=mix(mix(base*vec3(.79,.98,1.14),stone,slope),snow,clamp(.16*frost+drift*(1.-slope*smoothstep(.2,.76,macro.g*.48+crevice*.52)),0.,1.));
+    #endif
     base*=mix(.39,1.,ao)*lighting;
     base*=mix(vec3(1.),vec3(.195,.309,.524),dark);
     base+=dark*mask.g*vec3(.315,.218,.127);
@@ -129,6 +138,8 @@ function surfaceMaterial(isRoad){
   }`})
 }
 if(!liteMode){
+ if(alpine)alpineLand(surfaceMaterial(false))
+ else{
  const land=new T.PlaneGeometry(1040,930,200,180);land.rotateX(-PI/2)
  const xyz=land.attributes.position
  for(let i=0;i<xyz.count;i++){
@@ -139,6 +150,7 @@ if(!liteMode){
  land.computeVertexNormals()
  land.setAttribute('road',new T.BufferAttribute(new Float32Array(xyz.count*4),4))
  spatialMesh(land,surfaceMaterial(false),85,690).renderOrder=1
+ }
  const positions=[],indices=[],road=[]
  for(let tr of tracks){
   let width=tr===main?7.2:5.7,offset=positions.length/3

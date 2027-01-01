@@ -1,0 +1,6 @@
+Renderer 2d
+Aurora pronta 2D
+{"region":"VALE DAS NEVES","lengths":[4591.481841214252,1730.2516198794065,1545.946644852072],"total":7867.68010594573,"routes":36,"samples":3751,"blocked":0,"underwater":0}
+Renderer 2d
+Aurora pronta 2D
+{"region":"ILHA AURORA","lengths":[2352.7022466504327,847.0421337802298,769.9621140610831],"total":3969.7064944917456,"routes":36,"samples":1895,"blocked":0,"underwater":0}

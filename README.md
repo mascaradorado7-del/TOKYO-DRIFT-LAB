@@ -1,18 +1,28 @@
 # SERRA III · Festival Aurora GT
 
-Jogo individual de corrida e drift numa ilha fictícia do litoral brasileiro. A edição 3.3 roda offline. O jogo usa JavaScript, Three.js r160 e Web Audio. Não requer cadastro, servidor ou compra. Esta pasta é independente do projeto Godot TOKYO-DRIFT-LAB.
+Jogo individual de corrida e drift com duas regiões fictícias. A edição 3.4.1 roda offline. O jogo usa JavaScript, Three.js r160 e Web Audio. Não requer cadastro, servidor ou compra. Esta pasta é independente do projeto Godot TOKYO-DRIFT-LAB.
+
+![GT no Vale das Neves](tests/evidence/val-front.jpg)
 
 ## Como começar
 
-Abra `AuroraGT33.html` no navegador, escolha um carro e clique em **Entrar na ilha**. O botão **Mapa** permite selecionar uma prova e marcar o trajeto ou ir direto à largada. Também dá para entrar numa prova passando junto à bandeira e tocando no nome dela.
+Abra `Serra341.html` no navegador, escolha um carro e clique em **Entrar no vale**. O botão **Vale das Neves ⇄** acima do título na garagem troca a região para a Ilha Aurora e vice-versa. A troca recarrega o jogo e mantém o progresso separado em cada região. O botão **Mapa** permite selecionar uma prova e marcar o trajeto ou ir direto à largada. Também dá para entrar numa prova passando junto à bandeira e tocando no nome dela.
 
 - **GT** combina torque alto com tração nos dois eixos. O **RS** segura melhor a trajetória. O **DX** solta mais a traseira.
-- **Ilha livre** reúne sete cristais. Cada cristal recarrega o turbo. Colete todos para ganhar a pintura Jade.
+- **Exploração livre** reúne sete cristais. Cada cristal recarrega o turbo. Colete todos para ganhar a pintura Jade.
 - **Circuito e sprint** têm cinco rivais e portais obrigatórios. Chegar ao fim rende uma estrela, o pódio rende duas e a vitória rende três. Use o turbo em retas e solte antes da curva.
 - **Drift** tem três trechos. Com o DX, entre na curva a mais de 50 km/h, vire e segure o freio de mão por cerca de 0,4 s. Solte e controle a saída. O ângulo, a velocidade e a continuidade aumentam o combo. Bater ou perder o asfalto cancela os pontos ainda em risco. O mapa exibe as metas de cada trecho.
 - Ganhe nove estrelas para a cor Solar e dezoito para Aurora. Toque nas cores com um losango para conferir o requisito.
 - Cada prova permite voltar até três segundos uma vez. O botão acende quando há histórico suficiente.
 - As melhores marcas são separadas por prova e carro. As estrelas são compartilhadas. A gravação depende do armazenamento local. Mudar a pasta do HTML, o navegador, limpar os dados ou desinstalar o app pode separar ou apagar o progresso.
+
+## Novidades da 3.4.1
+
+- O Vale das Neves reúne 7,87 km de traçados, dois lagos, picos nevados e cerejeiras. A Ilha Aurora continua disponível.
+- O GT usa o cupê enviado pelo proprietário com repintura, mapas PBR e cinco níveis de detalhe. RS e DX conservam a geometria procedural.
+- Os cinco rivais usam o modelo de quatro pneus do jogador. A IA controla acelerador, freio e direção. As metas de velocidade e a estratégia dos adversários continuam próprias.
+- O perfil Ultra em WebGL 2 adiciona oclusão de ambiente em tela, desfoque de movimento pela câmera, difusão de luz, raios solares, correção de cor e reflexos planares próximos aos lagos. No celular comece pelo Equilibrado. O Eco reduz o alcance e as partículas.
+- A resolução adaptativa considera quadros lentos acima de 650 ms. A redução de emergência ocorre após 12 amostras com média acima de 75 ms. O limite inferior permanece em 48% da área.
 
 ## Controles
 
@@ -32,7 +42,7 @@ Abra `AuroraGT33.html` no navegador, escolha um carro e clique em **Entrar na il
 
 No mapa use o direcional para selecionar, X para marcar uma rota e A para iniciar. Na garagem use o direcional para trocar de opção e Start para dirigir. No celular use os botões simultaneamente e arraste o cenário para olhar. Em computadores com mouse também é possível arrastar a câmera. A assistência de direção começa ligada. Desative-a na pausa se quiser controlar as curvas sem ajuda.
 
-## Condução na 3.3
+## Condução
 
 Comece a frear antes das curvas. A distância para parar depende da carga e da aderência de cada pneu. Para dar ré, mantenha o freio pressionado por mais 0,32 s depois de parar. Use o acelerador para voltar a andar para frente. A assistência em curva pode aliviar o acelerador, frear e contraesterçar. Desligue-a na pausa para testar a entrada em curva por conta própria.
 
@@ -70,9 +80,9 @@ O APK de teste embute o HTML em uma WebView e requer Android 8 ou superior e And
 - `src/coachwork.js` gera três modelos próprios a partir de perfis longitudinais. Cada arco tem mais amostras junto ao pneu. As faixas compartilham vértices, com separação entre as peças de acabamento. Na malha indexada um atributo identifica o revestimento e o eixo. `vehicle.js` aplica a pintura e gira e esterça as rodas através do shader. Os reflexos aproximam a paisagem pelo panorama e pela linha do horizonte.
 - Os cinco níveis são garagem, condução, distância curta, média e longa. O carro pilotado usa o segundo nível ou o terceiro no Eco. O nível dos adversários depende dos limites e da histerese em `carBands`. A geometria é compartilhada por modelo e nível. Não há uma cópia completa por adversário.
 - `scene.js` mantém o terreno, o traçado e o índice de colisões. `ground.js` separa os índices do asfalto e do terreno em blocos e testa as caixas de cada bloco contra o campo de visão. `biome.js` agrupa as instâncias visíveis e usa uma semente independente da simulação. `places.js` posiciona os objetos, gera as sombras fixas e monta os portais. `atmosphere.js` trata céu e oceano. A sombra do veículo é aproximada, e a vegetação combina geometria e recortes com transparência.
-- As distâncias e orçamentos de pixels são ajustáveis em `core.js`. As faixas específicas dos grupos ficam nas chamadas a `scatter`. Essa técnica reduz o envio de geometria ao renderizador. Os dados da ilha permanecem residentes na memória.
+- As distâncias e orçamentos de pixels são ajustáveis em `core.js`. As faixas específicas dos grupos ficam nas chamadas a `scatter`. Essa técnica reduz o envio de geometria ao renderizador. O Vale das Neves usa setores de terreno de 128 m gerados sob demanda. O índice de colisões, a malha viária e os registros de vegetação ficam residentes.
 - As provas e o grafo viário ficam em `routes.js`. Os arquivos `ribbons.js`, `events.js`, `rewind.js` e `pad.js` tratam rotas, prêmios, mapa, histórico e controles. `drive.js` reúne simulação, oponentes, áudio, HUD e câmera. `lite.js` contém o renderizador alternativo e a inicialização. O Android usa o mesmo HTML e tem seu código-fonte em `android/`.
 
 ## Procedência
 
-Os carros, cenários, nomes, materiais e efeitos de áudio são construções originais do jogo. Three.js é distribuído sob a licença MIT de `vendor/LICENSE`, incluída também no HTML. Os parâmetros físicos são próprios dos veículos fictícios. Consulte [os testes e as limitações da versão 3.3](VALIDACAO.md).
+O novo GT e as cerejeiras usam os [modelos fornecidos pelo proprietário](ASSETS.md). Three.js é distribuído sob a licença MIT de `vendor/LICENSE`, incluída também no HTML. Os parâmetros físicos são próprios dos veículos fictícios. Consulte [os testes e as limitações da versão 3.4.1](VALIDACAO.md).

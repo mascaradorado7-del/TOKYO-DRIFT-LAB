@@ -1,20 +1,24 @@
-if(n===0){muted=false;paint=0;model=0;garage();elapsed=3.4}
-if(n<60)studio=1.9*(1-smooth(n/58))-.12
+if(n===0){muted=false;paint=4;model=0;garage();elapsed=3.4}
+if(n<60)studio=1.9-1.96*smooth(n/59)
 if(n===60){
- studio=0;
- night=true;model=1;paint=1;garage();prepareRace(festivals[4]);keys.w=true
- for(let j=0;j<120*6;j++)tick(1/120)
+ studio=0;garage();prepareRace(festivals[0]);keys.w=true
+ for(let j=0;j<120*7;j++)tick(1/120)
  setPose(hero,p,0,true);snapCam()
 }
-if(n===75)keys.shift=true
-if(n===123)keys.shift=false
-if(n===132){
- night=false;model=2;paint=3;garage();prepareRace(festivals[1]);keys.w=true
+if(n===88)keys.shift=true
+if(n===156){
+ garage();start(at(222));keys.w=true;gps(-1)
+ for(let j=0;j<120*3;j++)tick(1/120)
+ setPose(hero,p,0,true);snapCam()
+}
+if(n>=156&&n<228)orbit=-1.81+1.36*smooth((n-156)/72)
+if(n===228){
+ model=2;paint=3;garage();prepareRace(festivals[3]);keys.w=true
  for(let j=0;j<120*4;j++)tick(1/120)
  setPose(hero,p,0,true);snapCam()
  window.pulse=0;window.sign=1
 }
-if(n>=132){
+if(n>=228){
  if(time>=1.75+pulse*1.85){pulse++;window.sign=Math.sign(delta(course(p.progress+33).a-p.dir))}
- keys[' ']=pulse>0&&time<(pulse-1)*1.85+2.15;keys.a=keys[' ']&&window.sign<0;keys.d=keys[' ']&&window.sign>0
+ keys[' ']=pulse>0&&time<(pulse-1)*1.85+2.12;keys.a=keys[' ']&&window.sign<0;keys.d=keys[' ']&&window.sign>0
 }
