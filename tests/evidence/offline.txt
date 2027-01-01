@@ -1,0 +1,1 @@
+Standalone HTML offline: WebGL, both regions, save and acceleration OK

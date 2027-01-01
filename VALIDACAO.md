@@ -67,3 +67,21 @@ OUT=dist/val- W=960 H=540 VIEWS=tests/valley.js node tests/bench.cjs
 node tests/offline.cjs
 W=640 H=360 VIEWS=tests/profile-cost.js node tests/bench.cjs
 ```
+
+## Comparação de custo gráfico
+
+GT parado no marco de 34 m do circuito, imagem de 640 × 360, três quadros de aquecimento e sete medidos por perfil. Cada célula mostra chamadas de desenho no último quadro e FPS equivalentes calculados a partir do tempo médio. O teste força leitura de um pixel após cada quadro para esperar a renderização. SwiftShader usa CPU. A amostra é curta e não representa a taxa de quadros em Android nem uma medição de condução contínua.
+
+| Mapa e versão | Eco | Equilibrado | Ultra |
+|---|---:|---:|---:|
+| Ilha 3.3 | 36 / 8,32 | 37 / 8,57 | 39 / 8,26 |
+| Ilha 3.4.1 | 35 / 9,13 | 36 / 8,47 | 39 / 7,48 |
+| Vale 3.4.1 | 31 / 4,32 | 36 / 3,77 | 37 / 2,86 |
+
+Na mesma vista da Ilha, o Eco registrou ganho, o Equilibrado ficou próximo da referência e o Ultra perdeu desempenho. No Vale, as chamadas ficaram iguais ou abaixo das da Ilha, mas o custo do quadro subiu. Em Equilibrado foram 187.820 triângulos no Vale contra 100.940 na Ilha atual e 51.480 na anterior. Os nove casos terminaram sem erro WebGL. Ainda é necessário medir separadamente o custo das árvores, do terreno e dos efeitos em GPU móvel antes de ajustar o perfil padrão.
+
+## Toque, jogo offline e vídeo
+
+A primeira execução 3D de toque excedeu o limite de 30 s ao iniciar a condução durante a gravação simultânea. Em execução isolada, o teste passou, incluindo telemetria, persistência da qualidade e troca de renderizador. A política de navegação do Chromium deste ambiente bloqueia file://. O teste offline entregou o HTML compilado diretamente da memória ao navegador com a rede desabilitada. Verificou WebGL, troca Vale → Ilha → Vale, restauração das estrelas e aceleração sem solicitar recursos externos. A abertura direta pelo gerenciador de arquivos do celular não foi verificada.
+
+O vídeo da versão de teste mostra 16 s de jogo no Chromium a 960 × 540. A captura avançou a simulação quadro a quadro e renderizou o áudio Web Audio separadamente com os mesmos comandos, sem música. Os 24 quadros/s do arquivo são a cadência da montagem e não uma medição de FPS ao vivo.

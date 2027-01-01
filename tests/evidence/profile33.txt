@@ -1,0 +1,5 @@
+Renderer 3d
+Aurora pronta 3D
+{"profile":"ECO","width":640,"height":360,"calls":36,"triangles":31490,"ms":120.13,"fps":8.32,"errors":0}
+{"profile":"EQUILIBRADO","width":640,"height":360,"calls":37,"triangles":51480,"ms":116.74,"fps":8.57,"errors":0}
+{"profile":"ULTRA","width":640,"height":360,"calls":39,"triangles":64109,"ms":121.06,"fps":8.26,"errors":0}
