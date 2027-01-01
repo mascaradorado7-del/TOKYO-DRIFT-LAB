@@ -18,18 +18,15 @@ function pack(parent,keep=[]){
  for(let [key,d] of groups)add(geometry(d.pos,d.col),key,0,0,0,parent)
 }
 const paints=[0xff481d,0x13daca,0xfad131,0x9a5bff,0xeaf5ff,0x1458f2,0x52ff8d,0xffad29,0xff36aa]
-const specs=[
- {name:'GT',limit:80,power:13.8,grip:8.4,turn:1,shape:0},
- {name:'RS',limit:73,power:14.7,grip:11.8,turn:1.16,shape:1},
- {name:'DX',limit:76,power:14,grip:6.6,turn:1.13,shape:2}
-]
+const specs=[{name:'GT'},{name:'RS'},{name:'DX'}]
 const finishTint={value:0}
 // Multi-finish car shader. The part/axle indices let one draw animate all wheels.
 // Surface normals are transferred to world space for a view-dependent clearcoat.
 const metalVertex=`
  attribute vec2 part;
  uniform vec4 pose;
- uniform vec2 attitude;
+ uniform vec2 attitude,rack;
+ uniform vec4 wheels;
  uniform float wheelOffset;
  varying vec3 nrm,W,local;
  varying float matId;
@@ -42,8 +39,12 @@ const metalVertex=`
    vec3 hub=vec3(sign(v.x)*(.903+wheelOffset+step(0.,v.z)*.017),.367,sign(v.z)*1.38);
    v-=hub;
    local=v;
-   if(part.y<2.5){v.yz=turn(pose.x)*v.yz;n.yz=turn(pose.x)*n.yz;}
-   if(part.y>1.5){v.xz=turn(pose.y)*v.xz;n.xz=turn(pose.y)*n.xz;}
+   if(part.y<2.5){
+    vec2 axle=hub.z<0.?wheels.xy:wheels.zw;
+    mat2 spin=turn(hub.x<0.?axle.x:axle.y);
+    v.yz=spin*v.yz;n.yz=spin*n.yz;
+   }
+   if(part.y>1.5){v.xz=turn(hub.x<0.?rack.x:rack.y)*v.xz;n.xz=turn(hub.x<0.?rack.x:rack.y)*n.xz;}
    v+=hub;
   }else{
    v.y-=.39;
@@ -56,96 +57,96 @@ const metalVertex=`
   W=w.xyz;
   gl_Position=projectionMatrix*viewMatrix*w;
  }`
-const metalFragment=sharedGL+`
+const metalFragment=sharedGL+brdfGL+`
  uniform vec3 pigment;
  uniform vec4 pose;
  uniform float special;
  varying vec3 nrm,W,local;
  varying float matId;
- vec3 coating(vec3 R,vec3 paint,float edge){
-  // Contrast at the horizon and broad reflected sky. The distant treeline
-  // shifts in parallax as the panel travels along the road.
-  float a=atan(R.z,R.x);
-  vec2 uv=vec2(a*.15915494+.5,sat(R.y*.86));
-  vec3 mapCol=texture2D(vault,uv).rgb;
-  float theta=a*43.+(W.x+W.z)*.15;
-  float treeline=.055+.034*sin(theta)+.021*sin(theta*2.8)+.016*sin(theta*5.);
-  float mask=smoothstep(treeline-.015,treeline+.035,R.y);
-  vec3 ground=vec3(.12,.13,.15)+.082*(1.-smoothstep(.31,.61,-R.y));
-  ground*=.38+.58*smoothstep(.05,.46,-R.y);
-  vec3 sheen=mix(ground,mapCol,mask);
-  float skyline=exp(-abs(R.y-.11)*12.)*(.48+.43*sin(theta*.46));
-  sheen+=skyline*vec3(.35,.32,.29);
-  vec3 nightTint=vec3(.085,.171,.325)+vec3(.78,.54,.29)*skyline;
-  return mix(sheen,sheen*nightTint,dark);
+ // A roughness-biased panorama plus an analytic skyline. This is an
+ // approximation to filtered environment lighting on a mobile GPU.
+ vec3 incident(vec3 r,float roughness){
+  float u=atan(r.z,r.x);
+  vec2 uv=vec2(.5+u*.15915494,asin(clamp(r.y,0.,1.))*.63661977);
+  vec3 skyColor=texture2D(vault,uv,roughness*roughness*7.).rgb;
+  float theta=u*43.+(W.x+W.z)*.15;
+  float skyline=.055+(.034*sin(theta)+.021*sin(theta*2.8)+.016*sin(theta*5.))*(1.-roughness);
+  float width=.013+.33*sq(roughness);
+  float mask=smoothstep(skyline-width,skyline+width,r.y);
+  vec3 below=mix(vec3(.054,.058,.066),vec3(.008,.014,.025),smoothstep(-.32,.01,r.y));
+  float strip=exp(-abs(r.y-.105)*(19.-11.*roughness))*(.45+.4*sin(theta*.46));
+  vec3 day=mix(below,skyColor*skyColor*1.65,mask)+strip*vec3(.59,.45,.31);
+  vec3 nightSky=day*vec3(.066,.138,.31)+vec3(1.,.58,.23)*strip*strip;
+  return mix(day,nightSky,dark);
+ }
+ vec3 material(vec3 n,vec3 eye,vec3 base,float metal,float rough,float coat,float ao){
+  vec3 h=normalize(eye+sunDir);
+  float nv=max(.015,sat(dot(n,eye))),nl=sat(dot(n,sunDir));
+  float nh=sat(dot(n,h)),vh=sat(dot(eye,h));
+  vec3 f0=mix(vec3(.04),base,metal),F=schlick(f0,vh);
+  vec3 diffuse=base*(1.-metal);
+  vec3 layer=(1.-F)*diffuse*.31830989+ggx(nv,nl,nh,rough)*F;
+  float varnish=coat*(.04+.96*fifth(1.-vh));
+  layer=layer*(1.-varnish)+varnish*ggx(nv,nl,nh,.165);
+  vec3 direct=layer*nl*mix(vec3(3.9,2.92,1.82),vec3(.31,.44,.83),dark);
+  vec3 hemi=mix(vec3(.255,.209,.172),vec3(.84,.89,1.02),sat(.61+.63*n.y));
+  hemi*=mix(vec3(1.),vec3(.125,.179,.335),dark);
+  vec3 r=reflect(-eye,n);
+  vec3 spec=f0+(max(vec3(1.-rough),f0)-f0)*fifth(1.-nv);
+  vec3 env=incident(r,rough);
+  vec3 ambient=(1.-spec)*diffuse*hemi+env*spec*(1.-.47*rough);
+  if(coat>0.){
+    float clear=coat*(.04+.96*fifth(1.-nv));
+    ambient=ambient*(1.-clear)+incident(r,.13)*clear;
+  }
+  return displayRGB((ambient+direct)*ao);
  }
  void main(){
   vec3 eye=cameraPosition-W;float range=length(eye);eye/=range;
   vec3 n=normalize(nrm+vec3(0.,1.e-7,0.));
   if(dot(n,eye)<0.)n=-n;
-  vec3 R=reflect(-eye,n);
-  float edge=pow(1.-sat(dot(n,eye)),3.3);
-  float sunLit=sat(dot(n,sunDir));
-  float highlight=sat(dot(R,sunDir));
-  float diffuse=.26+.27*sat(n.y+.43)+.48*sunLit;
-  vec3 skyTint=mix(vec3(1.,.948,.902),vec3(.63,.73,1.),dark);
-  vec3 reflection=coating(R,pigment,edge);
-  vec3 shine=vec3(1.,.85,.64)*(pow(highlight,25.)*.28+pow(highlight,510.)*1.65);
-  shine*=1.-.69*dark;
-  vec3 c;
-  float ambient=1.-dark*.36;
-  float occ=.47+.53*smoothstep(.075,.83,local.y);
+  float occ=.52+.48*smoothstep(.06,.84,local.y);
   int kind=int(matId+.5);
+  vec3 c;
   if(kind==0){
-   vec3 base=sqrt(pigment);
+   vec3 albedo=pigment;
    if(special>.5){
-    vec3 secondary=special<1.5?vec3(.03,.41,.83):special<2.5?vec3(1.,.15,.02):vec3(.012,.78,.95);
-    base=mix(base,secondary,.65*edge+.26*smoothstep(.05,.69,R.y));
+    vec3 flake=special<1.5?vec3(.002,.14,.75):special<2.5?vec3(1.,.02,.003):vec3(.001,.58,.955);
+    albedo=mix(albedo,flake,.82*sq(1.-sat(dot(n,eye)))+.16*sat(n.y));
    }
-   float belt=.95+.055*sin(local.y*9.);
-   vec3 layer=base*(.38+diffuse*.67)*skyTint*ambient*belt*occ;
-   float fleck=texture2D(noiseTex,(local.zy+local.x*.4)*2.).r-.5;
-   layer+=fleck*.019;
+   float grain=texture2D(noiseTex,(local.zy+local.x*.4)*2.).r-.5;
+   c=material(n,eye,albedo*(1.+grain*.08),.32,.31+grain*.09,1.,occ);
    float rear=exp(-16.*abs(local.y-.76)-7.*abs(abs(local.x)-.65))*smoothstep(1.78,2.3,local.z);
-   layer+=vec3(.74,.013,.002)*rear*(.24+dark+pose.z);
-   vec3 spec=reflection*(.52+.48*base);
-   c=layer*(.78+.24*sat(R.y))+(spec*(.41+.55*edge)+shine)*occ;
-   c+=vec3(.085,.092,.11)*smoothstep(.1,.14,R.y)*(1.-smoothstep(.15,.3,R.y))*occ;
+   c+=vec3(.47,.013,.002)*rear*(.24+dark+pose.z);
   }else if(kind==1){
-   c=vec3(.023,.037,.064)+reflection*(.33+.51*edge)*vec3(.8,.92,1.)+shine*.71;
-   c*=.74+.37*smoothstep(.9,1.4,local.y);
-   c+=vec3(.048,.065,.093)*smoothstep(.879,1.3,local.y)*(1.-dark*.82);
-   if(local.z>.88 && abs(local.x)<.625 && local.y>.976)
-    c*=.96+.04*sin(local.z*69.);
-  }else if(kind==2)c=vec3(.036,.043,.059)*(.5+.65*diffuse)+.057*reflection;
-  else if(kind==3||kind==14)c=vec3(.18,.182,.195)*diffuse+reflection*.78+shine;
+   c=material(n,eye,vec3(.006,.013,.028),0.,.145,.45,.84);
+   if(local.z>.88&&abs(local.x)<.625&&local.y>.976)c*=.96+.04*sin(local.z*69.);
+  }else if(kind==2)c=material(n,eye,vec3(.004,.005,.007),0.,.63,0.,occ);
+  else if(kind==3||kind==14)c=material(n,eye,vec3(.81,.825,.85),.98,.205,0.,.9);
   else if(kind==4){
    vec2 p=local.xy*vec2(80.,116.);
    p.x+=.5*floor(mod(p.y,2.));
    c=vec3(.026,.032,.042)+.064*smoothstep(.29,.46,length(fract(p)-.5));
-  }else if(kind==5){
-   c=mix(vec3(1.,.024,.084),vec3(1.,.38,.174),pose.z);
-   c+=vec3(.07,.16,.071)*pow(sat(n.z),3.);
-  }else if(kind==6)c=vec3(.88,.958,1.);
-  else if(kind==7)c=vec3(.825,.063,.011)*(.44+.37*diffuse);
+  }else if(kind==5)c=vec3(1.,.055,.093)+vec3(.09,.26,.105)*pose.z;
+  else if(kind==6)c=vec3(.88,.958,1.);
+  else if(kind==7)c=material(n,eye,vec3(.68,.038,.001),.19,.42,.33,.78);
   else if(kind==8){
-   float u=atan(local.y,local.z);
-   float a=abs(local.x);
+   float u=atan(local.y,local.z),a=abs(local.x);
    float grooves=step(.012,abs(mod(a*3.+.035,.13)-.065));
    float sidewall=smoothstep(.10,.13,a);
    float tread=step(.42,sin(u*66.+a*132.));
    float rim=length(local.yz);
    float letters=step(.1,sin(u*92.))*step(.48,sin(u*7.))*step(.307,rim)*step(rim,.326);
-   c=vec3(.115,.12,.129)*(.44+.47*diffuse)*mix(.56+grooves*.4+tread*.1,1.+.42*letters,sidewall);
-   c+=reflection*.04;
-  }else if(kind==9)c=(.19+.22*reflection)*diffuse+.33*reflection+shine;
+   float rubber=mix(.56+grooves*.4+tread*.1,1.+.42*letters,sidewall);
+   c=material(n,eye,vec3(.016,.017,.019)*rubber,0.,.88-.18*sidewall,0.,.68);
+  }else if(kind==9)c=material(n,eye,vec3(.44,.47,.53),.89,.34,0.,.88);
   else if(kind==10){
    float rad=length(local.yz);
    float rings=sin(rad*380.);
    float holes=step(.76,sin(atan(local.z,local.y)*28.+rad*39.))*step(.55,sin(rad*208.));
-   c=vec3(.26,.258,.249)*(.8+.12*rings-.44*holes)*smoothstep(.05,.13,rad);
-  }else if(kind==11)c=vec3(.06,.067,.074)*diffuse+.129*reflection;
-  else if(kind==12)c=vec3(.266,.005,.018)+vec3(.22,.044,.05)*reflection+vec3(.34,.0,.01)*pose.z;
+   c=material(n,eye,vec3(.37,.34,.33),.84,.47+.08*rings,0.,.75-.55*holes);
+  }else if(kind==11)c=material(n,eye,vec3(.011,.013,.016),.12,.45,.19,occ);
+  else if(kind==12)c=material(n,eye,vec3(.097,.001,.002),0.,.22,.78,.63)+vec3(.34,.0,.01)*pose.z;
   else if(kind==13)c=vec3(.996,.462,.058);
   else {
    if(pose.w<.5)discard;
@@ -201,7 +202,7 @@ function buildCar(type,color,hero=false){
  const root=new T.Group(),paintMat={color:new Color(color)}
  if(liteMode)return {root,paintMat,type}
  world.add(root)
- const uniforms={...skyU,pose:{value:new T.Vector4()},attitude:{value:new T.Vector2()},
+ const uniforms={...skyU,wheels:{value:new T.Vector4()},rack:{value:new T.Vector2()},pose:{value:new T.Vector4()},attitude:{value:new T.Vector2()},
    pigment:{value:paintMat.color},special:hero?finishTint:{value:0},wheelOffset:{value:type===1?.015:0}}
  const mat=new T.ShaderMaterial({uniforms,vertexShader:metalVertex,fragmentShader:metalFragment,side:T.DoubleSide})
  const body=add(new T.BufferGeometry(),mat,0,0,0,root)
@@ -231,8 +232,20 @@ function setPose(car,p,dt,hero=false){
  }
  car.sh.visible=lod<=2||lod===3&&level>0
  let spin=uniforms.pose.value.x-v*dt/hzWheel
- uniforms.pose.value.set(delta(spin),hero?.42*p.steer:0,p.braking?1:0,p.boost?1:0)
- uniforms.attitude.value.set(hero?p.steer*.034*clamp(abs(v)/24):0,hero?(keys.s?-.024:keys.w?.01:0)*clamp(abs(v)/8):0)
+ uniforms.pose.value.set(delta(spin),hero?p.rack||0:0,p.braking?1:0,p.boost?1:0)
+ const w=hero&&p.wheels
+ if(w){
+  uniforms.wheels.value.set(w[0].spin,w[1].spin,w[2].spin,w[3].spin)
+  uniforms.rack.value.set(w[0].steer,w[1].steer)
+ }else{
+  uniforms.wheels.value.setScalar(delta(spin))
+  uniforms.rack.value.set(0,0)
+ }
+ const bank=w?p.roll:0,nod=w?p.pitch:0
+ uniforms.attitude.value.set(bank,nod)
+ car.plateMesh.rotation.set(nod,0,bank,'XYZ')
+ car.plateMesh.position.set(0,.134,2.319).applyEuler(car.plateMesh.rotation)
+ car.plateMesh.position.y+=.39
 }
 const hzWheel=.367
 if(!liteMode)for(let a of arches)pack(a.o,[a.bar])

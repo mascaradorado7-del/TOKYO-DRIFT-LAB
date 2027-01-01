@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.ilhaaurora.serra3" android:versionCode="3" android:versionName="3.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.ilhaaurora.serra3" android:versionCode="4" android:versionName="3.3">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <uses-feature android:glEsVersion="0x00030000" android:required="false"/>
 <application android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:label="Serra III • Aurora GT" android:icon="@drawable/serra" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">

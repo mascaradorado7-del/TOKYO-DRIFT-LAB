@@ -9,7 +9,7 @@ function recordHistory(){
  if(!current||rewindUsed||time<nextSample||mode!=='drive')return
  nextSample=time+1/historyHz-.00001
  const positions=runners()?bots.map(b=>[b.s,b.v,b.lane,b.target,b.done,b.braking]):[]
- tape.push({car:{...p},positions,time,rank,next,score,streak,driftClock,checkpointTime,resetBlock,combo,slideTime,segmentMax,lastSign,chain})
+ tape.push({car:{...p,wheels:p.wheels.map(w=>({...w}))},positions,time,rank,next,score,streak,driftClock,checkpointTime,resetBlock,combo,slideTime,segmentMax,lastSign,chain})
  if(tape.length>historyFrames)tape.shift()
 }
 function rewind(){

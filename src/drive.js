@@ -63,7 +63,7 @@ function start(worldPos=null,back=false){
  countdown=free?0:3;rank=6;next=1
  const spawn=free?(worldPos||mapStart()):course(-8)
  p={...spawn,road:true,v:0,steer:0,yaw:0,braking:false,boost:false,nitro:1,hit:0,drift:0,gear:1,rpm:.14,turn:0,progress:-8,slip:0}
- p.dir=p.a;nearbyEvent=null
+ initDynamics(p);p.dir=p.a;nearbyEvent=null
  if(back&&openReturn){time=openReturn.time;p.nitro=openReturn.nitro}
  for(let b of bots){
   b.mesh.root.visible=runners()
@@ -106,6 +106,7 @@ function respawn(penalty=true){
  let pos=free?at(a.s,0,a.tr):course(progress)
  if(free&&abs(delta(pos.a-p.a))>PI/2)pos.a=delta(pos.a+PI)
  Object.assign(p,pos,{v:0,dir:pos.a,yaw:0,steer:0,drift:0,road:true,hit:1,boost:false,progress})
+ initDynamics(p)
  if(penalty){if(!free){time+=2;flash('RETORNO  +2 s')}else flash('DE VOLTA À PISTA')}
  resetBlock=.45;loseChain();setPose(hero,p,0,true);snapCam();clearEffects()
 }
@@ -189,7 +190,7 @@ function placeBot(b,dt){
 function botsStep(dt){
  for(let b of bots){
  let ahead=course(b.s+14),far=course(b.s+46),curve=abs(delta(far.a-ahead.a))/32
- let limit=min(43+b.id*2.32,sqrt(19.4/max(.001,curve)))+sin(b.s*.024+b.id)*1.6
+ let limit=min(27+b.id*.94,sqrt(7.6/max(.001,curve)))+sin(b.s*.024+b.id)*1.6
  if(b.done)limit=32
  let follower=false
  function avoid(gap,lane,speed){
@@ -205,7 +206,7 @@ function botsStep(dt){
  if(p.edge&&p.edge.d<7)avoid(p.progress-b.s,p.edge.off,p.v)
  b.lane+=clamp(b.target-b.lane,-dt*3.65,dt*3.65)
  b.braking=limit<b.v-2
- b.v+=clamp(limit-b.v,-dt*21,dt*(8.1+b.id*.56));b.s+=b.v*dt
+ b.v+=clamp(limit-b.v,-dt*12,dt*(3.8+b.id*.24));b.s+=b.v*dt
  if(b.s>=current.len)b.done=true
  placeBot(b,dt)
  }
@@ -231,54 +232,16 @@ function tick(dt){
  elapsed+=dt;tipTimer-=dt;resetBlock-=dt
  if(countdown>0){countdown-=dt;if(countdown<=0)flash('VAI!',.7);return}
  time+=dt;p.hit=max(0,p.hit-dt)
- let cfg=specs[model],edge=near(p.x,p.z),mainEdge=!free?near(p.x,p.z,current.tr):edge
+ let edge=near(p.x,p.z),mainEdge=!free?near(p.x,p.z,current.tr):edge
  let limit=edge.tr===main?7.35:5.85
  let dirt=edge.d>limit;p.road=!dirt
  let brake=keys.s?1:padState.stop,gas=brake?0:keys.w?1:padState.go
  let turn=keys.d?1:keys.a?-1:padState.steer,boostButton=keys.shift||padState.turbo
- let clutch=!!(keys[' ']||padState.drift)&&p.v>7
- p.drift=mix(p.drift,clutch?1:0,1-exp(-dt*5.5))
+ const hand=!!(keys[' ']||padState.drift)&&p.v>5
  p.boost=!!(gas&&boostButton&&p.nitro>.015&&p.v>5&&!brake)
  p.nitro=clamp(p.nitro+dt*(p.boost?-.262:boostButton?0:.029))
- p.braking=brake||clutch
- let av=abs(p.v),drive=gas?(p.v< -1?24:cfg.power)*gas:brake?(p.v>1?-29:-9)*brake:0
- // Preview the curvature before the front axle reaches the corner.
- let guide=(!free&&mainEdge.d<12)?mainEdge:edge
- let reverseLine=free&&guide.tr&&abs(delta(guide.a-p.a))>PI/2
- if(reverseLine)guide={...guide,a:delta(guide.a+PI)}
- let pathSign=reverseLine?-1:1
- let aid=assist&&p.v>1&&!clutch&&guide.d<(free?limit+1:12)&&abs(delta(guide.a-p.a))<1.38
- let drag=1.4+cfg.power*(av/cfg.limit)**2+(dirt?.46*av:0)+p.drift*5.2
- if(aid&&gas&&!p.boost&&av>18){
-  let maxSpeed=85
-  for(let i=0;i<5;i++){
-   let d=av*i*.32, aa=at(guide.s+pathSign*d,0,guide.tr), bb=at(guide.s+pathSign*(d+18),0,guide.tr)
-   let curve=abs(delta(bb.a-aa.a))/18
-   let lateral=(turn?30:19)*(model===1?1.1:model===2?.89:1)
-   maxSpeed=min(maxSpeed,sqrt(lateral/max(.001,curve)+2*14*d))
-  }
-  drive=min(drive,drag+clamp((maxSpeed-av)*4,-25,15))
- }
- if(!drive)p.v=Math.sign(p.v)*max(0,av-drag*dt)
- else p.v=clamp(p.v+(drive+(p.boost?17:0)-Math.sign(p.v)*drag)*dt,-13,cfg.limit+14)
- p.steer=mix(p.steer,turn,1-exp(-dt*(turn?6.8:10)))
- let active=clamp(av/8),rate=cfg.turn*min(1.48,1.78-av*.0155)
- let yaw=p.steer*rate*(1+.67*p.drift)
- // Steer assist helps follow the bend but never writes the player position.
- if(aid){
-  let len=clamp(av*.48,9,35),look=at(guide.s+pathSign*len,0,guide.tr)
-  let heading=atan2(look.x-p.x,p.z-look.z),pull=delta(heading-p.a)
-  let aim=clamp(pull*min(4.25,av*2/len+1.35)+.22*p.yaw,-1.62,1.62)
-  yaw+=aim*(1-.68*abs(p.steer))
- }
- let capYaw=(dirt?.78:1)*(1+p.drift*.5)*min(1.65,52/max(1,av))
- p.yaw=mix(p.yaw,clamp(yaw,-capYaw,capYaw)*active*Math.sign(p.v),1-exp(-dt*8))
- p.a=delta(p.a+p.yaw*dt)
- let slide=delta(p.a-p.dir),grip=cfg.grip*(dirt?.57:1)*(1-p.drift*.83)*(model===2?.96:1)
- p.dir=delta(p.dir+slide*(1-exp(-dt*grip)))
- p.v*=exp(-dt*abs(slide)*.72)
- p.x+=sin(p.dir)*p.v*dt;p.z-=cos(p.dir)*p.v*dt
- p.gear=clamp(1+floor((abs(p.v)+.2)/13),1,6);p.rpm=mix(p.rpm,clamp((abs(p.v)-(p.gear-1)*10)/24+.17+(gas?.12:0)+p.drift*.19),1-exp(-dt*12))
+ const guide=(!free&&mainEdge.d<12)?mainEdge:edge
+ integrateCar(p,chassis[model],dt,{guide,limit,gas,brake,turn,hand})
  for(let o of nearby(solids,p.x,p.z))contact(o,o.r+1.14,.7)
  if(terrain(p.x,p.z)<.45){respawn();return}
  if(free){
@@ -345,7 +308,7 @@ function sound(){
  eng.frequency.setTargetAtTime(hz,t,.032);upper.frequency.setTargetAtTime(hz*2.014,t,.045)
  filter.frequency.setTargetAtTime(p.boost?900:keys.w?470:225+padState.go*245,t,.05)
  air.gain.setTargetAtTime(abs(p.v)/113+(p.road?0:.4)*clamp(abs(p.v)/10),t,.09)
- skid.gain.setTargetAtTime(clamp(abs(delta(p.a-p.dir))*2-.17)*clamp(p.v/14)*.45,t,.06)
+ skid.gain.setTargetAtTime((p.scrub||0)*.32,t,.06)
 }
 const marksN=260,marks=new T.InstancedMesh(cube,unlit(0x1e1d2a,{transparent:true,opacity:.63,depthWrite:false}),marksN)
 marks.frustumCulled=false;world.add(marks)
@@ -378,7 +341,7 @@ let mI=0,sI=0,prevTires=[]
 function clearEffects(){smoke.visible=false;marks.visible=false;marks.count=mI=sI=0;smokeData.fill(-100);smokeLife.fill(0);smoke.geometry.attributes.position.needsUpdate=true;prevTires=[]}
 clearEffects()
 function effects(dt){
- const slipping=(abs(delta(p.dir-p.a))>.14||p.braking&&p.v>32)&&p.v>8
+ const slipping=(p.scrub>.26||abs(delta(p.dir-p.a))>.14)&&p.v>8
  for(let i=0;i<smokeN;i++){
  if(smokeLife[i]>0){smokeLife[i]-=dt;smokeData[i*3+1]+=dt*1.33;if(smokeLife[i]<=0)smokeData[i*3+1]=-100}
  }
@@ -481,7 +444,7 @@ function display(){
  detail('pos',free?collected+' / 7':driftMode?floor(score+streak)+' pts':rank+'º / 6')
  detail('where',free?'ILHA LIVRE':driftMode?medals(current.goals.filter(v=>score+streak>=v).length):kinds[current.type])
  detail('clock',format(time))
- detail('vel',String(round(abs(p.v)*3.6)).padStart(3,'0'));detail('gear',p.v<-.05?'R':specs[model].name+'   /   '+p.gear+'ª')
+ detail('vel',String(round(abs(p.v)*3.6)).padStart(3,'0'));detail('gear',p.gear<0?'R':specs[model].name+'   /   '+p.gear+'ª')
  $('rpm').firstChild.style.width=p.rpm*100+'%';$('nitro').firstChild.style.width=p.nitro*100+'%'
  $('progress').style.width=(free?collected/7:clamp(p.progress/current.len))*100+'%'
  $('banner').classList.toggle('scoring',streak>4&&tipTimer<=0)

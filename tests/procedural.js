@@ -28,15 +28,16 @@ for(const ns of result)assert.ok(ns.every((v,i)=>i===0||ns[i-1]>v))
 const state=await ev(`(()=>{
  muted=true;model=2;paint=3;garage();prepareRace(festivals[1])
  keys.w=true;keys[' ']=false
- for(let i=0;i<120*4.42;i++)tick(1/120)
+ for(let i=0;i<120*6.95;i++)tick(1/120)
  snapCam()
  keys[' ']=true;keys.d=true
- for(let i=0;i<10;i++) frame(1/24)
- return [smoke.visible,marks.count,renderer.info.render.calls,hero.level,hero.uniforms.pose.value.x,hero.uniforms.pose.value.y]
+ for(let i=0;i<11;i++) frame(1/24)
+ return [smoke.visible,marks.count,renderer.info.render.calls,hero.level,hero.uniforms.wheels.value.toArray(),hero.uniforms.rack.value.toArray(),hero.uniforms.attitude.value.toArray(),p.wheels.map(w=>w.spin),p.wheels.slice(0,2).map(w=>w.steer)]
 })()`)
 console.log('smoke, marks, draws, LOD, spin, steer',state)
 await shot('drift')
-assert.ok(state[0]&&state[1]>0&&state[4]!==0&&state[5]!==0)
+assert.ok(state[0]&&state[1]>0&&state[4].some(Boolean)&&state[5].some(Boolean)&&state[6].some(Boolean))
+assert.deepEqual(state[4],state[7]);assert.deepEqual(state[5],state[8])
 for(const [name,s,tr,night] of [['cidade',.715,0,true],['enseada',.81,0,false],['crista',.65,1,false],['vista',.9,2,true]]){
  await ev(`night=${night};garage();start();Object.assign(p,at(${s}*tracks[${tr}].len,0,tracks[${tr}]));p.dir=p.a;setPose(hero,p,0,true);snapCam();frame(.001);frame(.001)`)
  await shot(name)

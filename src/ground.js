@@ -47,7 +47,7 @@ function surfaceMaterial(isRoad){
   void main(){
    params=road;P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
   }`,
-  fragmentShader:sharedGL+`
+  fragmentShader:sharedGL+brdfGL+`
   uniform sampler2D atlas;
   uniform vec4 head;
   varying vec4 params;
@@ -95,13 +95,19 @@ function surfaceMaterial(isRoad){
     vec3 edgeMix=mix(curb,vec3(.37,.347,.3),smoothstep(.47,.54,-edge));
     base=mix(base,edgeMix*grit,shoulder*.94);
     base*=1.-.24*smoothstep(.6,.83,-edge)*markings;
-    base*=mix(vec3(.42,.52,.67),vec3(1.,.958,.88)*lighting,ao);
-    vec3 R=reflect(d,normal);
-    float shine=pow(max(dot(R,sunDir),0.),14.);
-    float fresnel=pow(1.-sat(dot(normal,-d)),4.);
-    float polished=.12+ruts*.083+.5*gran+.088*patches.g;
-    base+=fresnel*max(0.,polished)*(.26+shine*.96)*vec3(1.,.807,.64)*ao;
-    base*=mix(vec3(1.),vec3(.30,.38,.57),dark);
+    // Micro-normal and roughness use separate channels of the road texture.
+    vec3 n=normalize(normal+vec3(det.b-.5,0.,grooves-.5)*.115);
+    vec3 h=normalize(sunDir-d);
+    float nv=max(.015,sat(dot(-d,n))),nl=sat(dot(n,sunDir));
+    float rough=clamp(.73+.21*gran-.17*ruts+.15*shoulder,.36,.93);
+    vec3 f0=vec3(.035);
+    vec3 spec=schlick(f0,sat(dot(-d,h)));
+    vec3 albedo=base*base;
+    vec3 beamBRDF=(1.-spec)*albedo*.31831+spec*ggx(nv,nl,sat(dot(h,n)),rough);
+    vec3 sunLight=beamBRDF*nl*vec3(3.52,2.65,1.89)*ao;
+    vec3 skyLight=albedo*mix(vec3(.23,.29,.43),vec3(.66,.66,.69),ao);
+    vec3 reflection=(f0+(1.-rough-f0)*fifth(1.-nv))*vec3(.18,.173,.174)*ao;
+    base=displayRGB((sunLight+skyLight+reflection)*mix(vec3(1.),vec3(.09,.15,.3),dark));
     base+=dark*mask.g*vec3(.45,.326,.211)*(1.55+gran);
    `:`
     vec3 micro=texture2D(noiseTex,P.xz*.157).rgb;

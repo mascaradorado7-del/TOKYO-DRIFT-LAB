@@ -1,23 +1,20 @@
 if(n===0){muted=false;paint=0;model=0;garage();elapsed=3.4}
-if(n<96)studio=1.9*(1-smooth(n/93))-.12
-if(n===96){choice=0;launch();keys.w=true}
-if(n===153)openMap()
-if(n===169)selectEvent(4)
-if(n===188){
+if(n<60)studio=1.9*(1-smooth(n/58))-.12
+if(n===60){
  studio=0;
  night=true;model=1;paint=1;garage();prepareRace(festivals[4]);keys.w=true
- for(let j=0;j<120*4;j++)tick(1/120)
+ for(let j=0;j<120*6;j++)tick(1/120)
  setPose(hero,p,0,true);snapCam()
 }
-if(n===238)keys.shift=true
-if(n===276)keys.shift=false
-if(n===320){
+if(n===75)keys.shift=true
+if(n===123)keys.shift=false
+if(n===132){
  night=false;model=2;paint=3;garage();prepareRace(festivals[1]);keys.w=true
  for(let j=0;j<120*4;j++)tick(1/120)
  setPose(hero,p,0,true);snapCam()
  window.pulse=0;window.sign=1
 }
-if(n>=320){
+if(n>=132){
  if(time>=1.75+pulse*1.85){pulse++;window.sign=Math.sign(delta(course(p.progress+33).a-p.dir))}
  keys[' ']=pulse>0&&time<(pulse-1)*1.85+2.15;keys.a=keys[' ']&&window.sign<0;keys.d=keys[' ']&&window.sign>0
 }

@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p dist
-cat src/core.js src/atmosphere.js src/scene.js src/ground.js src/biome.js src/places.js src/coachwork.js src/vehicle.js src/routes.js src/ribbons.js src/pad.js src/rewind.js src/drive.js src/events.js src/lite.js >dist/game.js
+cat src/core.js src/atmosphere.js src/pbr.js src/scene.js src/ground.js src/biome.js src/places.js src/coachwork.js src/vehicle.js src/routes.js src/ribbons.js src/pad.js src/rewind.js src/dynamics.js src/drive.js src/events.js src/lite.js >dist/game.js
 node --check dist/game.js
 {
  cat src/layout.html

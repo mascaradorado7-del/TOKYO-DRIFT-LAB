@@ -1,12 +1,12 @@
 # SERRA III · Festival Aurora GT
 
-Jogo individual de corrida e drift numa ilha fictícia do litoral brasileiro. A edição 3.2 roda offline. O jogo usa JavaScript, Three.js r160 e Web Audio. Não requer cadastro, servidor ou compra. Esta pasta é independente do projeto Godot TOKYO-DRIFT-LAB.
+Jogo individual de corrida e drift numa ilha fictícia do litoral brasileiro. A edição 3.3 roda offline. O jogo usa JavaScript, Three.js r160 e Web Audio. Não requer cadastro, servidor ou compra. Esta pasta é independente do projeto Godot TOKYO-DRIFT-LAB.
 
 ## Como começar
 
-Abra `AuroraGT.html` no navegador, escolha um carro e clique em **Entrar na ilha**. O botão **Mapa** permite selecionar uma prova e marcar o trajeto ou ir direto à largada. Também dá para entrar numa prova passando junto à bandeira e tocando no nome dela.
+Abra `AuroraGT33.html` no navegador, escolha um carro e clique em **Entrar na ilha**. O botão **Mapa** permite selecionar uma prova e marcar o trajeto ou ir direto à largada. Também dá para entrar numa prova passando junto à bandeira e tocando no nome dela.
 
-- **GT** tem maior velocidade de ponta. O **RS** segura melhor a trajetória. O **DX** solta mais a traseira.
+- **GT** combina torque alto com tração nos dois eixos. O **RS** segura melhor a trajetória. O **DX** solta mais a traseira.
 - **Ilha livre** reúne sete cristais. Cada cristal recarrega o turbo. Colete todos para ganhar a pintura Jade.
 - **Circuito e sprint** têm cinco rivais e portais obrigatórios. Chegar ao fim rende uma estrela, o pódio rende duas e a vitória rende três. Use o turbo em retas e solte antes da curva.
 - **Drift** tem três trechos. Com o DX, entre na curva a mais de 50 km/h, vire e segure o freio de mão por cerca de 0,4 s. Solte e controle a saída. O ângulo, a velocidade e a continuidade aumentam o combo. Bater ou perder o asfalto cancela os pontos ainda em risco. O mapa exibe as metas de cada trecho.
@@ -32,6 +32,14 @@ Abra `AuroraGT.html` no navegador, escolha um carro e clique em **Entrar na ilha
 
 No mapa use o direcional para selecionar, X para marcar uma rota e A para iniciar. Na garagem use o direcional para trocar de opção e Start para dirigir. No celular use os botões simultaneamente e arraste o cenário para olhar. Em computadores com mouse também é possível arrastar a câmera. A assistência de direção começa ligada. Desative-a na pausa se quiser controlar as curvas sem ajuda.
 
+## Condução na 3.3
+
+Comece a frear antes das curvas. A distância para parar depende da carga e da aderência de cada pneu. Para dar ré, mantenha o freio pressionado por mais 0,32 s depois de parar. Use o acelerador para voltar a andar para frente. A assistência em curva pode aliviar o acelerador, frear e contraesterçar. Desligue-a na pausa para testar a entrada em curva por conta própria.
+
+- `src/dynamics.js` reúne massas, distribuição de torque, relações, inércias e parâmetros dos pneus. A simulação calcula as forças longitudinais e laterais com um limite de aderência comum por roda. O passo máximo é 1/120 s. A inclinação da carroceria responde à aceleração com amortecimento.
+- O GT envia 22% do torque ao eixo dianteiro e o RS envia 36%. O DX tem tração traseira. O freio de mão atua no eixo traseiro. O turbo multiplica torque, sem incrementar a velocidade diretamente.
+- No modo 3D, `src/pbr.js` contém as funções de reflexão GGX, visibilidade de Smith, Fresnel de Schlick e conversão para tela. `src/vehicle.js` define metalicidade, rugosidade e verniz por peça. Em `src/ground.js`, o asfalto usa variação de rugosidade e perturbações da normal.
+
 ## Renderização e Android
 
 Arraste a área do carro na garagem para ver os modelos por outros ângulos. O botão no topo alterna **Eco**, **Equilibrado** e **Ultra**. O perfil inicial é Equilibrado no celular e Ultra no computador. **FPS** mostra a média móvel de quadros por segundo, as chamadas WebGL de desenho, os milhares de triângulos e a resolução interna. As chamadas e triângulos não incluem os controles em HTML nem o mapa em Canvas. O perfil e a exibição das métricas ficam salvos quando o navegador permite.
@@ -53,9 +61,6 @@ O APK de teste embute o HTML em uma WebView e requer Android 8 ou superior e And
 1. Rode `sh build.sh` em Linux com Node.js disponível. Abra `dist/Aurora.html`.
 2. Para gerar seu próprio APK, use JDK 17, ECJ 3.39, zip, Android SDK platform 35 e Build Tools 36.0.0. Defina ANDROID_HOME e ECJ_JAR como caminhos absolutos e rode `sh build-android.sh`. O arquivo gerado é `dist/Aurora.apk`. O script cria uma chave de teste local. A assinatura nova impede atualização direta sobre um APK assinado com outra chave.
 3. Os testes opcionais usam o módulo Node Playwright e o Chromium local. Com o módulo instalado, execute `HTML=dist/Aurora.html MODE=lite node tests/test.cjs` e repita com `MODE=3d`. Se necessário defina CHROME com o caminho do executável. Para testar a coleta, use `HTML=dist/Aurora.html node tests/test.cjs tests/explorar.js`.
-
-## Organização
-
 4. Os materiais pré-calculados acompanham o código. Para reproduzi-los use `sh tools/bake.sh` com um compilador C++17 e ImageMagick 7, depois `sh build.sh`.
 5. Para reproduzir a demonstração, rode `cd tests/film && sh make-final` depois do build. Exige as dependências de teste e FFmpeg com x264. O roteiro usa comandos predefinidos no jogo e sintetiza os efeitos do próprio Web Audio em tempo de simulação. A captura quadro a quadro não mede FPS.
 
@@ -70,4 +75,4 @@ O APK de teste embute o HTML em uma WebView e requer Android 8 ou superior e And
 
 ## Procedência
 
-Os carros, cenários, nomes, materiais e efeitos de áudio são construções originais do jogo. Three.js é distribuído sob a licença MIT de `vendor/LICENSE`, incluída também no HTML. A experiência permanece de condução arcade com assistência opcional. As curvas e a resposta dos carros são as da edição anterior.
+Os carros, cenários, nomes, materiais e efeitos de áudio são construções originais do jogo. Three.js é distribuído sob a licença MIT de `vendor/LICENSE`, incluída também no HTML. Os parâmetros físicos são próprios dos veículos fictícios. Consulte [os testes e as limitações da versão 3.3](VALIDACAO.md).

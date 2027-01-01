@@ -1,0 +1,5 @@
+Renderer 3d
+Aurora pronta 3D
+garage {"width":1200,"height":675,"calls":26,"triangles":47483,"ms":243.49,"fps":4.11,"error":0}
+road {"width":800,"height":450,"calls":39,"triangles":60203,"ms":121.2,"fps":8.25,"error":0}
+night {"width":800,"height":450,"calls":39,"triangles":60203,"ms":125.13,"fps":7.99,"error":0}

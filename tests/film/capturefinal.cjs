@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs')
 ;(async()=>{
 let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
 try{
-let page=await b.newPage({viewport:{width:1280,height:720}})
+let page=await b.newPage({viewport:{width:960,height:540}})
 page.on('pageerror',e=>console.error(e.message))
 await page.addInitScript(()=>{window.requestAnimationFrame=()=>0})
 await page.route('http://aurora.local/**',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('../../dist/Aurora.html')}));await page.goto('http://aurora.local/Aurora.html')
@@ -10,7 +10,7 @@ await page.waitForFunction(()=>document.getElementById('load').hidden,null,{poll
 await page.evaluate('window.requestAnimationFrame=()=>0;muted=true;resize();garage();frame(0)')
 await page.waitForTimeout(700)
 const steps=fs.readFileSync('movie-steps','utf8')
-for(let i=0;i<720;i++){
+for(let i=0;i<288;i++){
  let info=await page.evaluate(`(()=>{let n=${i}
  ${steps}
  frame(1/24);return [mode,round(p.v*3.6),round(p.slip*57),floor(streak+score)]})()`)
